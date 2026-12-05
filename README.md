@@ -4,7 +4,7 @@
 
 # Ekranis: many information screens under one control
 
-> **Coming soon.** Ekranis is finishing its final tests (version 0.9.4, a 24-hour test on a Raspberry Pi 5 with Armbian). The code will be published here after positive tests, as version 1.0, under the AGPL-3.0 license.
+> **Coming soon.** Ekranis is finishing its final tests (version 0.9.4, tested on a Raspberry Pi 5 with Armbian and on a Debian computer). The code will be published here after positive tests, as version 1.0, under the AGPL-3.0 license.
 >
 > Need just **one** screen today? See its little brother **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: a one-screen kiosk with a web panel on the device.
 
@@ -30,7 +30,7 @@ The server runs in Docker (Django, PostgreSQL, Celery, nginx); the screens run A
 
 # Ekranis: wiele ekranów informacyjnych pod jedną kontrolą
 
-> **Już wkrótce.** Ekranis przechodzi ostatnie testy (wersja 0.9.4, test 24-godzinny na Raspberry Pi 5 z Armbianem). Kod trafi tutaj po pozytywnych testach, jako wersja 1.0, na licencji AGPL-3.0.
+> **Już wkrótce.** Ekranis przechodzi ostatnie testy (wersja 0.9.4, testy na Raspberry Pi 5 z Armbianem i na komputerze z Debianem). Kod trafi tutaj po pozytywnych testach, jako wersja 1.0, na licencji AGPL-3.0.
 >
 > Potrzebujesz dziś tylko **jednego** ekranu? Zobacz młodszego brata, **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: kiosk na jeden ekran z panelem WWW na urządzeniu.
 
