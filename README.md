@@ -1,49 +1,84 @@
-<img src="https://raw.githubusercontent.com/cyryllo/Ekranis-solo/main/panel/static/marka/ekranis-logo.svg" alt="Ekranis" height="64">
+**English** | [Polski](README.pl.md)
 
-**English** | [Polski](#polski)
+<img src="docs/ekranis-logo.svg" alt="Ekranis" height="64">
 
-# Ekranis: many information screens under one control
+# Ekranis: information screens under one control
 
-> **Coming soon.** Ekranis is finishing its final tests (version 0.9.4, tested on a Raspberry Pi 5 with Armbian and on a Debian computer). The code will be published here after positive tests, as version 1.0, under the AGPL-3.0 license.
->
-> Need just **one** screen today? See its little brother **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: a one-screen kiosk with a web panel on the device.
-
-Ekranis is a free digital signage system for a company, school or office. From one web panel you upload videos, pictures and presentations, arrange them in playlists, plan what plays on which screens and when, and see whether every screen works. The screens are cheap single-board computers (Raspberry Pi and others with Armbian) connected to TVs or monitors.
+Ekranis is a free digital signage system for a company, school or office. From one web panel you upload videos, pictures and presentations, arrange them in playlists, plan what plays on which screens and when, and see whether every screen works. The screens are cheap single-board computers (Raspberry Pi and other boards with Armbian) connected to TVs or monitors.
 
 Everything runs in your own network: no cloud, no subscription, no accounts in external services.
 
-## What it will do
-
-- **Content**: media library (videos, pictures, folders, tags, expiry dates), PowerPoint, LibreOffice and PDF presentations converted automatically to a video or slides, playlists with order and picture time
-- **Schedule**: a weekly plan with priorities for groups of screens (with sub-groups) or single screens
-- **Screens**: added with an install script from the panel, updated from the server's own APT repository, grouped (company → building → reception), working hours with the TV switched off over HDMI-CEC, playing from a local copy, so a network or server failure does not blank them
-- **Monitoring**: live status (online, HDMI cable unplugged, frozen picture, sync), a screenshot of what each screen shows, e-mail alerts
-- **Administration**: roles (administrator, content operator limited to chosen groups), change log, backups to a NAS, help with step-by-step screenshots
-
-The server runs in Docker (Django, PostgreSQL, Celery, nginx); the screens run Armbian with a small agent and mpv.
-
----
-
-<a id="polski"></a>
-
-[English](#ekranis-many-information-screens-under-one-control) | **Polski**
-
-# Ekranis: wiele ekranów informacyjnych pod jedną kontrolą
-
-> **Już wkrótce.** Ekranis przechodzi ostatnie testy (wersja 0.9.4, testy na Raspberry Pi 5 z Armbianem i na komputerze z Debianem). Kod trafi tutaj po pozytywnych testach, jako wersja 1.0, na licencji AGPL-3.0.
+> **Coming soon.** Ekranis 0.9.4 is going through its final tests on a Raspberry Pi 5 with Armbian and on a Debian computer. The code will be published here after positive tests, as version 1.0, under the AGPL-3.0 license. The panel is in Polish for now.
 >
-> Potrzebujesz dziś tylko **jednego** ekranu? Zobacz młodszego brata, **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: kiosk na jeden ekran z panelem WWW na urządzeniu.
+> Need just **one** screen today? See its little brother **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: a one-screen kiosk with a web panel on the device, touch interfaces in HTML, ready as a `.deb` package.
 
-Ekranis to darmowy system do zarządzania ekranami informacyjnymi (digital signage) w firmie, szkole czy urzędzie. Z jednego panelu w przeglądarce wgrywasz filmy, obrazy i prezentacje, układasz je w playlisty, planujesz, co i kiedy ma grać na których ekranach, i widzisz, czy każdy ekran działa. Ekranami są tanie komputery jednopłytkowe (Raspberry Pi i inne z Armbianem) podłączone do telewizorów albo monitorów.
+![Dashboard: the state of all screens with a screenshot of what they show](docs/zrzuty/pulpit.png)
 
-Wszystko działa w Twojej sieci: bez chmury, abonamentu i kont w zewnętrznych usługach.
+## What it does
 
-## Co będzie potrafił
+**Content**
+- Media library: videos (MP4, MOV, MKV, WEBM), pictures (JPG, PNG, GIF, WEBP), folders, tags, expiry dates ("valid until"), thumbnails and preview in the browser.
+- PowerPoint, LibreOffice and PDF presentations converted automatically to an MP4 video or separate slides. The slide time and the mode can be changed later without uploading again.
+- Playlists with order and display time of every picture.
+- Weekly schedule with priorities: for groups of screens (inherited by sub-groups) or single screens, with hours, days of the week and a validity period.
 
-- **Treści**: biblioteka mediów (filmy, obrazy, foldery, tagi, daty ważności), prezentacje PowerPoint, LibreOffice i PDF zamieniane automatycznie na film albo slajdy, playlisty z kolejnością i czasem wyświetlania
-- **Harmonogram**: tygodniowy plan z priorytetami dla grup ekranów (z podgrupami) albo pojedynczych ekranów
-- **Ekrany**: dodawane skryptem instalacyjnym z panelu, aktualizowane z repozytorium APT na serwerze, grupy (firma → budynek → recepcja), godziny pracy z wyłączaniem telewizora przez HDMI-CEC, odtwarzanie z lokalnej kopii, więc awaria sieci albo serwera ich nie gasi
-- **Monitoring**: stan na żywo (online, odłączony kabel HDMI, zawieszony obraz, synchronizacja), zrzut tego, co jest na ekranie, powiadomienia e-mail
-- **Administracja**: role (administrator, operator treści ograniczony do wybranych grup), dziennik zmian, kopie zapasowe na NAS, pomoc ze zrzutami ekranu krok po kroku
+**Screens**
+- Adding a screen with an install script from the panel (with a one-time key inside); a new screen waits for approval.
+- Agent updates from an APT repository on the server: a button in the panel or `apt upgrade`, without internet; withdrawing a screen with one button (it uninstalls itself).
+- Groups and sub-groups (for example company → building → reception).
+- Working hours: outside them the screen is blanked (TV in standby through HDMI-CEC, or a monitor without signal).
+- A screen plays from a local copy of the files, so a network or server failure does not blank it.
+- Remote commands: reload the playlist, sync, restart the player or the device, blank the screen.
 
-Serwer działa w Dockerze (Django, PostgreSQL, Celery, nginx); ekrany to Armbian z małym agentem i mpv.
+**Monitoring and administration**
+- Live state of every screen: online/offline, HDMI cable unplugged, frozen picture, sync, a screenshot of what is on the screen.
+- E-mail alerts about failures, with muting during maintenance.
+- Roles: administrator and content operator; an operator can be limited to chosen groups of screens.
+- Change log (who changed what and when).
+- Backups started and restored from the panel, sent to a NAS (SMB share or rsync over SSH).
+- Help in the panel: step-by-step guides with screenshots.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/zrzuty/biblioteka.png" alt="Media library"><br><sub>Media library: uploading files and presentations</sub></td>
+<td width="50%"><img src="docs/zrzuty/playlista.png" alt="Playlist editor"><br><sub>Playlist: order and display time</sub></td>
+</tr>
+<tr>
+<td><img src="docs/zrzuty/harmonogram.png" alt="Weekly schedule"><br><sub>Weekly schedule for a group of screens</sub></td>
+<td><img src="docs/zrzuty/urzadzenie.png" alt="Screen page"><br><sub>A screen: what plays now, screenshot, state and commands</sub></td>
+</tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+    admin["Browser<br/>(web panel)"] -- HTTPS --> server
+    subgraph server["Server (Linux + Docker)"]
+        app["Panel and API<br/>Django"] --- worker["Conversions<br/>LibreOffice, ffmpeg"]
+        app --- db[("PostgreSQL")]
+    end
+    server -- "HTTPS: manifest, reports, commands" --- pi
+    server -. "read-only NFS<br/>(HTTPS as fallback): files" .-> pi
+    subgraph pi["Screen (Raspberry Pi, Armbian)"]
+        agent["Ekranis agent"] --> cache[("Local copy<br/>of files")] --> mpv["mpv"]
+    end
+    mpv -- HDMI --> tv["TV<br/>or monitor"]
+```
+
+- The **server** computes a manifest for every screen: what to play, when, and in which files (sha256 checksums).
+- The **agent** on the screen sends a status report every minute, fetches the manifest and commands, downloads missing files to its local copy, and switches the player to the new playlist only when it has everything.
+- Files travel over NFS (read-only, separate access for every screen's IP address), and over HTTPS when NFS does not work.
+- The agent uses only the Python standard library; the picture is shown by [mpv](https://mpv.io/).
+
+## Requirements
+
+| | |
+| --- | --- |
+| **Server** | Linux (Debian 12/13 or Ubuntu 24.04) with Docker; for 20 to 30 screens: 4 to 8 vCPU, 8 GB RAM, disk about 2× the size of the media library |
+| **Screen** | Raspberry Pi with [Armbian](https://www.armbian.com/) (or another computer with Debian), a TV or monitor, wired network |
+| **Network** | server and screens in one internal network; an NTP server (screens and server must have the same time) |
+
+## License
+
+Copyright (C) 2026 Cyryl Sochacki. Ekranis will be free software under the [GNU Affero General Public License](https://www.gnu.org/licenses/agpl-3.0.html) version 3 (AGPL-3.0-only).
