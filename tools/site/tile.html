@@ -2,5 +2,5 @@
 <span class="help-ico" aria-hidden="true">{% include "panel/_icon.html" with name=t.icon %}</span>
 <span class="help-tile-title">{{ t.title }}</span>
 <span class="help-tile-text">{{ t.summary }}</span>
-{% if t.steps %}<span class="help-tile-meta">kroki: {{ t.steps }}</span>{% endif %}
+{% if t.steps %}<span class="help-tile-meta">{{ s.steps }}: {{ t.steps }}</span>{% endif %}
 </a>

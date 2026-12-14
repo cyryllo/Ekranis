@@ -52,6 +52,7 @@ ACTIONS = frozenset([
     gettext_noop("wgranie"),
     gettext_noop("wgranie prezentacji"),
     gettext_noop("wycofanie (zlecone)"),
+    gettext_noop("wyrejestrowanie"),
     gettext_noop("zdjęcie wyciszenia"),
     gettext_noop("zlecenie kopii zapasowej"),
     gettext_noop("zlecenie przywrócenia kopii"),

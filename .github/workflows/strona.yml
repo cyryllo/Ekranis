@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - "README.md"
+      - "README.en.md"
       - "docs/**"
       - "server/panel/help/**"
       - "server/panel/static/panel/help/**"

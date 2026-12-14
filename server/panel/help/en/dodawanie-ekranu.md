@@ -34,7 +34,7 @@ Click **Download script**. The `ekranis-install-<nazwa>.sh` file contains everyt
 
 ![Installation commands](../../static/panel/help/en/dodaj-krok3.png)
 
-Copy the script to the screen (a Raspberry Pi or another computer with Armbian or Debian, the `admin` account, wired network), e.g. with `scp` or a USB stick, and run:
+Copy the script to the screen (a Raspberry Pi or another computer with Armbian or Debian; Armbian Minimal is recommended, the `admin` account, wired network), e.g. with `scp` or a USB stick, and run:
 
 ```
 sudo bash ekranis-install-<nazwa>.sh --no-wifi

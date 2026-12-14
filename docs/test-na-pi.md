@@ -27,6 +27,9 @@ pc$ scp -r admin@<IP_PI>:/home/admin/mp4 ./stare-mp4-<nazwa-ekranu>
 
 ## 2. Armbian na Raspberry Pi
 
+Zalecanym systemem ekranu jest **Armbian** (Minimal, na Debianie): na nim Ekranis jest testowany i rozwijany.
+Inny komputer z Debianem też zadziała, ale bez gwarancji.
+
 1. Z [armbian.com](https://www.armbian.com/) pobierz obraz dla swojego modelu, wersję **Minimal / IOT** (bez
    pulpitu), najlepiej na Debianie.
 2. Zapisz obraz na kartę SD (balenaEtcher, Raspberry Pi Imager → „Use custom”).

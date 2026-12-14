@@ -1,4 +1,4 @@
-[Polski](README.md) | **English** | [Website (Polish)](https://cyryllo.github.io/Ekranis/)
+[Polski](README.md) | **English** | [Website and user guide](https://cyryllo.github.io/Ekranis/en/)
 
 <img src="docs/ekranis-logo.svg" alt="Ekranis" height="64">
 
@@ -8,7 +8,7 @@ Ekranis is a free digital signage system for a company, school or office. From o
 
 Everything runs in your own network: no cloud, no subscription, no accounts in external services.
 
-> **Project status:** version 0.9.5, before the first 1.0 release. Ekranis runs on a Debian test server, a test screen and a Raspberry Pi 5 with Armbian; the final tests are in progress. The panel and its built-in help are available in Polish and English; the installation guides and the [website](https://cyryllo.github.io/Ekranis/) are in Polish for now (quick start and development: [Polish README](README.md)). Changes: [CHANGELOG.md](CHANGELOG.md).
+> **Project status:** version 0.9.5, before the first 1.0 release. Ekranis runs on a Debian test server, a test screen and a Raspberry Pi 5 with Armbian; the final tests are in progress. The panel, its built-in help, the installation guides and the [website](https://cyryllo.github.io/Ekranis/en/) are available in Polish and English. Changes: [CHANGELOG.md](CHANGELOG.md).
 >
 > Need just **one** screen today? See its little brother **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: a one-screen kiosk with a web panel on the device, touch interfaces in HTML, ready as a `.deb` package.
 
@@ -77,13 +77,15 @@ flowchart LR
 | | |
 | --- | --- |
 | **Server** | Linux (Debian 12/13 or Ubuntu 24.04) with Docker; for 20 to 30 screens: 4 to 8 vCPU, 8 GB RAM, disk about 2× the size of the media library |
-| **Screen** | Raspberry Pi with [Armbian](https://www.armbian.com/) (or another computer with Debian), a TV or monitor, wired network |
+| **Screen** | Raspberry Pi with [Armbian](https://www.armbian.com/) (recommended system: Armbian Minimal based on Debian; another computer with Debian also works), a TV or monitor, wired network |
 | **Network** | server and screens in one internal network; an NTP server (screens and server must have the same time) |
 
 The server runs in Docker from a ready-made image, `ghcr.io/cyryllo/ekranis-server` (amd64, arm64): clone the
 repository, then `deploy/host/install-dev-host.sh` sets up the host and pulls the images; updates are
-`docker compose pull && docker compose up -d`. Installation guide: [docs/serwer-instalacja.md](docs/serwer-instalacja.md);
-building from source and development: [docs/rozwoj.md](docs/rozwoj.md) (both in Polish).
+`docker compose pull && docker compose up -d`. Installation guide: [docs/en/server-installation.md](docs/en/server-installation.md);
+screens: [docs/en/screen-installation.md](docs/en/screen-installation.md); building from source and development:
+[docs/en/development.md](docs/en/development.md). User guide: in the panel (Help) and on the
+[website](https://cyryllo.github.io/Ekranis/en/guide/).
 
 ## License
 

@@ -90,7 +90,7 @@ Pełny opis architektury i decyzji projektowych: [docs/koncepcja-ekranis.md](doc
 | | |
 | --- | --- |
 | **Serwer** | Linux (Debian 12/13 albo Ubuntu 24.04) z Dockerem; na 20–30 ekranów: 4–8 vCPU, 8 GB RAM, dysk ok. 2× rozmiar biblioteki mediów |
-| **Ekran** | Raspberry Pi z [Armbianem](https://www.armbian.com/) (albo inny komputer z Debianem) z kontem `admin`, telewizor lub monitor, sieć przewodowa |
+| **Ekran** | Raspberry Pi z [Armbianem](https://www.armbian.com/) (zalecany system: Armbian Minimal na Debianie; działa też inny komputer z Debianem) z kontem `admin`, telewizor lub monitor, sieć przewodowa |
 | **Sieć** | serwer i ekrany w jednej sieci wewnętrznej; serwer NTP (ekrany i serwer muszą mieć ten sam czas) |
 
 ## Szybki start
@@ -160,7 +160,7 @@ Aktualizacja ekranów po aktualizacji serwera: przycisk **Aktualizuj agenta** w 
 | Dla kogo | Gdzie |
 | --- | --- |
 | Użytkownicy panelu | instrukcje w panelu (**Pomoc**, lewy dolny róg) i na stronie [cyryllo.github.io/Ekranis](https://cyryllo.github.io/Ekranis/instrukcja/); źródła: [server/panel/help/](server/panel/help/README.md) |
-| Administrator serwera | [docs/serwer-instalacja.md](docs/serwer-instalacja.md) |
+| Administrator serwera | [docs/serwer-instalacja.md](docs/serwer-instalacja.md) (po angielsku: [docs/en/](docs/en/server-installation.md)) |
 | Instalacja ekranu | [docs/test-na-pi.md](docs/test-na-pi.md) |
 | Programiści (budowa obrazu z kodu, testy, tłumaczenia, wydania) | [docs/rozwoj.md](docs/rozwoj.md) |
 | Architektura | [docs/koncepcja-ekranis.md](docs/koncepcja-ekranis.md) |

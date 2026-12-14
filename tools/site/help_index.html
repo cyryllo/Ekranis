@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% block description %}Instrukcja użytkownika Ekranis: biblioteka mediów, prezentacje, playlisty, harmonogram, ekrany, grupy, alerty, kopie zapasowe.{% endblock %}
+{% block description %}{{ s.guide_description }}{% endblock %}
 {% block content %}
 <div class="wrap page-head">
-<div><div class="crumb"><a href="../index.html">Start</a> / Instrukcja</div><h1>Instrukcja użytkownika</h1>
-<p class="muted">Te same teksty są w panelu pod „Pomoc” (lewy dolny róg). Zrzuty ekranu pochodzą z panelu z przykładowymi danymi.</p></div>
-<form class="site-search" role="search" onsubmit="return false"><input id="szukaj" type="search" placeholder="Szukaj w instrukcji, np. harmonogram" aria-label="Szukaj w instrukcji" autocomplete="off"></form>
+<div><div class="crumb"><a href="{{ home }}index.html">{{ s.start }}</a> / {{ s.guide }}</div><h1>{{ s.user_guide }}</h1>
+<p class="muted">{{ s.guide_intro }}</p></div>
+<form class="site-search" role="search" onsubmit="return false"><input id="szukaj" type="search" placeholder="{{ s.search_placeholder }}" aria-label="{{ s.search_short }}" autocomplete="off"></form>
 </div>
 <div class="wrap">
-<section id="wyniki" hidden><h2 class="help-group">Wyniki</h2><ul class="help-results" id="lista"></ul><p class="muted" id="brak" hidden>Nic nie znaleziono.</p></section>
+<section id="wyniki" hidden><h2 class="help-group">{{ s.results }}</h2><ul class="help-results" id="lista"></ul><p class="muted" id="brak" hidden>{{ s.nothing }}</p></section>
 <div id="tematy">
-<section><h2 class="help-group">Codzienna praca</h2><div class="help-tiles">
+<section><h2 class="help-group">{{ s.everyday }}</h2><div class="help-tiles">
 {% for t in everyday %}{% include "tile.html" with prefix="" %}{% endfor %}
 </div></section>
-<section><h2 class="help-group">Administracja <span class="pill">dla administratorów</span></h2><div class="help-tiles">
+<section><h2 class="help-group">{{ s.administration }} <span class="pill">{{ s.for_admins }}</span></h2><div class="help-tiles">
 {% for t in admin %}{% include "tile.html" with prefix="" %}{% endfor %}
 </div></section>
-<section><h2 class="help-group">Instalacja</h2><div class="help-tiles">
-{% for src, slug, doc_title, summary, icon in admin_docs %}<a class="help-tile" href="../administracja/{{ slug }}.html"><span class="help-ico" aria-hidden="true">{% include "panel/_icon.html" with name=icon %}</span><span class="help-tile-title">{{ doc_title }}</span><span class="help-tile-text">{{ summary }}</span></a>
+<section><h2 class="help-group">{{ s.install }}</h2><div class="help-tiles">
+{% for src, slug, doc_title, summary, icon in admin_docs %}<a class="help-tile" href="../{{ docs }}/{{ slug }}.html"><span class="help-ico" aria-hidden="true">{% include "panel/_icon.html" with name=icon %}</span><span class="help-tile-title">{{ doc_title }}</span><span class="help-tile-text">{{ summary }}</span></a>
 {% endfor %}</div></section>
 </div>
 </div>

@@ -1251,68 +1251,72 @@ msgid "wycofanie (zlecone)"
 msgstr "decommissioning (requested)"
 
 #: panel/audit.py:55
+msgid "wyrejestrowanie"
+msgstr "unregistration"
+
+#: panel/audit.py:56
 msgid "zdjęcie wyciszenia"
 msgstr "unmute"
 
-#: panel/audit.py:56
+#: panel/audit.py:57
 msgid "zlecenie kopii zapasowej"
 msgstr "backup requested"
 
-#: panel/audit.py:57
+#: panel/audit.py:58
 msgid "zlecenie przywrócenia kopii"
 msgstr "restore requested"
 
-#: panel/audit.py:58
+#: panel/audit.py:59
 msgid "zlecenie usunięcia kopii"
 msgstr "backup deletion requested"
 
-#: panel/audit.py:59
+#: panel/audit.py:60
 msgid "zmiana"
 msgstr "change"
 
-#: panel/audit.py:60
+#: panel/audit.py:61
 msgid "zmiana godzin pracy"
 msgstr "display hours changed"
 
-#: panel/audit.py:61
+#: panel/audit.py:62
 msgid "zmiana kolejności"
 msgstr "order changed"
 
-#: panel/audit.py:62
+#: panel/audit.py:63
 msgid "zmiana kopii poza serwerem"
 msgstr "off-server backup changed"
 
-#: panel/audit.py:63
+#: panel/audit.py:64
 msgid "zmiana roli"
 msgstr "role changed"
 
-#: panel/audit.py:64
+#: panel/audit.py:65
 msgid "zmiana ustawień"
 msgstr "settings changed"
 
-#: panel/audit.py:65
+#: panel/audit.py:66
 msgid "zmiana ustawień poczty"
 msgstr "email settings changed"
 
-#: panel/audit.py:66
+#: panel/audit.py:67
 msgid "zmiana wpisu"
 msgstr "entry changed"
 
-#: panel/audit.py:67
+#: panel/audit.py:68
 msgid "zmiana zakresu ekranów"
 msgstr "screen scope changed"
 
-#: panel/audit.py:73
+#: panel/audit.py:74
 #, python-format
 msgid "wyciszenie alertów: %(hours)s h"
 msgstr "alerts muted: %(hours)s h"
 
-#: panel/audit.py:74
+#: panel/audit.py:75
 #, python-format
 msgid "polecenie: %(command)s"
 msgstr "command: %(command)s"
 
-#: panel/audit.py:98
+#: panel/audit.py:99
 #, python-format
 msgid "zmienione: %(fields)s"
 msgstr "changed: %(fields)s"

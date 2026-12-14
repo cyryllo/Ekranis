@@ -13,11 +13,17 @@ Do wersji 1.0 projekt jest w fazie testów.
   tylko od zaufanego proxy (`EKRANIS_TRUSTED_PROXY`).
 - `EKRANIS_NFS_HOST`: adres serwera NFS dla ekranów, gdy nazwa z `EKRANIS_PUBLIC_URL` wskazuje na proxy na innej maszynie.
 
+### Panel
+- Dziennik zdarzeń: wpis o wyrejestrowaniu ekranu (ekran sam odinstalował agenta) ma tłumaczenie.
+
 ### Agent ekranu
 - Agent i repozytorium APT na ekranie ufają urzędom systemowym oraz dodatkowo CA z pliku rejestracyjnego (dotąd tylko
   temu CA). Działa więc certyfikat publiczny (Let's Encrypt) albo firmowy na proxy.
 
 ### Dokumentacja
+- Strona projektu także po angielsku ([cyryllo.github.io/Ekranis/en/](https://cyryllo.github.io/Ekranis/en/)): instrukcja
+  użytkownika, instalacja serwera i ekranu, dokument dla programistów (`docs/en/`); przełącznik języka na każdej stronie.
+- Zalecany system ekranu: Armbian (Minimal, na Debianie).
 - Instalacja serwera: certyfikat HTTPS najlepiej przez reverse proxy; kroki dla Nginx Proxy Manager, przykładowe
   konfiguracje Apache, nginx i Caddy, Let's Encrypt w sieci wewnętrznej (wyzwanie DNS). Wbudowane CA zostaje jako
   najprostsza droga.

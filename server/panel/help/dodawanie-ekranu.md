@@ -34,7 +34,7 @@ Kliknij **Pobierz skrypt**. Plik `ekranis-install-<nazwa>.sh` zawiera wszystko, 
 
 ![Polecenia instalacji](../static/panel/help/dodaj-krok3.png)
 
-Skopiuj skrypt na ekran (Raspberry Pi albo inny komputer z Armbianem lub Debianem, konto `admin`, sieć po kablu), np. przez `scp` albo pendrive, i uruchom:
+Skopiuj skrypt na ekran (Raspberry Pi albo inny komputer z Armbianem lub Debianem; zalecany jest Armbian Minimal, konto `admin`, sieć po kablu), np. przez `scp` albo pendrive, i uruchom:
 
 ```
 sudo bash ekranis-install-<nazwa>.sh --no-wifi

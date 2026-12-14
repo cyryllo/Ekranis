@@ -64,7 +64,7 @@ Panel i ekrany łączą się z serwerem tylko przez HTTPS. Certyfikat można dos
   Manager, Apache, nginx, Caddy, Traefik). Certyfikat może być publiczny (Let's Encrypt, odnawiany automatycznie)
   albo z firmowego CA, którym komputery już ufają, więc nie trzeba rozsyłać nowego urzędu. Opis: [3a](#3a-za-reverse-proxy).
 - **Wbudowane wewnętrzne CA**: najprostsze, bez dodatkowych usług; nginx Ekranisu sam obsługuje HTTPS na certyfikacie
-  z `make-certs.sh`, a CA trzeba dodać do zaufanych na komputerach IT. Tak instaluje `install-dev-host.sh`. Opis: [3b](#3b-wbudowane-wewnętrzne-ca).
+  z `make-certs.sh`, a CA trzeba dodać do zaufanych na komputerach IT. Tak instaluje `install-dev-host.sh`. Opis: [3b](#3b-wbudowane-ca).
 
 ### 3a. Za reverse proxy
 
@@ -187,7 +187,7 @@ server {
 Sprawdzenie: `curl -I https://<NAZWA>/panel/logowanie/` zwraca `200`, a w panelu na stronie ekranu (po jego
 zgłoszeniu) widać adres IP ekranu, nie proxy.
 
-### 3b. Wbudowane wewnętrzne CA
+### 3b. Wbudowane CA
 
 ```
 srv$ cd /opt/ekranis/deploy
