@@ -146,6 +146,7 @@ function.
 pip install -r tools/requirements-docs.txt          # once: Playwright (Edge or Chromium browser)
 server/.venv/bin/python tools/make_help_screenshots.py --assets <dir with slides and prezentacja.mp4>
 server/.venv/bin/python tools/make_help_screenshots.py --lang en       # English screenshots
+server/.venv/bin/python tools/make_diagram.py                           # how-it-works diagram (SVG) for README and site
 server/.venv/bin/python tools/make_site.py                              # site into _site/
 ```
 

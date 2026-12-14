@@ -38,7 +38,8 @@ Lista roboczych pomysłów i zadań. Kolejność w sekcjach to mniej więcej pri
 - [ ] Powiadomienia e-mail na żywo (dane SMTP).
 - [ ] Reguły zapory dla portów Ekranis w łańcuchu `DOCKER-USER`.
 - [x] Tryb za reverse proxy (`docker-compose.proxy.yml`, `EKRANIS_TRUSTED_PROXY`, `EKRANIS_NFS_HOST`), opis z Nginx Proxy Manager, Apache, nginx i Caddy w `docs/serwer-instalacja.md`.
-- [ ] Tryb proxy sprawdzić na serwerze testowym z zewnętrznym proxy i ekranem (adres ekranu w eksporcie NFS); ewentualnie opcja `--behind-proxy` w `install-dev-host.sh`.
+- [x] Tryb proxy na serwerze testowym (2026-12-14, obraz 0.9.5 + zewnętrzny nginx z przykładu w dokumentacji): prawdziwy adres klienta, podrobiony `X-Forwarded-For` odrzucony, logowanie (CSRF przez `X-Forwarded-Proto`), ciasteczka `Secure`, APT i wznawianie (206), żądanie 50 MB przez oba nginx, port HTTP niedostępny z sieci.
+- [ ] Tryb proxy z prawdziwym ekranem: rejestracja, eksport NFS na adres ekranu, pobieranie przez HTTPS (X-Accel); ewentualnie opcja `--behind-proxy` w `install-dev-host.sh`.
 - [ ] Sprzątanie magazynu plików: usunięcie materiału kasuje tylko wpis w bazie, plik (po sha256), miniatura i zrzuty zostają na dysku. Okresowe zadanie usuwające pliki bez materiału (z zapasem czasu, bo ekrany mogą jeszcze pobierać).
 
 ## Budowanie i dystrybucja

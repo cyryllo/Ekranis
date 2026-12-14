@@ -7,118 +7,56 @@
 Ekranis to darmowy system do zarządzania ekranami informacyjnymi (digital signage) w firmie, szkole czy urzędzie.
 Z jednego panelu w przeglądarce wgrywasz filmy, obrazy i prezentacje, układasz je w playlisty, planujesz, co
 i kiedy ma grać na których ekranach, i widzisz, czy każdy ekran działa. Ekranami są tanie komputery Raspberry Pi
-podłączone do telewizorów albo monitorów.
+z Armbianem podłączone do telewizorów albo monitorów.
 
 Całość działa w Twojej sieci, bez chmury, abonamentu i kont w zewnętrznych usługach.
 
 ![Pulpit: stan wszystkich ekranów ze zrzutem tego, co pokazują](docs/zrzuty/pulpit.png)
 
-> **Stan projektu:** wersja 0.9.5, przed pierwszym wydaniem 1.0. Serwer i agent działają na serwerze testowym
-> z Debianem, na ekranie testowym i na Raspberry Pi 5 z Armbianem (testy w toku). Panel jest po polsku i po angielsku.
-> Zmiany w kolejnych wersjach: [CHANGELOG.md](CHANGELOG.md).
+> **Stan projektu:** wersja 0.9.5, przed wydaniem 1.0 (testy na Raspberry Pi w toku). Panel, pomoc i dokumentacja
+> po polsku i po angielsku. Zmiany: [CHANGELOG.md](CHANGELOG.md).
 >
-> Potrzebujesz tylko **jednego** ekranu? Zobacz młodszego brata, **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**:
-> kiosk na jeden ekran z panelem WWW na urządzeniu, interfejsy dotykowe w HTML, gotowy pakiet `.deb`.
+> Potrzebujesz tylko **jednego** ekranu? Zobacz **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**:
+> kiosk na jeden ekran z panelem WWW na urządzeniu.
 
 ## Co potrafi
 
-**Treści**
-- Biblioteka mediów: wideo (MP4, MOV, MKV, WEBM), obrazy (JPG, PNG, GIF, WEBP), foldery, tagi, daty ważności
-  („ważne do”), miniatury i podgląd w przeglądarce.
-- Prezentacje PowerPoint, LibreOffice i PDF zamieniane automatycznie na film MP4 albo osobne slajdy. Czas slajdu
-  i tryb można później zmienić bez ponownego wgrywania.
-- Playlisty z kolejnością i czasem wyświetlania każdego obrazu.
-- Tygodniowy harmonogram z priorytetami: osobno dla grup ekranów (z dziedziczeniem w podgrupach) albo pojedynczych
-  ekranów, z godzinami, dniami tygodnia i okresem obowiązywania.
-
-**Ekrany**
-- Dodawanie ekranu skryptem instalacyjnym z panelu (jednorazowy klucz w środku); nowy ekran czeka na akceptację.
-- Aktualizacje agenta z repozytorium APT na serwerze: przyciskiem w panelu albo `apt upgrade`, bez internetu;
-  wycofanie ekranu jednym przyciskiem (ekran sam się odinstalowuje).
-- Grupy i podgrupy (np. firma → budynek → recepcja).
-- Godziny pracy: poza nimi ekran jest wygaszany (telewizor w stan czuwania przez HDMI-CEC albo monitor bez sygnału).
-- Ekran gra z lokalnej kopii plików, więc awaria sieci albo serwera go nie gasi.
-- Polecenia zdalne: przeładowanie playlisty, synchronizacja, restart odtwarzacza i urządzenia, wygaszenie.
-
-**Monitoring i administracja**
-- Stan każdego ekranu na żywo: online/offline, odłączony kabel HDMI, zawieszony obraz, synchronizacja,
-  zrzut tego, co jest na ekranie.
-- Powiadomienia e-mail o awariach, z wyciszaniem na czas prac.
-- Role: administrator i operator treści; operatora można ograniczyć do wybranych grup ekranów.
-- Dziennik zmian (kto, co i kiedy zmienił).
-- Kopie zapasowe uruchamiane i przywracane z panelu, z wysyłką na NAS (udział SMB albo rsync przez SSH).
-- Pomoc w panelu: instrukcje krok po kroku ze zrzutami ekranu.
+- **Treści:** filmy, obrazy oraz prezentacje PowerPoint i PDF (zamieniane automatycznie na film albo slajdy),
+  foldery, tagi i daty ważności.
+- **Playlisty i harmonogram:** kolejność i czas wyświetlania, tygodniowy plan z priorytetami dla grup ekranów
+  albo pojedynczych ekranów.
+- **Ekrany:** instalacja jednym skryptem z panelu, grupy i podgrupy, godziny pracy (usypianie telewizora przez
+  HDMI-CEC), polecenia zdalne, aktualizacje z serwera. Ekran gra z lokalnej kopii, więc awaria sieci go nie gasi.
+- **Monitoring:** stan każdego ekranu na żywo ze zrzutem obrazu, alerty e-mail (np. ekran offline, odłączony HDMI).
+- **Administracja:** role i ograniczenie operatorów do grup ekranów, dziennik zmian, kopie zapasowe z panelu
+  (także na NAS), pomoc krok po kroku w panelu.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/zrzuty/biblioteka.png" alt="Biblioteka mediów"><br><sub>Biblioteka mediów: wgrywanie plików i prezentacji</sub></td>
-<td width="50%"><img src="docs/zrzuty/playlista.png" alt="Edytor playlisty"><br><sub>Playlista: kolejność i czas wyświetlania</sub></td>
-</tr>
-<tr>
-<td><img src="docs/zrzuty/harmonogram.png" alt="Harmonogram tygodnia"><br><sub>Harmonogram tygodnia dla grupy ekranów</sub></td>
-<td><img src="docs/zrzuty/urzadzenie.png" alt="Strona ekranu"><br><sub>Ekran: co gra teraz, zrzut, stan i polecenia</sub></td>
+<td width="50%"><img src="docs/zrzuty/biblioteka.png" alt="Biblioteka mediów"><br><sub>Biblioteka mediów</sub></td>
+<td width="50%"><img src="docs/zrzuty/harmonogram.png" alt="Harmonogram tygodnia"><br><sub>Harmonogram tygodnia</sub></td>
 </tr>
 </table>
 
 ## Jak to działa
 
-```mermaid
-flowchart LR
-    admin["Przeglądarka<br/>(panel WWW)"] -- HTTPS --> server
-    subgraph server["Serwer (Linux + Docker)"]
-        app["Panel i API<br/>Django"] --- worker["Konwersje<br/>LibreOffice, ffmpeg"]
-        app --- db[("PostgreSQL")]
-    end
-    server -- "HTTPS: manifest, raporty, polecenia" --- pi
-    server -. "NFS tylko do odczytu<br/>(zapasowo HTTPS): pliki" .-> pi
-    subgraph pi["Ekran (Raspberry Pi)"]
-        agent["Agent Ekranis"] --> cache[("Lokalna kopia<br/>plików")] --> mpv["mpv"]
-    end
-    mpv -- HDMI --> tv["Telewizor<br/>albo monitor"]
-```
+![Schemat: przeglądarka, serwer, ekran z agentem i mpv, telewizor](docs/zrzuty/schemat.svg)
 
-- **Serwer** wylicza dla każdego ekranu manifest: co ma grać, kiedy i w jakich plikach (sumy sha256).
-- **Agent** na ekranie co minutę wysyła raport o stanie, pobiera manifest i polecenia, ściąga brakujące pliki
-  do lokalnej kopii i dopiero gdy ma komplet, przełącza odtwarzacz na nową playlistę.
-- Pliki płyną po NFS (tylko do odczytu, osobny dostęp dla każdego adresu IP ekranu), a gdy NFS nie działa, po HTTPS.
-- Agent korzysta wyłącznie z biblioteki standardowej Pythona; obraz wyświetla [mpv](https://mpv.io/).
-
-Pełny opis architektury i decyzji projektowych: [docs/koncepcja-ekranis.md](docs/koncepcja-ekranis.md).
+Serwer wylicza dla każdego ekranu, co i kiedy ma grać. Agent na ekranie co minutę zgłasza stan, ściąga brakujące
+pliki do lokalnej kopii (po NFS tylko do odczytu, zapasowo po HTTPS) i dopiero z kompletem przełącza odtwarzacz
+[mpv](https://mpv.io/) na nową playlistę. Szczegóły: [docs/koncepcja-ekranis.md](docs/koncepcja-ekranis.md).
 
 ## Wymagania
 
 | | |
 | --- | --- |
-| **Serwer** | Linux (Debian 12/13 albo Ubuntu 24.04) z Dockerem; na 20–30 ekranów: 4–8 vCPU, 8 GB RAM, dysk ok. 2× rozmiar biblioteki mediów |
-| **Ekran** | Raspberry Pi z [Armbianem](https://www.armbian.com/) (zalecany system: Armbian Minimal na Debianie; działa też inny komputer z Debianem) z kontem `admin`, telewizor lub monitor, sieć przewodowa |
-| **Sieć** | serwer i ekrany w jednej sieci wewnętrznej; serwer NTP (ekrany i serwer muszą mieć ten sam czas) |
+| **Serwer** | Linux (Debian 12/13 albo Ubuntu 24.04) z Dockerem; na 20–30 ekranów: 4–8 vCPU, 8 GB RAM |
+| **Ekran** | Raspberry Pi z [Armbianem](https://www.armbian.com/) (zalecany Armbian Minimal), telewizor lub monitor, sieć po kablu |
+| **Sieć** | serwer i ekrany w jednej sieci wewnętrznej, wspólny serwer czasu (NTP) |
 
-## Szybki start
+## Jak zacząć
 
-### 1. Obejrzyj panel na własnym komputerze (5 minut)
-
-Wystarczy Python 3.12 lub nowszy. Panel ruszy z przykładowymi danymi (ekrany w różnych stanach, materiały, playlisty,
-harmonogram) w lokalnej bazie SQLite, bez Dockera i bez prawdziwych ekranów.
-
-```bash
-git clone https://github.com/cyryllo/Ekranis.git ekranis
-cd ekranis/server
-python -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt     # Windows: .venv\Scripts\python
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed_demo
-.venv/bin/python manage.py runserver 127.0.0.1:8000
-```
-
-Otwórz http://127.0.0.1:8000/panel/ i zaloguj się jako `admin` / `admin-dev-12345` (administrator) albo
-`marketing` / `marketing-dev-12345` (operator treści). Konwersja prezentacji wymaga LibreOffice i ffmpeg, więc
-w tym trybie jej nie sprawdzisz; zadziała na serwerze w Dockerze.
-
-### 2. Postaw serwer
-
-Serwer działa w Dockerze z gotowego obrazu `ghcr.io/cyryllo/ekranis-server` (amd64 i arm64). Na czystym Debianie
-skopiuj repozytorium do `/opt/ekranis` i uruchom instalator. Zainstaluje Dockera, NFS, NTP, wygeneruje hasła
-i certyfikaty HTTPS (wewnętrzny urząd certyfikacji), ustawi kopie zapasowe, pobierze obrazy i uruchomi kontenery:
+Serwer działa w Dockerze z gotowego obrazu `ghcr.io/cyryllo/ekranis-server`. Na czystym Debianie:
 
 ```bash
 sudo git clone https://github.com/cyryllo/Ekranis.git /opt/ekranis
@@ -126,76 +64,20 @@ sudo bash /opt/ekranis/deploy/host/install-dev-host.sh --no-web-stack --ip <IP_S
 sudo docker compose -f /opt/ekranis/deploy/docker-compose.yml exec app python manage.py createsuperuser
 ```
 
-Panel: `https://<IP_SERWERA>/panel/`. Bez `--no-web-stack` instalator stawia też na hoście Apache, PHP
-i PostgreSQL (dla innych aplikacji), a Ekranis przechodzi na porty 8443/8080.
+Potem w panelu `https://<IP_SERWERA>/panel/`: **Dodaj urządzenie**, pobierz skrypt i uruchom go na Raspberry Pi.
 
-Aktualizacja: `sudo git pull` w `/opt/ekranis`, potem w `deploy/`: `sudo docker compose pull && sudo docker compose up -d`.
-Instalacja krok po kroku, zapora, kopie zapasowe, odtwarzanie i aktualizacje:
-[docs/serwer-instalacja.md](docs/serwer-instalacja.md).
-
-### 3. Dodaj pierwszy ekran
-
-1. W panelu: **Dodaj urządzenie** → nazwa, grupa, obrót → **Pobierz skrypt** (`ekranis-install-<nazwa>.sh`).
-2. Skopiuj skrypt na ekran: Raspberry Pi albo inny komputer z Armbianem lub Debianem, z kontem `admin`
-   (tworzy się je przy pierwszym uruchomieniu systemu) i siecią po kablu.
-3. Na ekranie:
-
-   ```bash
-   sudo bash ekranis-install-<nazwa>.sh --no-wifi
-   ```
-
-   Skrypt dopisuje repozytorium agenta z serwera i instaluje agenta z odtwarzaczem mpv. Bez dostępu do serwera
-   w czasie instalacji: plik rejestracyjny i paczka `https://<IP_SERWERA>/apt/ekranis-agent_<wersja>_all.deb`
-   (opis w kreatorze).
-
-4. Po minucie ekran pojawia się w panelu jako oczekujący. Zaakceptuj go, a zacznie grać playlistę zaplanowaną
-   dla jego grupy.
-
-Aktualizacja ekranów po aktualizacji serwera: przycisk **Aktualizuj agenta** w panelu albo
-`sudo apt update && sudo apt upgrade` na ekranie. Szczegóły i lista kontrolna:
-[docs/test-na-pi.md](docs/test-na-pi.md), diagnostyka na ekranie: `sudo /opt/ekranis-agent/install/diagnose.sh`.
-
-## Dokumentacja
-
-| Dla kogo | Gdzie |
+| | |
 | --- | --- |
-| Użytkownicy panelu | instrukcje w panelu (**Pomoc**, lewy dolny róg) i na stronie [cyryllo.github.io/Ekranis](https://cyryllo.github.io/Ekranis/instrukcja/); źródła: [server/panel/help/](server/panel/help/README.md) |
-| Administrator serwera | [docs/serwer-instalacja.md](docs/serwer-instalacja.md) (po angielsku: [docs/en/](docs/en/server-installation.md)) |
+| Instrukcja użytkownika | [cyryllo.github.io/Ekranis/instrukcja](https://cyryllo.github.io/Ekranis/instrukcja/) (ta sama co **Pomoc** w panelu) |
+| Instalacja serwera (certyfikat, NFS, kopie, aktualizacje) | [docs/serwer-instalacja.md](docs/serwer-instalacja.md) |
 | Instalacja ekranu | [docs/test-na-pi.md](docs/test-na-pi.md) |
-| Programiści (budowa obrazu z kodu, testy, tłumaczenia, wydania) | [docs/rozwoj.md](docs/rozwoj.md) |
-| Architektura | [docs/koncepcja-ekranis.md](docs/koncepcja-ekranis.md) |
-| Plany | [docs/todo.md](docs/todo.md) |
+| Dla programistów (panel na własnym komputerze, testy, budowa obrazu) | [docs/rozwoj.md](docs/rozwoj.md) |
 
-## Rozwój
-
-Budowa obrazu serwera z kodu, testy (także na PostgreSQL i z LibreOffice/ffmpeg w kontenerze), agent bez
-Raspberry Pi, tłumaczenia, zrzuty ekranu, strona projektu i wydania: [docs/rozwoj.md](docs/rozwoj.md).
-
-Zgłoszenia błędów i propozycje zmian są mile widziane. Zależności muszą mieć licencję zgodną z AGPL; programy na
-licencji GPL (mpv, ffmpeg, LibreOffice) są uruchamiane jako osobne procesy.
+Zgłoszenia błędów i propozycje zmian są mile widziane.
 
 ## Licencja
 
-Copyright (C) 2026 Cyryl Sochacki
-
-Ten program jest wolnym oprogramowaniem: możesz go rozpowszechniać i modyfikować na warunkach
-[GNU Affero General Public License](LICENSE) w wersji 3 (AGPL-3.0-only), opublikowanej przez Free Software Foundation.
-
-Program jest rozpowszechniany bez jakiejkolwiek gwarancji, nawet domyślnej gwarancji przydatności handlowej
-albo przydatności do określonego celu. Szczegóły w pliku [LICENSE](LICENSE).
-
-AGPL obejmuje także używanie przez sieć: kto udostępnia zmodyfikowaną wersję panelu innym użytkownikom,
-musi im udostępnić jej kod źródłowy.
-
-Dołączone zasoby mają własne licencje:
-- czcionki Inter i Space Grotesk: SIL Open Font License 1.1 (`server/panel/static/panel/fonts/`);
-- HTMX: licencja Zero-Clause BSD (`server/panel/static/panel/htmx.min.js`).
-
-Licencje wszystkich zależności (biblioteki, programy w obrazie, usługi, paczki na ekranie): [docs/licencje.md](docs/licencje.md).
-
----
-
-**In English:** Ekranis is a self-hosted digital signage system: a Django web panel to manage media (including
-PowerPoint/PDF conversion), playlists, weekly schedules and monitoring for screens running on Raspberry Pi with mpv.
-Files are distributed over read-only NFS with HTTPS fallback and played from a local cache. The user interface
-and documentation are currently in Polish only. License: AGPL-3.0-only.
+Copyright (C) 2026 Cyryl Sochacki. Ekranis jest wolnym oprogramowaniem na licencji
+[GNU Affero General Public License](LICENSE) w wersji 3 (AGPL-3.0-only), bez jakiejkolwiek gwarancji. Kto udostępnia
+zmodyfikowaną wersję panelu innym przez sieć, musi im udostępnić jej kod źródłowy. Licencje zależności, czcionek
+i HTMX: [docs/licencje.md](docs/licencje.md).

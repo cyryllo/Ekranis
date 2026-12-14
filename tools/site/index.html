@@ -30,10 +30,6 @@
 
 <section class="wrap block">
 <h2>{{ s.how }}</h2>
-<div class="flow" aria-label="{{ s.flow_label }}">
-{% for name, text in s.flow %}{% if not forloop.first %}<div class="flow-arrow">{% cycle "HTTPS" "HTTPS, NFS" "HDMI" %}</div>
-{% endif %}<div class="flow-box"><b>{{ name }}</b><span>{{ text }}</span></div>
-{% endfor %}</div>
 <div class="help-body">{{ how|safe }}</div>
 </section>
 

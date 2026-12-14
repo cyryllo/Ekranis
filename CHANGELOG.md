@@ -24,6 +24,10 @@ Do wersji 1.0 projekt jest w fazie testów.
 - Strona projektu także po angielsku ([cyryllo.github.io/Ekranis/en/](https://cyryllo.github.io/Ekranis/en/)): instrukcja
   użytkownika, instalacja serwera i ekranu, dokument dla programistów (`docs/en/`); przełącznik języka na każdej stronie.
 - Zalecany system ekranu: Armbian (Minimal, na Debianie).
+- README (polskie i angielskie) skrócone do podstaw: co to jest, co potrafi, jak działa, jak zacząć; szczegóły na stronie
+  projektu. Nowy schemat działania (`docs/zrzuty/schemat.svg`, `tools/make_diagram.py`) w README i na stronie.
+- README krótsze (co to jest, co potrafi, jak działa, jak zacząć), szczegóły na stronie projektu; schemat działania
+  jako grafika SVG po polsku i po angielsku (`tools/make_diagram.py`), ta sama na stronie głównej projektu.
 - Instalacja serwera: certyfikat HTTPS najlepiej przez reverse proxy; kroki dla Nginx Proxy Manager, przykładowe
   konfiguracje Apache, nginx i Caddy, Let's Encrypt w sieci wewnętrznej (wyzwanie DNS). Wbudowane CA zostaje jako
   najprostsza droga.

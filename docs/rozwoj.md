@@ -143,6 +143,7 @@ Agent ma własny słownik (`agent/ekranis_agent/i18n.py`), skrypty instalacyjne 
 pip install -r tools/requirements-docs.txt          # raz: Playwright (przeglądarka Edge albo Chromium)
 server/.venv/bin/python tools/make_help_screenshots.py --assets <katalog ze slajdami i prezentacja.mp4>
 server/.venv/bin/python tools/make_help_screenshots.py --lang en       # zrzuty angielskie
+server/.venv/bin/python tools/make_diagram.py                           # schemat działania (SVG) do README i strony
 server/.venv/bin/python tools/make_site.py                              # strona do _site/
 ```
 

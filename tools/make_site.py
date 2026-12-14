@@ -79,10 +79,6 @@ LANGS = {
                          "wersja przed wydaniem 1.0",
             "hero_alt": "Pulpit: stan wszystkich ekranów ze zrzutem tego, co pokazują",
             "features": "Co potrafi", "looks": "Jak wygląda", "how": "Jak to działa",
-            "flow_label": "Schemat: panel, serwer, ekran",
-            "flow": [("Przeglądarka", "panel WWW"), ("Serwer", "Linux + Docker: panel i API, konwersje, PostgreSQL"),
-                     ("Ekran", "Raspberry Pi z Armbianem: agent, lokalna kopia plików, mpv"),
-                     ("Telewizor", "albo monitor")],
             "guide_note": "Te same instrukcje są w panelu pod „Pomoc”. Krok po kroku, ze zrzutami ekranu.",
             "all_topics": "Wszystkie tematy", "requirements": "Wymagania",
             "guide_description": "Instrukcja użytkownika Ekranis: biblioteka mediów, prezentacje, playlisty, "
@@ -145,10 +141,6 @@ LANGS = {
             "hero_note": "Free software under AGPL-3.0 · panel in English and Polish · pre-1.0 version",
             "hero_alt": "Dashboard: the state of all screens with a screenshot of what they show",
             "features": "What it does", "looks": "What it looks like", "how": "How it works",
-            "flow_label": "Diagram: panel, server, screen",
-            "flow": [("Browser", "web panel"), ("Server", "Linux + Docker: panel and API, conversions, PostgreSQL"),
-                     ("Screen", "Raspberry Pi with Armbian: agent, local copy of files, mpv"),
-                     ("TV", "or monitor")],
             "guide_note": "The same guides are in the panel under Help. Step by step, with screenshots.",
             "all_topics": "All topics", "requirements": "Requirements",
             "guide_description": "Ekranis user guide: media library, presentations, playlists, schedule, screens, "
@@ -333,12 +325,16 @@ def build_language(out, lang):
     home_root = "../" * cfg["prefix"].count("/")
     features_name, how_name, requirements_name = cfg["sections"]
 
+    def readme_image(url):
+        """Obrazy z README (docs/zrzuty/...) leżą na stronie w assets/zrzuty/."""
+        return home_root + "assets/" + url.removeprefix("docs/") if url.startswith("docs/zrzuty/") else url
+
     def readme_html(name, cut=None):
         text = sections[name]
         if cut:
             text = text.split(cut, 1)[0]
         text = re.sub(r"```mermaid.*?```\s*", "", text, flags=re.S)
-        _, html, _ = render(text, link_url=lambda u: readme_link(u, home_root))
+        _, html, _ = render(text, link_url=lambda u: readme_link(u, home_root), image_url=readme_image)
         return html
 
     write("index.html", "index.html", f"{other['prefix']}index.html", title=cfg["s"]["home_title"],

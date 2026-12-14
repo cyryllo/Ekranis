@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 420" width="1400" height="420" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" role="img" aria-label="How Ekranis works">
+<title>How Ekranis works</title>
+<defs>
+<marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#14213D"/></marker>
+<marker id="tail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#14213D"/></marker>
+<marker id="head-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B5541A"/></marker>
+</defs>
+<rect width="1400" height="420" rx="20" fill="#F4F3EF"/>
+<rect x="24" y="160" width="170" height="110" rx="14" fill="#FFFFFF" stroke="#DAD6CC" stroke-width="1.5"/>
+<rect x="91.0" y="177" width="36" height="26" rx="4" fill="none" stroke="#B5541A" stroke-width="2.2"/><line x1="91.0" y1="185" x2="127.0" y2="185" stroke="#B5541A" stroke-width="2.2"/>
+<text x="109.0" y="234" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">Browser</text>
+<text x="109.0" y="256" font-size="13.5" font-weight="400" fill="#5B6576" text-anchor="middle">web panel</text>
+<line x1="200" y1="215" x2="274" y2="215" stroke="#14213D" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="237.0" y="203" font-size="14.5" font-weight="700" fill="#14213D" text-anchor="middle">HTTPS</text>
+<rect x="280" y="52" width="330" height="336" rx="18" fill="#14213D" stroke="#14213D" stroke-width="1.5"/>
+<text x="304" y="90" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="start">Server</text>
+<text x="586" y="90" font-size="14" font-weight="400" fill="#C9D3E6" text-anchor="end">Linux + Docker</text>
+<rect x="298" y="116" width="294" height="64" rx="11" fill="#FFFFFF" stroke="#DAD6CC" stroke-width="1"/>
+<text x="316" y="143" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">Panel and API</text>
+<text x="316" y="164" font-size="13.5" font-weight="400" fill="#5B6576" text-anchor="start">Django, schedule, monitoring</text>
+<rect x="298" y="204" width="294" height="64" rx="11" fill="#FFFFFF" stroke="#DAD6CC" stroke-width="1"/>
+<text x="316" y="231" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">Conversions</text>
+<text x="316" y="252" font-size="13.5" font-weight="400" fill="#5B6576" text-anchor="start">PowerPoint, PDF → video or slides</text>
+<rect x="298" y="292" width="294" height="64" rx="11" fill="#FFFFFF" stroke="#DAD6CC" stroke-width="1"/>
+<text x="316" y="319" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">Database</text>
+<text x="316" y="340" font-size="13.5" font-weight="400" fill="#5B6576" text-anchor="start">PostgreSQL</text>
+<rect x="810" y="52" width="330" height="336" rx="18" fill="#FDF1E6" stroke="#B5541A" stroke-width="1.5"/>
+<text x="834" y="90" font-size="21" font-weight="700" fill="#14213D" text-anchor="start">Screen</text>
+<text x="1116" y="90" font-size="14" font-weight="400" fill="#5B6576" text-anchor="end">Raspberry Pi with Armbian</text>
+<rect x="828" y="116" width="294" height="64" rx="11" fill="#FFFFFF" stroke="#F0D2B8" stroke-width="1"/>
+<text x="846" y="143" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">Ekranis agent</text>
+<text x="846" y="164" font-size="13.5" font-weight="400" fill="#5B6576" text-anchor="start">report every minute, commands</text>
+<line x1="975.0" y1="182" x2="975.0" y2="200" stroke="#B5541A" stroke-width="2.2" marker-end="url(#head-accent)"/>
+<rect x="828" y="204" width="294" height="64" rx="11" fill="#FFFFFF" stroke="#F0D2B8" stroke-width="1"/>
+<text x="846" y="231" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">Local copy of files</text>
+<text x="846" y="252" font-size="13.5" font-weight="400" fill="#5B6576" text-anchor="start">keeps playing offline</text>
+<line x1="975.0" y1="270" x2="975.0" y2="288" stroke="#B5541A" stroke-width="2.2" marker-end="url(#head-accent)"/>
+<rect x="828" y="292" width="294" height="64" rx="11" fill="#FFFFFF" stroke="#F0D2B8" stroke-width="1"/>
+<text x="846" y="319" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">mpv player</text>
+<text x="846" y="340" font-size="13.5" font-weight="400" fill="#5B6576" text-anchor="start">full screen picture</text>
+<line x1="616" y1="176" x2="804" y2="176" stroke="#14213D" stroke-width="2.5" marker-start="url(#tail)" marker-end="url(#head)"/>
+<text x="710.0" y="150" font-size="14.5" font-weight="700" fill="#14213D" text-anchor="middle">HTTPS</text>
+<text x="710.0" y="167" font-size="13" font-weight="400" fill="#5B6576" text-anchor="middle">manifest, reports, commands</text>
+<line x1="616" y1="284" x2="804" y2="284" stroke="#14213D" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#head)"/>
+<text x="710.0" y="258" font-size="14.5" font-weight="700" fill="#14213D" text-anchor="middle">read-only NFS</text>
+<text x="710.0" y="275" font-size="13" font-weight="400" fill="#5B6576" text-anchor="middle">files (HTTPS as fallback)</text>
+<line x1="1146" y1="215" x2="1200" y2="215" stroke="#14213D" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="1173.0" y="203" font-size="14.5" font-weight="700" fill="#14213D" text-anchor="middle">HDMI</text>
+<rect x="1206" y="160" width="170" height="110" rx="14" fill="#FFFFFF" stroke="#DAD6CC" stroke-width="1.5"/>
+<rect x="1271.0" y="175" width="40" height="25" rx="3" fill="none" stroke="#B5541A" stroke-width="2.2"/><line x1="1282.0" y1="206" x2="1300.0" y2="206" stroke="#B5541A" stroke-width="2.2" stroke-linecap="round"/>
+<text x="1291.0" y="234" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">TV</text>
+<text x="1291.0" y="256" font-size="13.5" font-weight="400" fill="#5B6576" text-anchor="middle">or monitor</text>
+</svg>
