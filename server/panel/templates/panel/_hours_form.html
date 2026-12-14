@@ -1,0 +1,12 @@
+{% load panel_tags %}{% comment %}Formularz okna godzin pracy (grupa albo urządzenie): dodawanie albo zmiana okna editing_hours.
+Parametry: action (adres formularza), cancel (adres powrotu z edycji).{% endcomment %}
+{% if editing_hours %}<p class="hint" style="margin:12px 0 0">Zmieniasz okno <b>{{ editing_hours.days|days_label }} {{ editing_hours.start_time|time:"H:i" }}–{{ editing_hours.end_time|time:"H:i" }}</b>.</p>{% endif %}
+<form method="post" action="{{ action }}" class="hours-form">{% csrf_token %}
+<div class="field"><span class="label">Dni</span><div class="days">{% for cb in hours_form.days_list %}<label class="day">{{ cb.tag }}<span>{{ cb.choice_label }}</span></label>{% endfor %}</div></div>
+<div class="field"><label for="{{ hours_form.start_time.id_for_label }}">{{ hours_form.start_time.label }}</label>{{ hours_form.start_time }}</div>
+<div class="field"><label for="{{ hours_form.end_time.id_for_label }}">{{ hours_form.end_time.label }}</label>{{ hours_form.end_time }}</div>
+{% if editing_hours %}<button class="btn primary" type="submit">Zapisz zmiany</button>
+<a class="btn" href="{{ cancel }}">Anuluj</a>
+{% else %}<button class="btn" type="submit">{% include "panel/_icon.html" with name="plus" %}Dodaj okno</button>{% endif %}
+</form>
+<p class="hint" style="margin:8px 0 0">{{ hours_form.end_time.help_text }} Kilka okien sumuje się (np. pn–pt 7:00–19:00 i sb 9:00–14:00).</p>

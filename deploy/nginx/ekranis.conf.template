@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+# Szablon: obraz nginx podstawia przy starcie zmienne środowiska (tylko zdefiniowane, np. ${EKRANIS_HTTPS_PORT});
+# zmienne nginx ($host, $request_uri...) zostają bez zmian. Wewnątrz kontenera zawsze 80/443,
+# porty na hoście ustawia docker-compose (EKRANIS_HTTP_PORT / EKRANIS_HTTPS_PORT w .env).
+
+# Adres kontenera app zmienia się po każdej przebudowie, więc nginx pyta DNS Dockera na bieżąco
+# (zmienna w proxy_pass), zamiast zapamiętać IP przy starcie.
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+server {
+    listen 80;
+    server_name _;
+    return 301 https://$host:${EKRANIS_HTTPS_PORT}$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name _;
+
+    ssl_certificate     /etc/nginx/certs/server.crt;
+    ssl_certificate_key /etc/nginx/certs/server.key;
+
+    client_max_body_size 2g;
+
+    location /static/ {
+        alias /srv/ekranis/static/;
+    }
+
+    # Repozytorium APT agenta ekranów (apt update/upgrade na ekranach); podpisane, bez logowania.
+    location /apt/ {
+        alias /srv/ekranis/apt/;
+        autoindex off;
+    }
+
+    # Pliki dla ekranów: Django sprawdza token i odpowiada X-Accel-Redirect,
+    # a plik (ze wznawianiem pobierania) wysyła nginx. Z zewnątrz niedostępne.
+    location /protected/ {
+        internal;
+        alias /srv/ekranis/media/;
+    }
+
+    location / {
+        set $ekranis_app http://app:8000;
+        proxy_pass $ekranis_app;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;
+        proxy_request_buffering off;
+    }
+}

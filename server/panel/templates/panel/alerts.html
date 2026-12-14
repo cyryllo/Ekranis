@@ -1,0 +1,80 @@
+{% extends "panel/base.html" %}{% load panel_tags %}
+{% block main_attrs %} data-autorefresh="60"{% endblock %}
+{% block title %}Alerty i zdarzenia{% endblock %}
+{% block header %}
+<header class="top tabbed"><div><div class="crumb">Przegląd</div><h1>Alerty i zdarzenia</h1></div>
+<div class="actions">{% if mail.enabled and mail.recipient_list %}<span class="pill ok"><span class="dot"></span>maile włączone</span>{% else %}<a class="pill warn" href="{% url 'panel:settings' %}?sekcja=poczta" style="text-decoration:none"><span class="dot"></span>maile wyłączone: skonfiguruj</a>{% endif %}</div>
+</header>
+{% endblock %}
+{% block tabs %}
+<nav class="tabs" aria-label="Widok alertów">
+<a class="tab{% if tab == 'aktywne' %} on{% endif %}" href="?tab=aktywne">Aktywne ({{ problems|length }})</a>
+<a class="tab{% if tab == 'historia' %} on{% endif %}" href="?tab=historia">Historia alertów</a>
+<a class="tab{% if tab == 'zdarzenia' %} on{% endif %}" href="?tab=zdarzenia">Zdarzenia</a>
+<a class="tab{% if tab == 'reguly' %} on{% endif %}" href="?tab=reguly">Reguły</a>
+</nav>
+{% endblock %}
+{% block content %}
+{% if mail.last_error %}<div class="msg error">Ostatni mail z alertem nie wyszedł ({{ mail.last_error_at|ago }}): {{ mail.last_error }} · <a href="{% url 'panel:settings' %}?sekcja=poczta">Ustawienia poczty</a></div>{% endif %}
+
+{% if tab == "historia" or tab == "zdarzenia" %}
+<section class="card" aria-label="{% if tab == 'historia' %}Historia alertów{% else %}Zdarzenia{% endif %}">
+<div class="card-head"><h2>{% if tab == "historia" %}Rozwiązane alerty{% else %}Zdarzenia{% endif %}</h2>
+<form method="get" style="display:flex;gap:8px;align-items:center"><input type="hidden" name="tab" value="{{ tab }}">
+<label class="muted" style="display:flex;gap:6px;align-items:center">Urządzenie <select class="select" name="urzadzenie" onchange="this.form.submit()"><option value="">Wszystkie</option>{% for d in devices %}<option value="{{ d.pk }}"{% if device_id == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></label></form></div>
+{% if page.object_list %}
+<div class="scroll"><table>
+{% if tab == "historia" %}
+<thead><tr><th>Waga</th><th>Urządzenie</th><th>Problem</th><th>Od</th><th>Czas trwania</th><th>Mail</th></tr></thead>
+<tbody>{% for a in page.object_list %}<tr>
+<td class="nw"><span class="pill {{ a.level }}"><span class="dot"></span>{% if a.level == 'bad' %}Krytyczny{% elif a.level == 'warn' %}Ostrzeżenie{% else %}Informacja{% endif %}</span></td>
+<td class="nw"><a class="strong" href="{% url 'panel:device-detail' a.device_id %}">{{ a.device.name }}</a></td>
+<td>{{ a.label }}{% if a.detail %}<div class="muted">{{ a.detail }}</div>{% endif %}</td>
+<td class="nw">{{ a.opened_at|date:"d.m.Y H:i" }}</td><td class="nw">{{ a.duration|duration_text }}</td>
+<td class="nw">{% if a.notified_at %}wysłany{% if a.resolved_notified_at %} + „wróciło”{% endif %}{% else %}<span class="muted">nie (minęło szybko)</span>{% endif %}</td>
+</tr>{% endfor %}</tbody>
+{% else %}
+<thead><tr><th>Czas</th><th>Urządzenie</th><th>Rodzaj</th><th>Opis</th></tr></thead>
+<tbody>{% for e in page.object_list %}<tr><td class="nw">{{ e.created_at|date:"d.m.Y H:i" }}</td><td class="nw">{% if e.device %}<a class="strong" href="{% url 'panel:device-detail' e.device_id %}">{{ e.device.name }}</a>{% else %}system{% endif %}</td><td class="nw">{{ e.kind }}</td><td>{{ e.message }}</td></tr>{% endfor %}</tbody>
+{% endif %}
+</table></div>
+<div class="foot"><span class="muted">Strona {{ page.number }} z {{ page.paginator.num_pages }}</span><div style="display:flex;gap:8px">{% if page.has_previous %}<a class="btn sm" href="{% query strona=page.previous_page_number %}">Nowsze</a>{% endif %}{% if page.has_next %}<a class="btn sm" href="{% query strona=page.next_page_number %}">Starsze</a>{% endif %}</div></div>
+{% else %}<p class="muted" style="margin:0">Brak wpisów.</p>{% endif %}
+</section>
+
+{% elif tab == "reguly" %}
+<section class="card" aria-labelledby="reg-h">
+<div class="card-head"><h2 id="reg-h">Kiedy ekran trafia na listę i kiedy idzie mail</h2><a class="btn sm" href="{% url 'panel:settings' %}?sekcja=poczta">Ustawienia poczty</a></div>
+<div class="scroll"><table>
+<thead><tr><th>Problem</th><th>Kiedy</th><th>Waga</th><th>Mail po</th></tr></thead>
+<tbody>{% for name, desc, level, delay in rules %}<tr><td><b>{{ name }}</b></td><td class="muted">{{ desc }}</td><td class="nw">{{ level }}</td><td class="nw">{% if delay.total_seconds %}{{ delay|duration_text }}{% else %}od razu{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted" style="margin:16px 0 0;line-height:1.5">Mail o problemie idzie raz; gdy problem minie, przychodzi „wróciło”. Problem krótszy niż opóźnienie nie generuje maila. W ciszy nocnej ({{ mail.quiet_from|time:"H:i" }}–{{ mail.quiet_to|time:"H:i" }}{% if not mail.quiet_enabled %}, wyłączona{% endif %}) idą tylko alerty krytyczne. Wyciszone urządzenie nie wysyła maili.</p>
+</section>
+
+{% else %}
+<div class="kpis">
+<div class="card kpi"><span class="muted">Aktywne problemy</span><span class="kpi-num">{{ problems|length }}</span><span class="muted">{{ critical }} krytycznych, {{ warnings }} ostrzeżeń</span></div>
+<div class="card kpi"><span class="muted">Rozwiązane w ciągu doby</span><span class="kpi-num">{{ resolved_today }}</span><a class="link-strong" href="?tab=historia">Historia alertów</a></div>
+<div class="card kpi"><span class="muted">Wyciszone urządzenia</span><span class="kpi-num">{{ muted|length }}</span><span class="muted">{% for d in muted %}{{ d.name }} do {{ d.alerts_muted_until|date:"H:i" }}{% if not forloop.last %}, {% endif %}{% empty %}brak{% endfor %}</span></div>
+</div>
+<section class="card" aria-label="Aktywne alerty">
+{% if problems %}
+<div class="scroll"><table>
+<thead><tr><th>Waga</th><th>Urządzenie</th><th>Problem</th><th>Od</th><th>Mail</th><th></th></tr></thead>
+<tbody>
+{% for p in problems %}{% with device=p.device %}<tr>
+<td class="nw"><span class="pill {{ p.health.level }}"><span class="dot"></span>{% if p.health.level == 'bad' %}Krytyczny{% elif p.health.level == 'warn' %}Ostrzeżenie{% else %}Informacja{% endif %}</span></td>
+<td class="nw"><a class="strong" href="{% url 'panel:device-detail' device.pk %}">{{ device.name }}</a><div class="muted">{% for g in device.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% endfor %}</div></td>
+<td><b>{{ p.health.label }}</b>{% if p.health.detail %}<div class="muted">{{ p.health.detail }}</div>{% endif %}</td>
+<td class="nw">{% if p.alert %}{{ p.alert.opened_at|ago }}{% else %}<span class="muted">—</span>{% endif %}</td>
+<td class="nw">{% if device.alerts_muted %}<span class="pill off"><span class="dot"></span>wyciszone</span>{% elif p.alert.notified_at %}wysłany{% elif p.alert %}<span class="muted">czeka</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+<td class="nw"><form method="post" action="{% url 'panel:device-command' device.pk %}" class="inline">{% csrf_token %}
+{% if p.health.kind == "sync" %}<button class="btn sm" type="submit" name="kind" value="sync">Synchronizuj</button>{% elif p.health.kind == "player" or p.health.kind == "frozen" %}<button class="btn sm" type="submit" name="kind" value="restart_player">Restart odtwarzacza</button>{% endif %}
+</form> {% include "panel/_mute_form.html" with compact=True %}</td>
+</tr>{% endwith %}{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty"><b>Brak alertów</b>Wszystkie aktywne ekrany działają.</div>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

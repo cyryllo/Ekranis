@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+[Unit]
+Description=Ekranis - kopia zapasowa (baza, konfiguracja, media)
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ekranis-backup
+# Lista kopii w panelu odświeżana po każdej kopii z timera (także nieudanej).
+ExecStopPost=-/usr/local/sbin/ekranis-backup-control --refresh
+Nice=10
+IOSchedulingClass=idle

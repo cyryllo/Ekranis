@@ -1,0 +1,12 @@
+{
+  "enroll_files": ["dev/var/ekranis-enroll.json"],
+  "identity_file": "dev/var/device.json",
+  "ca_file": "dev/var/ca.pem",
+  "data_dir": "dev/var/data",
+  "cache_dir": "dev/var/cache",
+  "player_enabled": false,
+  "heartbeat_interval": 10,
+  "tick_seconds": 2,
+  "download_jitter_seconds": 5,
+  "log_level": "INFO"
+}

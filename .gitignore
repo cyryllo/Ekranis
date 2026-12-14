@@ -1,0 +1,34 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# serwer
+server/db.sqlite3
+server/var/
+server/staticfiles/
+
+# agent
+agent/dev/var/
+agent/dist/
+
+# wdrożenie
+deploy/.env
+deploy/dev-host.env
+deploy/pi-host.env
+deploy/certs/
+deploy/ca/
+deploy/apt-key/
+
+# stary panel
+panel/secrets.json
+panel/upload_tmp/
+server/demo.sqlite3
+server/var-demo/
+server/extra-ca/*.crt
+server/extra-fonts/*.ttf
+server/extra-fonts/*.otf
+server/extra-fonts/*.TTF
+server/extra-fonts/*.OTF
+deploy/test-nas/.env
+deploy/test-nas/authorized_keys

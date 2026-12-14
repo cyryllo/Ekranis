@@ -1,0 +1,70 @@
+{% extends "panel/base.html" %}
+{% block title %}Dodaj urządzenie{% endblock %}
+{% block header %}{% include "panel/_enroll_header.html" %}{% endblock %}
+{% block content_class %} narrow-page{% endblock %}
+{% block content %}
+<ol class="steps" aria-label="Kroki">
+{% for s in steps %}<li class="step {{ s.cls }}"{% if s.cls == 'cur' %} aria-current="step"{% endif %}><span class="n">{% if s.cls == 'done' %}✓{% else %}{{ s.n }}{% endif %}</span>{{ s.label }}</li>{% endfor %}
+</ol>
+
+{% if step == 1 %}
+<section class="card">
+<h2>Dane nowego ekranu</h2>
+<p class="muted" style="margin:4px 0 0">Na tej podstawie powstanie jednorazowy skrypt instalacyjny i plik rejestracyjny dla ekranu (Raspberry Pi albo inny komputer z Armbianem lub Debianem).</p>
+<form method="post" style="margin-top:20px">{% csrf_token %}
+<div class="form">
+<div class="field"><label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>{{ form.name }}<span class="hint">{{ form.name.help_text }}</span>{{ form.name.errors }}</div>
+<div class="field"><label for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>{{ form.group }}<span class="hint">{{ form.group.help_text }}</span></div>
+<div class="field"><label for="{{ form.ttl_days.id_for_label }}">{{ form.ttl_days.label }}</label>{{ form.ttl_days }}</div>
+<div class="field"><span class="flabel">{{ form.rotation.label }}</span><div class="seg" role="radiogroup" aria-label="Obrót obrazu">{% for radio in form.rotation %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></div>
+</div>
+<div class="form-actions" style="justify-content:space-between"><a class="btn" href="{% url 'panel:devices' %}">Anuluj</a><button class="btn primary" type="submit">Wygeneruj plik rejestracyjny</button></div>
+</form>
+</section>
+
+{% elif step == 2 %}
+<section class="card">
+<h2>Pliki instalacyjne gotowe</h2>
+<p class="muted" style="margin:4px 0 0">Pobierz <b>skrypt instalacyjny</b> i skopiuj go na ekran (np. <span class="mono">scp</span> albo pendrive). W środku jest plik rejestracyjny, więc nic więcej nie trzeba. Działa tylko raz.</p>
+<div class="file">
+<div class="fileicon">{% include "panel/_icon.html" with name="file" %}</div>
+<div style="display:flex;flex-direction:column;gap:4px;margin-right:auto"><b class="mono">{{ script_name }}</b><span class="muted">instaluje agenta z repozytorium tego serwera (zalecane)</span></div>
+<a class="btn primary" href="{% url 'panel:enroll-download-script' %}">{% include "panel/_icon.html" with name="download" %}Pobierz skrypt</a>
+</div>
+<div class="file">
+<div class="fileicon">{% include "panel/_icon.html" with name="file" %}</div>
+<div style="display:flex;flex-direction:column;gap:4px;margin-right:auto"><b class="mono">{{ filename }}</b><span class="muted">{% if token.group %}Grupa {{ token.group }} · {% endif %}obrót {{ token.get_rotation_display }} · ważny do {{ token.expires_at|date:"d.m.Y, H:i" }}</span></div>
+<a class="btn" href="{% url 'panel:enroll-download' %}">{% include "panel/_icon.html" with name="download" %}Sam plik rejestracyjny</a>
+</div>
+<div class="note" style="margin-top:16px"><span class="pill info"><span class="dot"></span>Info</span><span>Plik zawiera adres serwera i jednorazowy token. Po pierwszym połączeniu urządzenie dostaje własny klucz, a token przestaje działać.</span></div>
+<div class="form-actions" style="justify-content:space-between"><a class="btn" href="{% url 'panel:enroll-reset' %}">Zacznij od nowa</a><a class="btn primary" href="?krok=3">Dalej: instalacja</a></div>
+</section>
+
+{% elif step == 3 %}
+<section class="card">
+<h2>Instalacja na ekranie</h2>
+<p class="muted" style="margin:4px 0 0">Na ekranie z Armbianem albo Debianem (konto <span class="mono">admin</span>, sieć po kablu). Oba sposoby instalują agenta i odtwarzacz; stare rozwiązanie wyłączają tylko na życzenie.</p>
+<div class="opts">
+<div class="opt-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Skrypt instalacyjny</b><span class="pill ok"><span class="dot"></span>Zalecane</span></div>
+<pre class="code">sudo bash {{ script_name }} --no-wifi</pre>
+<span class="hint">Agent przychodzi z repozytorium tego serwera; późniejsze aktualizacje: <span class="mono">sudo apt update &amp;&amp; sudo apt upgrade</span>. Bez <span class="mono">--no-wifi</span> Wi-Fi zostaje.</span></div>
+<div class="opt-card"><b>Paczka .deb</b> <span class="muted">(gdy ekran nie widzi serwera w trakcie instalacji)</span>
+<pre class="code">sudo install -d -m 700 -o admin -g admin /etc/ekranis
+sudo cp {{ filename }} /etc/ekranis/ekranis-enroll.json
+{% if nfs_enabled %}echo 'EKRANIS_NFS={{ nfs_source }}' | sudo tee /etc/default/ekranis-agent
+{% endif %}sudo apt install ./ekranis-agent_{{ ekranis_version }}_all.deb</pre>
+<span class="hint">Paczkę pobierzesz z serwera: <a class="mono" href="/apt/ekranis-agent_{{ ekranis_version }}_all.deb">/apt/ekranis-agent_{{ ekranis_version }}_all.deb</a>.</span></div>
+</div>
+<div class="note" style="margin-top:16px"><span class="pill warn"><span class="dot"></span>Uwaga</span><span>Opcja <b>--replace-legacy</b> (albo <span class="mono">EKRANIS_REPLACE_LEGACY=yes</span>) wyłącza dotychczasowy skrypt prezentacji na tym urządzeniu.</span></div>
+<div class="form-actions" style="justify-content:space-between"><a class="btn" href="?krok=2">Wstecz</a><a class="btn primary" href="?krok=4">Dalej: czekaj na połączenie</a></div>
+</section>
+
+{% elif step == 4 %}
+<section class="card">
+<h2>Czekamy na urządzenie</h2>
+<p class="muted" style="margin:4px 0 0">Gdy agent wystartuje z plikiem rejestracyjnym, urządzenie pojawi się tutaj. Sprawdź dane i zaakceptuj.</p>
+{% include "panel/_enroll_status.html" %}
+<div class="form-actions" style="justify-content:space-between"><a class="btn" href="?krok=3">Wstecz</a><a class="btn" href="{% url 'panel:enroll-reset' %}">Dodaj kolejne</a></div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+# Serwer ekranis: PostgreSQL, Valkey (kolejka zadań), aplikacja (gunicorn), worker (Celery), nginx.
+# Uruchomienie: cd deploy && cp .env.example .env && (edytuj .env) && docker compose up -d --build
+# Katalogi na hoście: /srv/ekranis/media (eksport NFS), /srv/ekranis/exports, deploy/certs (make-certs.sh).
+# Pełna instrukcja: docs/serwer-instalacja.md
+
+# Nazwa projektu: kontenery ekranis-app-1, ekranis-db-1 itd.
+name: ekranis
+
+x-app: &app
+  # Jeden obraz dla app, worker i beat (budowany raz, nie trzy razy).
+  image: ekranis-server:local
+  build:
+    context: ../server
+    # Kod agenta: obraz buduje z niego paczkę dla repozytorium APT ekranów (/apt/).
+    additional_contexts:
+      agent: ../agent
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+  volumes:
+    - /srv/ekranis/media:/srv/ekranis/media
+    - /srv/ekranis/incoming:/srv/ekranis/incoming
+    - /srv/ekranis/exports:/srv/ekranis/exports
+    - /srv/ekranis/screenshots:/srv/ekranis/screenshots
+    - /srv/ekranis/thumbs:/srv/ekranis/thumbs
+    - /srv/ekranis/backup-control:/srv/ekranis/backup-control
+    - /srv/ekranis/apt:/srv/ekranis/apt
+    - static:/srv/ekranis/static
+    - ./certs:/srv/ekranis/certs:ro
+    # Klucz podpisu repozytorium APT agenta (sekret, poza gitem, w kopii zapasowej konfiguracji).
+    - ./apt-key:/srv/ekranis/apt-key
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ekranis}
+      POSTGRES_USER: ${POSTGRES_USER:-ekranis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ustaw POSTGRES_PASSWORD w .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ekranis}"]
+      interval: 5s
+      retries: 10
+
+  # Kolejka zadań Celery: Valkey (BSD-3, zgodny z Redisem; Redis od 7.4 nie ma licencji open source OSI).
+  # Usługa nadal nazywa się „redis”, bo pod tą nazwą jest adres w EKRANIS_REDIS_URL istniejących instalacji.
+  redis:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             (python manage.py publish_agent_repo || echo 'Repozytorium APT: błąd, panel startuje dalej') &&
+             (python manage.py prepare_renditions || echo 'Wersje filmów pod profile: błąd zlecenia, panel startuje dalej') &&
+             gunicorn ekranis.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 300"
+
+  worker:
+    <<: *app
+    command: celery -A ekranis worker -Q celery,media --concurrency 2 --loglevel INFO
+
+  beat:
+    <<: *app
+    command: celery -A ekranis beat --loglevel INFO --schedule /tmp/celerybeat-schedule
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      EKRANIS_HTTPS_PORT: ${EKRANIS_HTTPS_PORT:-443}
+    ports:
+      # Na maszynie współdzielonej z Apache: EKRANIS_HTTP_PORT=8080, EKRANIS_HTTPS_PORT=8443 w .env
+      - "${EKRANIS_HTTP_PORT:-80}:80"
+      - "${EKRANIS_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./nginx/ekranis.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./certs:/etc/nginx/certs:ro
+      - /srv/ekranis/media:/srv/ekranis/media:ro
+      - /srv/ekranis/apt:/srv/ekranis/apt:ro
+      - static:/srv/ekranis/static:ro
+
+volumes:
+  pgdata:
+  static:

@@ -1,0 +1,59 @@
+{% extends "panel/base.html" %}{% load panel_tags %}
+{% block title %}Playlisty{% endblock %}
+{% block header %}
+<header class="top">
+<div><div class="crumb">Treści</div><h1>Playlisty{% if playlist %} <span class="pill {% if screens %}ok{% else %}off{% endif %}"><span class="dot"></span>{% if screens %}gra na {{ screens }} ekranach{% else %}nieużywana{% endif %}</span>{% endif %}</h1></div>
+{% if playlist %}<div class="actions"><a class="btn" href="{% url 'panel:schedule-new' %}?playlista={{ playlist.pk }}">{% include "panel/_icon.html" with name="calendar" %}Zaplanuj</a></div>{% endif %}
+</header>
+{% endblock %}
+{% block content %}
+<div class="cols">
+<div class="col-left">
+<section class="card" aria-labelledby="pl-h">
+<div class="card-head"><h2 id="pl-h">Wszystkie playlisty</h2></div>
+<nav class="plist" aria-label="Playlisty">
+{% for row in playlists %}<a class="pl{% if playlist and row.p.pk == playlist.pk %} on{% endif %}" href="{% url 'panel:playlist-detail' row.p.pk %}">{{ row.p.name }}<span>{{ row.count }} poz. · {{ row.total|duration }} · {% if row.schedules %}{{ row.schedules }} w harmonogramie{% else %}nieużywana{% endif %}</span></a>
+{% empty %}<p class="muted" style="margin:0">Nie ma jeszcze playlist.</p>{% endfor %}
+</nav>
+</section>
+<section class="card" aria-labelledby="nowa-h">
+<h2 id="nowa-h" style="margin-bottom:12px">Nowa playlista</h2>
+<form method="post" action="{% url 'panel:playlist-create' %}" style="display:flex;flex-direction:column;gap:12px">{% csrf_token %}
+<div class="field"><label for="np-name">Nazwa</label><input id="np-name" class="input" name="name" required maxlength="100"></div>
+<button class="btn primary" type="submit">{% include "panel/_icon.html" with name="plus" %}Utwórz</button>
+</form>
+</section>
+</div>
+
+{% if playlist %}
+{% include "panel/_playlist_editor.html" %}
+
+<div class="col-side">
+{% if not editable %}<section class="card"><p style="margin:0">Ta playlista gra też na ekranach spoza Twoich grup, więc możesz ją tylko oglądać i planować na swoich ekranach. Potrzebujesz innej wersji? Utwórz nową playlistę.</p></section>
+{% else %}
+<section class="card" aria-labelledby="lib-h">
+<div class="card-head"><h2 id="lib-h">Dodaj z biblioteki</h2><a class="link-strong" href="{% url 'panel:media' %}">Biblioteka</a></div>
+<label class="search sm" style="margin-bottom:12px">{% include "panel/_icon.html" with name="search" %}<input type="search" name="q" placeholder="Szukaj materiału" aria-label="Szukaj w bibliotece" hx-get="{% url 'panel:playlist-library' playlist.pk %}" hx-trigger="input changed delay:300ms, search" hx-target="#library" hx-swap="outerHTML"></label>
+{% include "panel/_playlist_library.html" %}
+</section>
+{% endif %}
+<section class="card" aria-labelledby="gdzie-h">
+<div class="card-head"><h2 id="gdzie-h">Gdzie gra ta playlista</h2></div>
+{% for s in schedules %}<div class="where"><a class="strong" href="{% url 'panel:schedule' %}?cel={% if s.group_id %}g{{ s.group_id }}{% else %}d{{ s.device_id }}{% endif %}&amp;wpis={{ s.pk }}">{% if s.group %}{{ s.group }}{% else %}{{ s.device.name }}{% endif %}</a><span class="muted">{{ s.days|days_label }} · {{ s|hours_label }} · priorytet {{ s.priority }}{% if not s.enabled %} · wyłączony{% endif %}</span></div>
+{% empty %}<p class="muted" style="margin:0">Nigdzie. <a href="{% url 'panel:schedule-new' %}?playlista={{ playlist.pk }}">Dodaj do harmonogramu</a></p>{% endfor %}
+</section>
+{% if editable %}<section class="card" aria-labelledby="ed-h">
+<h2 id="ed-h" style="margin-bottom:12px">Nazwa i opis</h2>
+<form method="post" action="{% url 'panel:playlist-edit' playlist.pk %}" style="display:flex;flex-direction:column;gap:12px">{% csrf_token %}
+<div class="field"><label for="{{ edit_form.name.id_for_label }}">{{ edit_form.name.label }}</label>{{ edit_form.name }}</div>
+<div class="field"><label for="{{ edit_form.description.id_for_label }}">{{ edit_form.description.label }}</label>{{ edit_form.description }}</div>
+<button class="btn" type="submit">Zapisz</button>
+</form>
+<form method="post" action="{% url 'panel:playlist-delete' playlist.pk %}" data-confirm="Usunąć playlistę „{{ playlist.name }}” razem z jej wpisami w harmonogramie?" style="margin-top:12px">{% csrf_token %}<button class="btn danger sm" type="submit">Usuń playlistę</button></form>
+</section>{% endif %}
+</div>
+{% else %}
+<div class="col-main"><section class="card"><div class="empty"><b>Utwórz pierwszą playlistę</b>Playlista to lista materiałów odtwarzanych po kolei w pętli.</div></section></div>
+{% endif %}
+</div>
+{% endblock %}

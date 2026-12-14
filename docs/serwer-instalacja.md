@@ -1,0 +1,280 @@
+# Serwer ekranis: instalacja, kopie zapasowe, odtwarzanie
+
+Dla: administratora IT, który stawia serwer na maszynie z Linuksem (Debian/Ubuntu) z Dockerem.
+
+Oznaczenia: `<NAZWA>` to nazwa DNS serwera (np. `ekranis.firma.local`), `<IP>` to jego adres, `<PODSIEĆ_EKRANÓW>` to podsieć Raspberry Pi (np. `192.168.50.0/24`). Polecenia `srv$` wykonujesz na serwerze.
+
+## Szybka instalacja (czysty Debian)
+
+Kroki 1–8 poniżej wykonuje automatycznie `deploy/host/install-dev-host.sh`:
+- pakiety systemowe: git, rsync, openssl, NFS, chrony (NTP), automatyczne aktualizacje bezpieczeństwa, htop, jq;
+- na hoście, do testów innych aplikacji: Apache2 (HTTPS na certyfikacie z wewnętrznego CA), PHP z typowymi rozszerzeniami i composerem, PostgreSQL (tylko `127.0.0.1:5432`);
+- Docker z oficjalnego repozytorium download.docker.com (pakiety Dockera z Debiana usuwa);
+- katalogi danych, `.env` z losowymi hasłami, certyfikaty, NFS, kopie zapasowe i start kontenerów.
+
+Porty 80/443 zajmuje Apache, więc Ekranis działa na własnych: **8443** (HTTPS) i **8080** (przekierowanie na 8443). Panel: `https://<IP>:8443/panel/`. Ekrany łączą się pod `EKRANIS_PUBLIC_URL` z pliku rejestracyjnego, a ten adres zawiera już port. Inne porty: opcje `--http-port`/`--https-port` albo `DEV_HTTP_PORT`/`DEV_HTTPS_PORT` w `dev-host.env`. Liczą się tylko przy pierwszej instalacji; potem obowiązuje `deploy/.env` (`EKRANIS_HTTP_PORT`, `EKRANIS_HTTPS_PORT`, a także port w `EKRANIS_PUBLIC_URL` i `EKRANIS_CSRF_TRUSTED_ORIGINS`).
+
+Baza Ekranis to osobny PostgreSQL w kontenerze, bez wystawionego portu. Systemowy PostgreSQL służy innym aplikacjom; Ekranis go nie używa. Skrypt nie włącza zapory, żeby nie odciąć SSH (zasady w punkcie 7).
+
+Z Windows, po uzupełnieniu `deploy/dev-host.env` i zacommitowaniu zmian:
+
+```
+PS> cd <katalog repozytorium Ekranis>
+PS> .\deploy\deploy-dev.ps1                  # pierwszy raz i przy każdej aktualizacji
+PS> .\deploy\deploy-dev.ps1 -CodeOnly        # sama aktualizacja kodu i przebudowa kontenerów
+PS> .\deploy\deploy-dev.ps1 -NoWebStack      # serwer tylko dla Ekranis: bez Apache/PHP/PostgreSQL, Ekranis na 80/443
+```
+
+Potem jednorazowo konto administratora:
+
+```
+srv$ sudo docker compose -f /opt/ekranis/deploy/docker-compose.yml exec app python manage.py createsuperuser
+```
+
+Opis poszczególnych kroków, odtwarzanie i aktualizacje: dalej w tym dokumencie.
+
+## 1. Wymagania
+
+- Linux (Debian 12 lub Ubuntu 24.04), 4–8 vCPU, 8 GB RAM.
+- Dysk na media: około 2× rozmiar biblioteki, na start 200–500 GB. Na kopie zapasowe najlepiej osobny dysk albo zasób sieciowy.
+- Docker Engine z pluginem `compose` (instalacja według docs.docker.com dla danej dystrybucji).
+- Pakiety: `git`, `rsync`, `openssl`, `nfs-kernel-server`.
+- Stały adres IP i wpis DNS `<NAZWA>` → `<IP>`.
+- Serwer NTP w sieci (ekrany i serwer muszą mieć ten sam czas).
+
+## 2. Kod i katalogi
+
+```
+srv$ sudo git clone https://github.com/cyryllo/Ekranis.git /opt/ekranis
+srv$ sudo mkdir -p /srv/ekranis/media /srv/ekranis/incoming /srv/ekranis/exports /srv/ekranis/screenshots /srv/ekranis/thumbs /srv/ekranis-backup
+```
+
+Bez zdalnego repozytorium: na komputerze z kodem `git archive --format=tar.gz -o ekranis.tar.gz HEAD`, skopiuj plik na serwer i rozpakuj do `/opt/ekranis`.
+
+## 3. Certyfikaty HTTPS (wewnętrzne CA)
+
+```
+srv$ cd /opt/ekranis/deploy
+srv$ sudo ./make-certs.sh --dns <NAZWA> --ip <IP>
+```
+
+Skrypt tworzy:
+- `deploy/ca/`: klucz i certyfikat CA. Nie trafia do żadnego kontenera; jest w kopii zapasowej.
+- `deploy/certs/`: `server.crt`, `server.key` (nginx) oraz kopia `ca.crt` (pliki rejestracyjne ekranów).
+- `deploy/apt-key/` (tworzy panel przy pierwszym starcie): klucz GPG podpisujący repozytorium APT agenta.
+  Jest w kopii zapasowej; bez niego ekrany nie przyjmą aktualizacji (trzeba by im rozesłać nowy klucz).
+
+`deploy/certs/ca.crt` dodaj do zaufanych urzędów na komputerach IT (np. zasadą grupy), żeby przeglądarka nie ostrzegała. Ekrany dostają CA w pliku rejestracyjnym.
+
+Certyfikat serwera jest ważny 825 dni. Odnowienie tym samym CA (ekrany nie wymagają zmian):
+
+```
+srv$ sudo ./make-certs.sh --dns <NAZWA> --ip <IP> --renew && sudo docker compose restart nginx
+```
+
+## 4. Konfiguracja
+
+```
+srv$ sudo cp .env.example .env && sudo chmod 600 .env
+srv$ python3 -c "import secrets; print(secrets.token_urlsafe(50))"    # EKRANIS_SECRET_KEY
+srv$ python3 -c "import secrets; print(secrets.token_urlsafe(24))"    # hasło bazy
+```
+
+W `.env` uzupełnij co najmniej:
+
+| Zmienna | Wartość |
+| --- | --- |
+| `POSTGRES_PASSWORD` | wygenerowane hasło bazy |
+| `EKRANIS_DATABASE_URL` | `postgres://ekranis:<to samo hasło>@db:5432/ekranis` |
+| `EKRANIS_SECRET_KEY` | wygenerowany klucz |
+| `EKRANIS_ALLOWED_HOSTS` | `<NAZWA>,<IP>` |
+| `EKRANIS_CSRF_TRUSTED_ORIGINS` | `https://<NAZWA>` |
+| `EKRANIS_PUBLIC_URL` | `https://<NAZWA>` (ten adres trafi do plików rejestracyjnych) |
+| `EKRANIS_HTTP_PORT`, `EKRANIS_HTTPS_PORT` | domyślnie 80/443; inne, gdy porty zajmuje np. Apache (wtedy port także w dwóch wierszach powyżej, np. `https://<NAZWA>:8443`) |
+| `EKRANIS_CA_PEM_FILE` | `/srv/ekranis/certs/ca.crt` (zostaw z przykładu) |
+
+## 5. Start
+
+```
+srv$ cd /opt/ekranis/deploy
+srv$ sudo docker compose up -d --build
+srv$ sudo docker compose ps                     # wszystkie usługi: running / healthy
+srv$ sudo docker compose exec app python manage.py createsuperuser
+```
+
+Panel: `https://<NAZWA>/panel/` (z innym portem: `https://<NAZWA>:<PORT>/panel/`). Migracje bazy wykonują się same przy każdym starcie kontenera `app`.
+
+Powiadomienia e-mail: panel → Ustawienia → Powiadomienia e-mail (serwer SMTP, odbiorcy, cisza nocna, „Wyślij test”). Alerty ocenia kontener `beat` co minutę.
+
+Prezentacje (PPTX, PDF) zamienia na filmy lub slajdy kontener `worker` (LibreOffice, poppler, ffmpeg). Obraz ma czcionki zgodne metrycznie z Office (Carlito zamiast Calibri, Caladea zamiast Cambria, Liberation zamiast Arial/Times/Courier). Własne czcionki, np. firmowe, wgraj jako `*.ttf`/`*.otf` do `/opt/ekranis/server/extra-fonts/` i przebuduj obraz: `sudo docker compose up -d --build`. Pliki czcionek nie trafiają do repozytorium.
+
+Import plików z obecnych ekranów (katalog skopiowany z Pi, np. `/home/admin/mp4`):
+
+```
+srv$ sudo docker compose cp ./stare-mp4-recepcja app:/tmp/import
+srv$ sudo docker compose exec app python manage.py import_media /tmp/import \
+       --folder Recepcja --playlista "Recepcja (stare)" --grupa "Budynek A / Recepcja"
+```
+
+## 6. NFS
+
+Serwer zapisuje listę adresów zaakceptowanych ekranów do `/srv/ekranis/exports/ekranis.exports`. Na hoście jednostka systemd sprawdza format pliku i wykonuje `exportfs -ra`.
+
+```
+srv$ sudo install -m 755 /opt/ekranis/deploy/host/apply-exports.sh /usr/local/sbin/ekranis-apply-exports
+srv$ sudo cp /opt/ekranis/deploy/host/ekranis-exports.path /opt/ekranis/deploy/host/ekranis-exports.service /etc/systemd/system/
+srv$ sudo systemctl daemon-reload && sudo systemctl enable --now nfs-server ekranis-exports.path
+```
+
+Po zaakceptowaniu pierwszego ekranu sprawdź: `sudo exportfs -v` pokazuje `/srv/ekranis/media` z adresem tego ekranu i opcjami `ro,root_squash`.
+
+## 7. Zapora
+
+| Port | Skąd | Po co |
+| --- | --- | --- |
+| 443/tcp (8443 na maszynie z Apache) | komputery IT i `<PODSIEĆ_EKRANÓW>` | panel i API ekranów |
+| 80/tcp (8080 na maszynie z Apache) | jw. | tylko przekierowanie na HTTPS |
+| 2049/tcp | `<PODSIEĆ_EKRANÓW>` | NFS (NFSv4) |
+| 22/tcp | komputery IT | SSH |
+| 80, 443/tcp | według potrzeb | Apache z innymi aplikacjami (tylko maszyna deweloperska) |
+
+Wszystko inne zablokowane. Porty publikowane przez Dockera omijają reguły `ufw` i łańcuch `INPUT`. Ograniczenia dla portów Ekranis ustaw w łańcuchu `DOCKER-USER` albo na zaporze sieciowej.
+
+## 8. Kopie zapasowe
+
+```
+srv$ sudo install -m 755 /opt/ekranis/deploy/host/backup.sh /usr/local/sbin/ekranis-backup
+srv$ sudo install -m 755 /opt/ekranis/deploy/host/restore-db.sh /usr/local/sbin/ekranis-restore-db
+srv$ sudo cp /opt/ekranis/deploy/host/ekranis-backup.service /opt/ekranis/deploy/host/ekranis-backup.timer /etc/systemd/system/
+srv$ sudo systemctl daemon-reload && sudo systemctl enable --now ekranis-backup.timer
+srv$ sudo systemctl start ekranis-backup.service && sudo journalctl -u ekranis-backup -n 30   # pierwsza kopia od razu
+```
+
+Ustawienia (opcjonalnie) w `/etc/default/ekranis-backup`:
+
+```
+BACKUP_DIR=/srv/ekranis-backup        # osobny dysk albo zamontowany zasób
+KEEP_DAYS=14
+REMOTE_TARGET=                         # kopia poza serwerem, patrz niżej
+```
+
+Co jest w kopii:
+
+| Katalog | Zawartość | Jak często |
+| --- | --- | --- |
+| `db/` | baza (pg_dump), sprawdzana odczytem przed zapisaniem | codziennie, trzymane `KEEP_DAYS` dni |
+| `config/` | `.env`, `certs/`, `ca/` (klucz CA), `apt-key/` (podpis repozytorium agenta) | codziennie, trzymane `KEEP_DAYS` dni |
+| `media/` | magazyn plików | codziennie, przyrostowo; usunięte z biblioteki zostają w kopii |
+| `documents/` | oryginały prezentacji PPTX/PDF (do ponownej konwersji) | codziennie, przyrostowo |
+
+Kopia zawiera hasła i klucz CA, więc katalog kopii ma uprawnienia tylko dla roota. Tak samo zabezpiecz zasób zdalny.
+
+### Kopia poza serwerem (NAS)
+
+Kopia na tym samym dysku nie chroni przed awarią dysku ani serwera. Po każdej kopii `ekranis-backup` wysyła cały katalog kopii na NAS (`rsync`, **bez kasowania** po stronie NAS: utrata kopii lokalnych nie czyści kopii zdalnej; stare kopie na NAS usuwa się po stronie NAS). Nieudana wysyłka to ostrzeżenie w panelu i kod wyjścia 2 usługi; kopia lokalna i tak powstaje.
+
+**Konfiguracja w panelu:** Ustawienia → Kopie zapasowe → „Kopia poza serwerem (NAS)”, potem **Sprawdź połączenie** (zapis i usunięcie pliku próbnego) i **Wyślij teraz**.
+
+| Rodzaj | Pola | Uwagi |
+| --- | --- | --- |
+| Udział SMB | udział `//nas/udział`, folder, użytkownik, hasło, domena, port (445), wersja SMB | udział montowany tylko na czas kopii (bez wpisu w `/etc/fstab`); wymaga pakietu `cifs-utils` (instaluje go `install-dev-host.sh`); hasło trafia wyłącznie do `/root/.ekranis-nas.cred` (600) |
+| rsync przez SSH | serwer, port (22), użytkownik, katalog | serwer generuje klucz `/root/.ssh/ekranis-backup`; panel pokazuje część publiczną do wklejenia na NAS (`~/.ssh/authorized_keys` użytkownika kopii); klucz hosta NAS zapamiętywany przy pierwszym połączeniu |
+
+Ustawienia z panelu trafiają do `/etc/default/ekranis-backup-remote` (zapisuje je `ekranis-backup-control`, który sprawdza każde pole). Ręcznie, bez panelu, można też użyć udziału zamontowanego na stałe: `REMOTE_MODE=path` i `REMOTE_TARGET=/mnt/nas-ekranis`; skrypt sprawdza wtedy, czy udział jest naprawdę zamontowany, i przy odłączonym NAS nie pisze do pustego katalogu na lokalnym dysku.
+
+Test z konsoli: `sudo ekranis-backup --test-remote`, pełna kopia: `sudo systemctl start ekranis-backup.service && sudo journalctl -u ekranis-backup -n 20`.
+
+Testowy NAS (tylko do prób, na tym samym serwerze): `deploy/test-nas/` (kontenery Samba i SSH, porty tylko na `127.0.0.1`: SMB `//127.0.0.1/kopie` port 1445, SSH port 2222, użytkownik `ekranis`; hasło w `deploy/test-nas/.env`).
+
+### Kopie w panelu
+
+Panel → Ustawienia → **Kopie zapasowe** (tylko administratorzy): stan, lista kopii, „Zrób kopię teraz”, przywrócenie bazy (po wpisaniu PRZYWRÓĆ; przed odtworzeniem automatyczna kopia bieżącej bazy) i usunięcie kopii, historia operacji.
+
+Panel nie ma dostępu do kopii. Zapisuje zlecenie do `/srv/ekranis/backup-control/requests/`, a na hoście wykonuje je `ekranis-backup-control` (uruchamiany przez `ekranis-backup-control.path`), który sprawdza zlecenie i woła `ekranis-backup` / `ekranis-restore-db`. Wyniki (`state.json`, `status.json`, `history.json`) nie zawierają sekretów. Diagnostyka:
+
+```
+srv$ systemctl status ekranis-backup-control.path
+srv$ journalctl -u ekranis-backup-control -n 50
+srv$ sudo ekranis-backup-control --refresh      # odświeża listę kopii w panelu
+```
+
+Pliki i konfigurację odtwarza się na serwerze (punkt 9); z panelu tylko bazę.
+
+## 9. Odtwarzanie
+
+### Sama baza (np. po błędnej zmianie)
+
+```
+srv$ ls /srv/ekranis-backup/db/
+srv$ sudo ekranis-restore-db /srv/ekranis-backup/db/ekranis-<DATA>.dump
+```
+
+Skrypt prosi o wpisanie `TAK`, zatrzymuje aplikację, odtwarza bazę i ją uruchamia.
+
+### Cały serwer (nowa maszyna)
+
+1. Wykonaj kroki 1–2 (wymagania, kod, katalogi).
+2. Konfiguracja i certyfikaty z kopii:
+
+```
+srv$ sudo tar xzf /ścieżka/kopii/config/config-<DATA>.tar.gz -C /opt/ekranis/deploy
+```
+
+3. Media i oryginały prezentacji:
+
+```
+srv$ sudo rsync -a /ścieżka/kopii/media/ /srv/ekranis/media/
+srv$ sudo rsync -a /ścieżka/kopii/documents/ /srv/ekranis/incoming/documents/
+```
+
+4. Baza (skrypt sam uruchomi bazę, odtworzy dane i wystartuje resztę):
+
+```
+srv$ sudo install -m 755 /opt/ekranis/deploy/host/restore-db.sh /usr/local/sbin/ekranis-restore-db
+srv$ cd /opt/ekranis/deploy && sudo docker compose build
+srv$ sudo ekranis-restore-db /ścieżka/kopii/db/ekranis-<DATA>.dump
+```
+
+5. Kroki 6–8 (NFS, zapora, kopie zapasowe).
+6. Jeśli nowa maszyna ma inny adres IP: popraw DNS albo wystaw certyfikat z nowym IP (`make-certs.sh --renew`). Ekrany łączą się po `EKRANIS_PUBLIC_URL` z ich plików rejestracyjnych, więc nazwa DNS powinna zostać ta sama.
+
+Ekrany nie wymagają zmian: mają swoje klucze, a odtworzona baza je zna. Do czasu odtworzenia grają z lokalnej pamięci.
+
+Raz na kwartał warto zrobić próbne odtworzenie na maszynie testowej.
+
+## 10. Aktualizacja
+
+```
+srv$ cd /opt/ekranis && sudo git pull
+srv$ cd deploy && sudo docker compose up -d --build
+srv$ sudo docker compose logs --tail 50 app
+```
+
+Przed aktualizacją: `sudo systemctl start ekranis-backup.service`.
+
+### Aktualizacja ekranów
+
+Serwer udostępnia ekranom repozytorium APT z agentem w tej samej wersji co serwer
+(`https://<serwer>/apt/`, podpisane kluczem z `deploy/apt-key/`; panel odświeża je przy każdym starcie).
+Instalacja agenta sama dopisuje to repozytorium, więc po aktualizacji serwera na ekranie wystarczy:
+
+```
+pi$ sudo apt update && sudo apt upgrade
+```
+
+Ekrany pobierają paczkę tylko z serwera Ekranis (bez internetu). Serwer trzyma trzy ostatnie wersje agenta,
+więc w razie problemu można wrócić: `sudo apt install ekranis-agent=<wersja>`.
+
+## 11. Kontrola po instalacji
+
+- [ ] `https://<NAZWA>/panel/` otwiera się bez ostrzeżenia o certyfikacie na komputerze IT
+- [ ] logowanie kontem administratora działa
+- [ ] plik rejestracyjny z kreatora zawiera `"server": "https://<NAZWA>"` i pole `ca_pem`
+- [ ] `https://<NAZWA>/apt/Packages` pokazuje paczkę `ekranis-agent` w wersji serwera, a w `deploy/apt-key/`
+      jest klucz podpisu (logi: `docker compose logs app | grep "Repozytorium APT"`)
+- [ ] testowy ekran instaluje się skryptem z kreatora (`sudo bash ekranis-install-<nazwa>.sh`)
+- [ ] testowy ekran rejestruje się, a po akceptacji `sudo exportfs -v` pokazuje jego adres
+- [ ] ekran pobiera pliki przez NFS (szczegóły urządzenia → Synchronizacja → źródło NFS)
+- [ ] `systemctl list-timers ekranis-backup.timer` pokazuje następne uruchomienie
+- [ ] pierwsza kopia jest w `/srv/ekranis-backup` (db, config, media)
+- [ ] próbne odtworzenie bazy przeszło na maszynie testowej

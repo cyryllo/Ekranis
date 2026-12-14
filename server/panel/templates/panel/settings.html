@@ -1,0 +1,169 @@
+{% extends "panel/base.html" %}{% load panel_tags %}
+{% block title %}Ustawienia{% endblock %}
+{% block header %}
+<header class="top"><div><div class="crumb">System</div><h1>Ustawienia</h1></div></header>
+{% endblock %}
+{% block content %}
+<div class="cols">
+<nav class="subnav" aria-label="Sekcje ustawień">
+{% for key, label in sections %}<a class="sn{% if current == key %} on{% endif %}" href="?sekcja={{ key }}"{% if current == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<div class="col-main">
+
+{% if current == "poczta" %}
+<section class="card">
+<div class="card-head"><div><h2>Powiadomienia e-mail</h2><p class="muted" style="margin:4px 0 0">Puste pole „Host SMTP” wyłącza wysyłkę. Alerty i tak widać w panelu.</p></div>
+{% if mail.enabled and mail.recipient_list %}<span class="pill ok"><span class="dot"></span>wysyłka włączona</span>{% elif mail.enabled %}<span class="pill warn"><span class="dot"></span>brak odbiorców</span>{% else %}<span class="pill off"><span class="dot"></span>wyłączona</span>{% endif %}</div>
+{% if mail.last_error %}<div class="msg error" style="margin-bottom:16px"><b>Ostatnia wysyłka nie powiodła się</b> ({{ mail.last_error_at|ago }}): {{ mail.last_error }}</div>{% endif %}
+<form method="post" action="{% url 'panel:settings-mail' %}">{% csrf_token %}
+<h3 style="font-size:15px;margin:0 0 12px">Serwer SMTP</h3>
+<div class="form">
+<div class="field"><label for="{{ mail_form.smtp_host.id_for_label }}">{{ mail_form.smtp_host.label|capfirst }}</label>{{ mail_form.smtp_host }}</div>
+<div class="field"><label for="{{ mail_form.smtp_port.id_for_label }}">{{ mail_form.smtp_port.label|capfirst }}</label>{{ mail_form.smtp_port }}<span class="hint">587 dla STARTTLS, 465 dla SSL, 25 bez szyfrowania.</span></div>
+<div class="field"><label for="{{ mail_form.smtp_encryption.id_for_label }}">{{ mail_form.smtp_encryption.label|capfirst }}</label>{{ mail_form.smtp_encryption }}</div>
+<div class="field"><label for="{{ mail_form.smtp_username.id_for_label }}">{{ mail_form.smtp_username.label|capfirst }}</label>{{ mail_form.smtp_username }}<span class="hint">Puste = bez logowania (przekaźnik w sieci firmowej).</span></div>
+<div class="field"><label for="{{ mail_form.smtp_password.id_for_label }}">{{ mail_form.smtp_password.label }}</label>{{ mail_form.smtp_password }}<span class="hint">{{ mail_form.smtp_password.help_text }}</span></div>
+<div class="field"><label for="{{ mail_form.from_email.id_for_label }}">{{ mail_form.from_email.label|capfirst }}</label>{{ mail_form.from_email }}</div>
+<div class="field"><label for="{{ mail_form.from_name.id_for_label }}">{{ mail_form.from_name.label|capfirst }}</label>{{ mail_form.from_name }}</div>
+</div>
+<h3 style="font-size:15px;margin:24px 0 12px">Kto i kiedy dostaje alerty</h3>
+<div class="form">
+<div class="field"><label for="{{ mail_form.recipients.id_for_label }}">{{ mail_form.recipients.label|capfirst }}</label>{{ mail_form.recipients }}<span class="hint">Jeden adres w wierszu, np. skrzynka zespołu IT.</span></div>
+<div class="field"><span class="flabel">Cisza nocna</span><label style="display:flex;gap:8px;align-items:center;font-weight:500">{{ mail_form.quiet_enabled }} w tych godzinach wysyłaj tylko alerty krytyczne</label>
+<div style="display:flex;gap:8px;align-items:center">{{ mail_form.quiet_from }}<span class="muted">do</span>{{ mail_form.quiet_to }}</div>
+<span class="hint">Ostrzeżenia czekają do rana i przychodzą, jeśli problem nadal trwa.</span></div>
+</div>
+<div class="note" style="margin-top:16px"><span class="pill info"><span class="dot"></span>Zasady</span><span>Jeden mail na problem, gdy trwa dłużej niż kilka minut (offline: od razu po 5 min bez raportu; niepełna synchronizacja: po 30 min). Gdy problem minie, przychodzi mail „wróciło”. Kilka problemów naraz trafia do jednej wiadomości.</span></div>
+<div class="form-actions"><button class="btn primary" type="submit">Zapisz</button></div>
+</form>
+</section>
+<section class="card">
+<h2>Test wysyłki</h2>
+<p class="muted" style="margin:4px 0 16px">Używa <b>zapisanych</b> ustawień. Zapisz je najpierw, jeśli właśnie je zmieniłeś.{% if mail.last_sent_at %} Ostatnia udana wysyłka: {{ mail.last_sent_at|ago }}.{% endif %}</p>
+<form method="post" action="{% url 'panel:settings-mail-test' %}" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">{% csrf_token %}
+<div class="field" style="flex:1 1 280px"><label for="{{ test_form.address.id_for_label }}">{{ test_form.address.label }}</label>{{ test_form.address }}</div>
+<button class="btn" type="submit">Wyślij test</button>
+</form>
+</section>
+
+{% elif current == "bezpieczenstwo" %}
+<section class="card">
+<h2>Poziom bezpieczeństwa</h2>
+<p class="muted" style="margin:4px 0 0">Ustawiany w konfiguracji serwera (plik <span class="mono">.env</span>). Zmiana na wzmocniony wymaga certyfikatów klienta na urządzeniach (etap późniejszy).</p>
+<div class="levels">
+<div class="level on"><span style="display:flex;align-items:center;gap:10px"><b>Podstawowy</b><span class="pill ok" style="margin-left:auto"><span class="dot"></span>Aktywny</span></span>
+<ul><li>HTTPS z wewnętrznym certyfikatem</li><li>Osobny klucz dla każdego urządzenia</li><li>Pliki przez NFS, zapasowo HTTPS</li></ul></div>
+<div class="level"><b>Wzmocniony</b>
+<ul><li>Certyfikat klienta (mTLS) na każdym Pi</li><li>Pliki tylko przez HTTPS, NFS wyłączony</li><li>Firewall na Pi: ruch tylko z serwera i z IT</li></ul></div>
+</div>
+</section>
+<section class="card">
+<h2 style="margin-bottom:6px">Stan zabezpieczeń</h2>
+<div class="opt"><div class="otext"><b>Ręczna akceptacja nowych urządzeń</b><span class="muted">nowy ekran nie dostanie treści, dopóki IT go nie zatwierdzi</span></div>{% if cfg.EKRANIS_AUTO_APPROVE %}<span class="pill warn"><span class="dot"></span>wyłączona (EKRANIS_AUTO_APPROVE=1)</span>{% else %}<span class="pill ok"><span class="dot"></span>włączona</span>{% endif %}</div>
+<div class="opt"><div class="otext"><b>Połączenie z panelem przez HTTPS</b><span class="muted">za nginxem z certyfikatem wewnętrznym</span></div>{% if request.is_secure %}<span class="pill ok"><span class="dot"></span>tak</span>{% else %}<span class="pill warn"><span class="dot"></span>nie (tryb deweloperski)</span>{% endif %}</div>
+<div class="opt"><div class="otext"><b>Certyfikat CA w plikach rejestracyjnych</b><span class="muted">żeby Pi ufało serwerowi</span></div>{% if cfg.EKRANIS_CA_PEM_FILE %}<span class="pill ok"><span class="dot"></span>dołączany</span>{% else %}<span class="pill off"><span class="dot"></span>nie ustawiony</span>{% endif %}</div>
+<div class="opt"><div class="otext"><b>Podpisany manifest, 2FA, system Pi tylko do odczytu</b><span class="muted">przewidziane w projekcie; do włączenia w kolejnych etapach</span></div><span class="pill off"><span class="dot"></span>później</span></div>
+<div class="opt"><div class="otext"><b>Tunel WireGuard</b><span class="muted">opcja; domyślnie wyłączona</span></div><span class="pill warn"><span class="dot"></span>wymaga zgody IT</span></div>
+</section>
+
+{% elif current == "pliki" %}
+<section class="card">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2>NFS</h2>{% if cfg.EKRANIS_NFS_ENABLED %}<span class="pill ok"><span class="dot"></span>eksport dla {{ export_count }} adresów</span>{% else %}<span class="pill off"><span class="dot"></span>wyłączony, tylko HTTPS</span>{% endif %}</div>
+<dl class="kv" style="margin-top:16px">
+<dt>Katalog eksportu</dt><dd class="mono">{{ cfg.EKRANIS_NFS_EXPORT_PATH }}</dd>
+<dt>Montowanie na Pi</dt><dd class="mono">{{ cfg.EKRANIS_NFS_MOUNT_PATH }}</dd>
+<dt>Opcje</dt><dd class="mono">{{ cfg.EKRANIS_NFS_EXPORT_OPTIONS }}</dd>
+<dt>Plik eksportów</dt><dd class="mono">{{ cfg.EKRANIS_NFS_EXPORTS_FILE }}</dd>
+</dl>
+</section>
+<section class="card">
+<h2 style="margin-bottom:12px">Synchronizacja i raporty</h2>
+<dl class="kv">
+<dt>Adres serwera</dt><dd class="mono">{{ cfg.EKRANIS_PUBLIC_URL }}</dd>
+<dt>Raport co</dt><dd>{{ cfg.EKRANIS_HEARTBEAT_INTERVAL }} s</dd>
+<dt>Offline po</dt><dd>{{ cfg.EKRANIS_OFFLINE_AFTER_SECONDS }} s bez raportu</dd>
+<dt>Domyślny czas obrazu</dt><dd>{{ cfg.EKRANIS_DEFAULT_IMAGE_DURATION }} s</dd>
+<dt>Historia raportów</dt><dd>{{ cfg.EKRANIS_HEARTBEAT_RETENTION_DAYS }} dni</dd>
+<dt>Pliki przez nginx</dt><dd>{% if cfg.EKRANIS_USE_X_ACCEL %}tak (X-Accel-Redirect){% else %}nie (Django, tryb deweloperski){% endif %}</dd>
+</dl>
+<p class="muted" style="margin:16px 0 0">Wartości ustawia się w pliku <span class="mono">deploy/.env</span>. Zapasowe pobieranie przez HTTPS jest zawsze włączone.</p>
+</section>
+
+{% elif current == "uzytkownicy" %}
+<section class="card">
+<div class="card-head"><h2>Użytkownicy</h2></div>
+<div class="scroll"><table>
+<thead><tr><th>Login</th><th>Rola</th><th>Ekrany</th><th>Stan</th><th>Ostatnie logowanie</th><th></th></tr></thead>
+<tbody>
+{% for row in users %}<tr>
+<td class="nw"><b>{{ row.u.username }}</b>{% if row.u == request.user %} <span class="muted">(Ty)</span>{% endif %}{% if row.u.is_superuser %} <span class="chipg">superużytkownik</span>{% endif %}</td>
+<td class="nw">{{ row.role }}</td>
+<td>{% if row.role != "Operator treści" %}<span class="muted">wszystkie</span>{% else %}
+{% if row.scope %}{% for g in row.scope_groups %}<span class="chipg scope-chip" title="{{ g }}">{{ g.name }}</span> {% empty %}<span class="pill warn"><span class="dot"></span>brak grup: nic nie widzi</span>{% endfor %}{% else %}<span class="muted">wszystkie</span>{% endif %}
+<details class="scope-edit"><summary>Zmień</summary>
+<form method="post" action="{% url 'panel:settings-user-update' row.u.pk %}">{% csrf_token %}<input type="hidden" name="action" value="scope">
+<label class="check">{{ row.scope_form.limit }} {{ row.scope_form.limit.label }}</label>
+<div class="scope-groups">{% for cb in row.scope_form.scope_groups %}<label class="check">{{ cb.tag }} {{ cb.choice_label }}</label>{% empty %}<span class="muted">Nie ma jeszcze grup.</span>{% endfor %}</div>
+<button class="btn xs primary" type="submit">Zapisz</button>
+</form></details>{% endif %}</td>
+<td>{% if row.u.is_active %}<span class="pill ok"><span class="dot"></span>aktywne</span>{% else %}<span class="pill off"><span class="dot"></span>zablokowane</span>{% endif %}</td>
+<td class="nw">{{ row.u.last_login|ago }}</td>
+<td class="nw">{% if row.u != request.user and not row.u.is_superuser %}
+<form method="post" action="{% url 'panel:settings-user-update' row.u.pk %}" class="inline">{% csrf_token %}
+{% if row.role == "Administrator" %}<button class="btn xs" type="submit" name="action" value="operator">Zmień na operatora</button>{% else %}<button class="btn xs" type="submit" name="action" value="admin">Zmień na administratora</button>{% endif %}
+{% if row.u.is_active %}<button class="btn xs danger" type="submit" name="action" value="deactivate">Zablokuj</button>{% else %}<button class="btn xs" type="submit" name="action" value="activate">Odblokuj</button>{% endif %}
+</form>{% endif %}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+</section>
+<section class="card">
+<h2 style="margin-bottom:16px">Nowy użytkownik</h2>
+<form method="post" action="{% url 'panel:settings-user-create' %}">{% csrf_token %}
+<div class="form">
+<div class="field"><label for="{{ user_form.username.id_for_label }}">{{ user_form.username.label }}</label>{{ user_form.username }}</div>
+<div class="field"><label for="{{ user_form.password.id_for_label }}">{{ user_form.password.label }}</label>{{ user_form.password }}<span class="hint">Co najmniej 10 znaków.</span></div>
+<div class="field"><label for="{{ user_form.role.id_for_label }}">{{ user_form.role.label }}</label>{{ user_form.role }}</div>
+</div>
+<div class="field" style="margin-top:14px"><label class="check">{{ user_form.limit }} {{ user_form.limit.label }} <span class="muted">(tylko operator treści)</span></label>
+<span class="hint">{{ user_form.limit.help_text }} Bez tej opcji użytkownik ma dostęp do wszystkich ekranów.</span>
+<div class="scope-groups">{% for cb in user_form.scope_groups %}<label class="check">{{ cb.tag }} {{ cb.choice_label }}</label>{% empty %}<span class="muted">Nie ma jeszcze grup ekranów.</span>{% endfor %}</div></div>
+<div class="form-actions"><button class="btn primary" type="submit">Dodaj użytkownika</button></div>
+</form>
+</section>
+<section class="card">
+<h2 style="margin-bottom:6px">Role</h2>
+<div class="opt"><div class="otext"><b>Administrator</b><span class="muted">urządzenia, grupy, alerty, ustawienia, użytkownicy oraz wszystko, co operator</span></div></div>
+<div class="opt"><div class="otext"><b>Operator treści</b><span class="muted">pulpit, biblioteka mediów, playlisty i harmonogram; bez dostępu do urządzeń i ustawień</span></div></div>
+<div class="opt"><div class="otext"><b>Operator ograniczony do grup</b><span class="muted">widzi tylko ekrany swoich grup (z podgrupami) i tylko dla nich planuje; zmienia playlisty i materiały grające wyłącznie na jego ekranach, pozostałe może oglądać i używać</span></div></div>
+</section>
+
+{% elif current == "profile" %}
+<section class="card">
+<div class="card-head"><h2>Profile wyświetlania</h2></div>
+<p class="muted" style="margin:0 0 8px">Profil to największa rozdzielczość filmu dla ekranu. Filmy większe od profilu serwer zmniejsza w tle (po wgraniu albo po dodaniu profilu), mniejsze ekran dostaje w oryginale. Orientacja nie ma znaczenia: 1920×1080 obejmuje też film pionowy 1080×1920. Ekrany bez wybranego profilu używają domyślnego; profil konkretnego ekranu zmienisz na jego stronie, w zakładce Ustawienia.</p>
+{% if profiles %}
+<div class="scroll"><table>
+<thead><tr><th>Nazwa</th><th>Rozdzielczość</th><th>Kodek</th><th>Ekranów</th><th>Zmniejszone filmy</th><th></th></tr></thead>
+<tbody>{% for p in profiles %}<tr><td class="nw"><b>{{ p.name }}</b>{% if p.is_default %} <span class="chipg">domyślny</span>{% endif %}</td><td>{{ p.width }}×{{ p.height }}</td><td>{{ p.get_video_codec_display }}</td><td>{{ p.devices }}</td>
+<td class="nw">{{ p.ready }}{% if p.busy %} <span class="pill info"><span class="dot"></span>w przygotowaniu: {{ p.busy }}</span>{% endif %}{% if p.failed %} <span class="pill bad"><span class="dot"></span>błędy: {{ p.failed }}</span>{% endif %}</td>
+<td class="nw">{% if p.failed %}<form method="post" action="{% url 'panel:settings-profile-retry' p.pk %}" class="inline">{% csrf_token %}<button class="btn xs" type="submit">Ponów</button></form>{% endif %}
+{% if not p.is_default %}<form method="post" action="{% url 'panel:settings-profile-default' p.pk %}" class="inline">{% csrf_token %}<button class="btn xs" type="submit">Ustaw jako domyślny</button></form>
+<form method="post" action="{% url 'panel:settings-profile-delete' p.pk %}" class="inline" data-confirm="Usunąć profil {{ p.name }}? Ekrany z tym profilem przejdą na domyślny.">{% csrf_token %}<button class="btn xs danger" type="submit">Usuń</button></form>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted" style="margin:0">Brak profili: ekrany dostają oryginalne pliki.</p>{% endif %}
+</section>
+<section class="card">
+<h2 style="margin-bottom:6px">Nowy profil</h2>
+<p class="muted" style="margin:0 0 16px">Np. „4K” 3840×2160 dla ekranu, który płynnie odtwarza większe filmy. Raspberry Pi 5 dekoduje filmy programowo, więc dla Pi zostaw 1080p. H.264 jest lżejszy do odtworzenia, HEVC daje mniejsze pliki, ale koduje się dłużej.</p>
+<form method="post" action="{% url 'panel:settings-profile-create' %}">{% csrf_token %}
+<div class="form">{% for field in profile_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}</div>
+<div class="form-actions"><button class="btn primary" type="submit">Dodaj profil</button></div>
+</form>
+</section>
+
+{% elif current == "kopie" %}
+{% include "panel/_backup_status.html" %}
+{% endif %}
+</div>
+</div>
+{% endblock %}

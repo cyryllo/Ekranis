@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+[Unit]
+Description=Ekranis - zlecenia kopii zapasowych z panelu
+
+[Path]
+DirectoryNotEmpty=/srv/ekranis/backup-control/requests
+Unit=ekranis-backup-control.service
+
+[Install]
+WantedBy=multi-user.target

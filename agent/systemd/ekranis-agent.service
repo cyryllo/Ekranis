@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+[Unit]
+Description=Ekranis - agent (rejestracja, raporty, synchronizacja, sterowanie mpv)
+Wants=network-online.target
+After=network-online.target ekranis-player.service
+
+[Service]
+User=admin
+Group=admin
+WorkingDirectory=/opt/ekranis-agent
+Environment=PYTHONPATH=/opt/ekranis-agent
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m ekranis_agent --config /etc/ekranis/agent.json
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

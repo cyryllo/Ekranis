@@ -1,0 +1,68 @@
+{% extends "panel/base.html" %}{% load panel_tags %}
+{% block title %}{{ item.m.name }}{% endblock %}
+{% block header %}
+<header class="top">
+<div><div class="crumb"><a href="{% url 'panel:media' %}">Biblioteka mediów</a> / {{ item.m.name }}</div><h1>{{ item.m.name }}</h1></div>
+</header>
+{% endblock %}
+{% block content %}
+<div class="cols">
+<div class="col-main">
+<section class="card" aria-labelledby="prev-h">
+<h2 id="prev-h" style="margin-bottom:12px">Podgląd</h2>
+{% if item.m.status == "ready" and item.is_video %}<video class="preview-media" controls preload="metadata" playsinline{% if item.has_thumb %} poster="{% url 'panel:media-thumb' item.m.pk %}"{% endif %} src="{% url 'panel:media-file' item.m.pk %}"></video>
+{% elif item.m.status == "ready" %}<img class="preview-media" src="{% url 'panel:media-file' item.m.pk %}" alt="{{ item.m.name }}">
+{% else %}<div class="mthumb" style="background:{{ item.color }};border-radius:10px">{% include "panel/_media_thumb.html" with card=item %}</div>{% endif %}
+</section>
+<section class="card">
+<h2 style="margin-bottom:16px">Opis materiału</h2>
+{% if not editable %}<div class="msg warning" style="margin-bottom:12px">Ten materiał gra też na ekranach spoza Twoich grup, więc możesz go tylko oglądać.</div>{% endif %}
+<form method="post">{% csrf_token %}
+<fieldset class="plain"{% if not editable %} disabled{% endif %}>
+<div class="form">
+{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+</div>
+<p class="hint" style="margin:12px 0 0">Daty ważności: poza tym okresem materiał nie gra, nawet jeśli jest w playliście.</p>
+</fieldset>
+<div class="form-actions"><a class="btn" href="{% url 'panel:media' %}">{% if editable %}Anuluj{% else %}Wróć{% endif %}</a>{% if editable %}<button class="btn primary" type="submit">Zapisz</button>{% endif %}</div>
+</form>
+</section>
+</div>
+<div class="col-side">
+<section class="card">
+<dl class="kv">
+<dt>Rodzaj</dt><dd>{{ item.m.get_kind_display }} ({{ item.ext }})</dd>
+<dt>Stan</dt><dd>{{ item.m.get_status_display }}{% if item.m.error %}: {{ item.m.error }}{% endif %}</dd>
+<dt>Rozmiar</dt><dd>{{ item.m.size|filesizeformat }}</dd>
+{% if item.m.width %}<dt>Rozdzielczość</dt><dd>{{ item.m.width }}×{{ item.m.height }}</dd>{% endif %}
+{% if item.m.duration %}<dt>Czas</dt><dd>{{ item.m.duration|duration }}</dd>{% endif %}
+<dt>Plik</dt><dd>{{ item.m.original_name }}</dd>
+{% for r in renditions %}<dt>Dla profilu {{ r.profile.name }}</dt><dd>{% if r.status == "ready" %}{{ r.width }}×{{ r.height }}, {{ r.size|filesizeformat }}{% elif r.status == "processing" %}zmniejszanie w toku…{% else %}błąd, ekrany grają oryginał{% if r.error %} <span class="muted">({{ r.error|truncatechars:160 }})</span>{% endif %}{% endif %}</dd>{% endfor %}
+<dt>Dodano</dt><dd>{{ item.m.created_at|date:"d.m.Y H:i" }}{% if item.m.created_by %}, {{ item.m.created_by }}{% endif %}</dd>
+</dl>
+</section>
+{% if document %}
+<section class="card" aria-labelledby="src-h">
+<h2 id="src-h" style="margin-bottom:6px">Prezentacja źródłowa</h2>
+<p class="muted" style="margin:0 0 12px">{{ document.original_name }}{% if document.pages %} · stron: {{ document.pages }}{% endif %}<br>Teraz: <b>{{ document.get_mode_display }}</b>, slajd <b>{{ document.slide_seconds }} s</b>{% if document_results > 1 %} ({{ document_results }} materiałów){% endif %}</p>
+{% if document_busy %}<span class="pill info"><span class="dot"></span>Trwa konwersja…</span>
+{% elif not document_source_ok %}<p class="hint" style="margin:0">Pliku źródłowego już nie ma na serwerze (prezentację usunięto z listy konwersji). Żeby zmienić ustawienia, wgraj ją ponownie.</p>
+{% elif editable %}
+<form method="post" action="{% url 'panel:document-reconvert' document.pk %}" class="reconvert-form" data-confirm="Przekonwertować prezentację ponownie? Nowy wynik zastąpi obecny we wszystkich playlistach.">{% csrf_token %}
+<input type="hidden" name="next" value="{{ request.path }}">
+<label class="field"><span class="label">Wynik</span><select class="input sm" name="doc_mode">{% for value, label in doc_modes %}<option value="{{ value }}"{% if value == document.mode %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label class="field"><span class="label">Czas slajdu</span><span style="display:flex;align-items:center;gap:6px"><input class="input sm" type="number" name="slide_seconds" value="{{ document.slide_seconds }}" min="2" max="600" style="width:72px" aria-label="Czas jednego slajdu w sekundach"> s</span></label>
+<button class="btn sm" type="submit">{% include "panel/_icon.html" with name="refresh" %}Konwertuj ponownie</button>
+</form>
+<p class="hint" style="margin:10px 0 0">Bez ponownego wgrywania. Do końca konwersji ekrany grają obecną wersję, potem nowa zastępuje ją w playlistach w tym samym miejscu.</p>
+{% else %}<p class="hint" style="margin:0">Prezentacja gra też na ekranach spoza Twoich grup, więc ustawienia zmienia administrator.</p>{% endif %}
+</section>
+{% endif %}
+<section class="card">
+<h2 style="margin-bottom:10px">W playlistach</h2>
+{% for pi in playlists %}<div class="where"><a class="strong" href="{% url 'panel:playlist-detail' pi.playlist_id %}">{{ pi.playlist.name }}</a></div>{% empty %}<p class="muted" style="margin:0">Nie jest używany.</p>{% endfor %}
+<form method="post" action="{% url 'panel:media-delete' item.m.pk %}" data-confirm="Usunąć „{{ item.m.name }}” z biblioteki?" style="margin-top:16px">{% csrf_token %}<button class="btn danger sm" type="submit"{% if playlists %} disabled title="Najpierw usuń z playlist"{% endif %}>Usuń materiał</button></form>
+</section>
+</div>
+</div>
+{% endblock %}

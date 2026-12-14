@@ -1,0 +1,88 @@
+{% extends "panel/base.html" %}{% load panel_tags %}
+{% block title %}Biblioteka mediów{% endblock %}
+{% block header %}
+<header class="top">
+<div><div class="crumb">Treści</div><h1>Biblioteka mediów</h1></div>
+<form class="search" method="get" role="search">{% include "panel/_icon.html" with name="search" %}<input type="search" name="q" value="{{ q }}" placeholder="Nazwa, tag…" aria-label="Szukaj materiału">{% if kind %}<input type="hidden" name="rodzaj" value="{{ kind }}">{% endif %}{% if folder is not None %}<input type="hidden" name="folder" value="{{ folder }}">{% endif %}</form>
+</header>
+{% endblock %}
+{% block content %}
+<div class="cols">
+<aside class="col-left">
+<section class="card" aria-labelledby="fold-h">
+<h2 id="fold-h" style="margin-bottom:10px">Foldery</h2>
+<nav class="tree" aria-label="Foldery">
+<a class="tnode{% if folder is None %} on{% endif %}" href="{% query folder=None %}">Wszystkie<span class="tcount">{{ all_count }}</span></a>
+{% for f in folders %}<a class="tnode{% if folder == f.folder %} on{% endif %}" href="{% url 'panel:media' %}?folder={{ f.folder|urlencode }}">{{ f.folder|default:"Bez folderu" }}<span class="tcount">{{ f.n }}</span></a>{% endfor %}
+</nav>
+</section>
+<section class="card" aria-labelledby="mag-h">
+<h2 id="mag-h" style="margin-bottom:10px">Miejsce na serwerze</h2>
+{% if disk %}<div class="progress" aria-label="Zajęte miejsce na dysku"><span style="width:{{ disk.pct }}%"></span></div>
+<p class="muted" style="margin:8px 0 0">Dysk: {{ disk.used|filesizeformat }} z {{ disk.total|filesizeformat }}. Biblioteka: {{ library_bytes|filesizeformat }}.</p>
+{% else %}<p class="muted" style="margin:0">Biblioteka: {{ library_bytes|filesizeformat }}.</p>{% endif %}
+</section>
+</aside>
+
+<div class="col-main">
+<form method="post" action="{% url 'panel:media-upload' %}" enctype="multipart/form-data">{% csrf_token %}
+<div class="drop" data-dropzone>{% include "panel/_icon.html" with name="upload" %}
+<div style="display:flex;flex-direction:column;gap:2px;margin-right:auto"><b>Przeciągnij pliki tutaj</b><span class="muted">MP4, MOV, MKV, WEBM, JPG, PNG, GIF, WEBP. Prezentacje: PPTX, PPT, ODP, PDF.</span></div>
+<label class="muted" style="display:flex;align-items:center;gap:6px">Folder <input class="input sm" name="folder" value="{{ folder|default:'' }}" style="width:150px" aria-label="Folder dla wgrywanych plików"></label>
+<label class="muted" style="display:flex;align-items:center;gap:6px" title="Pliki trafią do nowej playlisty w kolejności nazw (jak w starym skrypcie)">Utwórz playlistę <input class="input sm" name="playlist" placeholder="(opcjonalnie)" style="width:160px" aria-label="Nazwa nowej playlisty z wgranych plików"></label>
+<label class="muted" style="display:flex;align-items:center;gap:6px" title="Co zrobić z prezentacją (PPTX, PDF…)">Prezentacja jako <select class="input sm" name="doc_mode" aria-label="Wynik konwersji prezentacji">{% for value, label in doc_modes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+<label class="muted" style="display:flex;align-items:center;gap:6px">slajd <input class="input sm" type="number" name="slide_seconds" value="10" min="2" max="600" style="width:64px" aria-label="Czas jednego slajdu w sekundach"> s</label>
+<label class="btn primary" style="cursor:pointer">{% include "panel/_icon.html" with name="upload" %}Wybierz pliki<input class="sr-only" type="file" name="files" multiple accept="{{ accept }}" data-autosubmit></label>
+</div>
+</form>
+
+<div class="toolbar">
+<div class="chips" role="group" aria-label="Rodzaj">{% for value, label in kinds %}<a class="chip{% if kind == value %} on{% endif %}" href="{% query rodzaj=value %}">{{ label }}</a>{% endfor %}</div>
+<span class="muted">{{ items|length }} materiałów</span>
+</div>
+
+{% if items or documents %}
+<div class="mgrid" id="mgrid"{% if processing %} hx-get="{{ request.get_full_path }}" hx-trigger="every 3s" hx-select="#mgrid" hx-swap="outerHTML"{% endif %}>
+{% for d in documents %}
+<article class="mcard" aria-label="Prezentacja {{ d.name }}">
+<div class="mthumb" style="background:#E6E0F2">{% include "panel/_icon.html" with name="file" %}<span class="badge">{{ d.pages|default_if_none:"…" }} str.</span></div>
+<div class="mbody">
+<span class="mname">{{ d.name }}</span>
+<span class="muted">Prezentacja → {{ d.get_mode_display|lower }} · slajd {{ d.slide_seconds }} s · {{ d.size|filesizeformat }}</span>
+{% if d.status == "failed" %}<span class="pill bad" style="align-self:flex-start"><span class="dot"></span>Błąd konwersji</span>
+<span class="muted" style="font-size:12px">{{ d.error|truncatechars:200 }}</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<form method="post" action="{% url 'panel:document-retry' d.pk %}">{% csrf_token %}<button class="btn sm">{% include "panel/_icon.html" with name="refresh" %}Spróbuj ponownie</button></form>
+<form method="post" action="{% url 'panel:document-delete' d.pk %}">{% csrf_token %}<button class="btn sm danger">{% include "panel/_icon.html" with name="x" %}Usuń</button></form>
+</div>
+{% else %}<span class="pill info" style="align-self:flex-start"><span class="dot"></span>{% if d.status == "converting" %}Konwersja…{% else %}W kolejce{% endif %}</span>{% endif %}
+</div>
+</article>
+{% endfor %}
+{% for card in items %}
+<article class="mcard">
+{% if card.m.status == "ready" %}<button class="mthumb" type="button" style="background:{{ card.color }}" aria-label="Podgląd: {{ card.m.name }}" data-preview data-preview-kind="{{ card.m.kind }}" data-preview-src="{% url 'panel:media-file' card.m.pk %}" data-preview-title="{{ card.m.name }}" data-preview-edit="{% url 'panel:media-edit' card.m.pk %}">{% include "panel/_media_thumb.html" %}{% if card.m.duration %}<span class="badge">{{ card.m.duration|duration }}</span>{% endif %}</button>
+{% else %}<a class="mthumb" href="{% url 'panel:media-edit' card.m.pk %}" style="background:{{ card.color }};text-decoration:none" aria-label="Edytuj {{ card.m.name }}">{% include "panel/_media_thumb.html" %}</a>{% endif %}
+<div class="mbody">
+<a class="mname" href="{% url 'panel:media-edit' card.m.pk %}">{{ card.m.name }}</a>
+<span class="muted">{{ card.ext }}{% if card.m.width %} · {{ card.m.width }}×{{ card.m.height }}{% endif %} · {{ card.m.size|filesizeformat }}{% if card.m.folder %} · {{ card.m.folder }}{% endif %}</span>
+{% if card.m.valid_to %}<span class="muted">ważne do {{ card.m.valid_to|date:"d.m.Y" }}</span>{% endif %}
+{% if card.m.status == "ready" %}<span class="pill ok" style="align-self:flex-start"><span class="dot"></span>Gotowe</span>
+{% elif card.m.status == "processing" %}<span class="pill info" style="align-self:flex-start"><span class="dot"></span>Przetwarzanie</span>
+{% else %}<span class="pill bad" style="align-self:flex-start" title="{{ card.m.error }}"><span class="dot"></span>Błąd</span>{% endif %}
+</div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<section class="card"><div class="empty"><b>Brak materiałów</b>Przeciągnij pliki powyżej albo zmień filtry.</div></section>
+{% endif %}
+</div>
+</div>
+<dialog class="mdialog" data-preview-dialog aria-labelledby="preview-title">
+<div class="mdialog-head"><h2 id="preview-title" data-preview-heading>Podgląd</h2>
+<a class="btn sm" href="#" data-preview-editlink>{% include "panel/_icon.html" with name="edit" %}Edytuj</a>
+<button class="btn sm" type="button" data-preview-close aria-label="Zamknij podgląd">{% include "panel/_icon.html" with name="x" %}</button></div>
+<div class="mdialog-body" data-preview-body></div>
+</dialog>
+{% endblock %}

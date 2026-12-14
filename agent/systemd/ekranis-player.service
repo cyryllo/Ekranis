@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+[Unit]
+Description=Ekranis - odtwarzacz mpv (sterowany przez agenta)
+After=local-fs.target
+# mpv rysuje na tty1, więc login na tty1 nie może z nim konkurować.
+Conflicts=getty@tty1.service
+
+[Service]
+User=admin
+Group=admin
+SupplementaryGroups=video render audio tty
+RuntimeDirectory=ekranis
+RuntimeDirectoryMode=0750
+Environment=MPV_HOME=/home/admin
+# Opcje jak w dotychczasowym prezentacja.py, bez --video-rotate (obrót przychodzi z manifestu)
+# i z --idle + gniazdem IPC, przez które agent podmienia playlistę bez restartu mpv.
+ExecStart=/usr/bin/mpv \
+    --idle=yes \
+    --input-ipc-server=/run/ekranis/mpv.sock \
+    --fs \
+    --vo=gpu \
+    --gpu-context=drm \
+    --hwdec=v4l2m2m \
+    --no-osd-bar \
+    --osd-level=0 \
+    --really-quiet \
+    --no-input-default-bindings \
+    --image-display-duration=10 \
+    --no-audio \
+    --loop-playlist=inf \
+    --cache=yes \
+    --demuxer-max-bytes=32MiB \
+    --demuxer-max-back-bytes=4MiB \
+    --prefetch-playlist=yes \
+    --reset-on-next-file=all \
+    --keep-open=no
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+TTYPath=/dev/tty1
+Restart=always
+RestartSec=5
+# mpv zatrzymany sygnałem (systemctl stop przy wygaszaniu) kończy się kodem 4: to nie awaria.
+SuccessExitStatus=4
+
+[Install]
+WantedBy=multi-user.target

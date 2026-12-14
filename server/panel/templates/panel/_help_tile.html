@@ -1,0 +1,6 @@
+<a class="help-tile" href="{% url 'panel:help-topic' t.slug %}">
+<span class="help-ico" aria-hidden="true">{% include "panel/_icon.html" with name=t.icon %}</span>
+<span class="help-tile-title">{{ t.title }}</span>
+<span class="help-tile-text">{{ t.summary }}</span>
+{% if t.steps %}<span class="help-tile-meta">{{ t.steps }} krok{% if t.steps == 1 %}{% elif t.steps < 5 %}i{% else %}ów{% endif %}</span>{% endif %}
+</a>

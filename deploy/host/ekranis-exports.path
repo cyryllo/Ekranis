@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+[Unit]
+Description=Ekranis - obserwacja pliku eksportów NFS generowanego przez serwer
+
+[Path]
+PathChanged=/srv/ekranis/exports/ekranis.exports
+Unit=ekranis-exports.service
+
+[Install]
+WantedBy=multi-user.target

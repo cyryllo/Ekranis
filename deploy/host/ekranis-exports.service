@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+[Unit]
+Description=Ekranis - zastosowanie eksportów NFS
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ekranis-apply-exports

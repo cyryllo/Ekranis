@@ -1,0 +1,4 @@
+# Narzędzia do dokumentacji (tylko lokalnie, nie do obrazu serwera).
+# Zrzuty ekranu pomocy: tools/make_help_screenshots.py (przeglądarka: zainstalowany Microsoft Edge).
+playwright==1.55.0
+fonttools[woff]==4.60.1

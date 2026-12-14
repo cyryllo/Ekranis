@@ -1,0 +1,29 @@
+{% extends "panel/base.html" %}
+{% block title %}{% if obj %}Edycja wpisu{% else %}Nowy wpis{% endif %}{% endblock %}
+{% block header %}
+<header class="top">
+<div><div class="crumb"><a href="{% url 'panel:schedule' %}?cel={{ back }}">Harmonogram</a></div><h1>{% if obj %}Edycja wpisu{% else %}Nowy wpis harmonogramu{% endif %}</h1></div>
+</header>
+{% endblock %}
+{% block content_class %} narrow-page{% endblock %}
+{% block content %}
+<section class="card">
+<form method="post">{% csrf_token %}
+{% if form.non_field_errors %}<div class="msg error" style="margin-bottom:16px">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<div class="form">
+<div class="field"><label for="{{ form.playlist.id_for_label }}">{{ form.playlist.label }}</label>{{ form.playlist }}{{ form.playlist.errors }}</div>
+<div class="field"><span class="flabel">{{ form.target_type.label }}</span><div class="seg" role="radiogroup">{% for radio in form.target_type %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></div>
+<div class="field"><label for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>{{ form.group }}{{ form.group.errors }}<span class="hint">Gdy wpis jest dla grupy.</span></div>
+<div class="field"><label for="{{ form.device.id_for_label }}">{{ form.device.label }}</label>{{ form.device }}{{ form.device.errors }}<span class="hint">Gdy wpis jest dla jednego urządzenia.</span></div>
+<div class="field full"><span class="flabel">{{ form.days_list.label }}</span><div class="checks">{% for cb in form.days_list %}<label>{{ cb.tag }}{{ cb.choice_label }}</label>{% endfor %}</div>{{ form.days_list.errors }}</div>
+<div class="field"><label for="{{ form.start_time.id_for_label }}">{{ form.start_time.label }}</label>{{ form.start_time }}<span class="hint">Puste godziny = cały dzień.</span></div>
+<div class="field"><label for="{{ form.end_time.id_for_label }}">{{ form.end_time.label }}</label>{{ form.end_time }}{{ form.end_time.errors }}<span class="hint">Może być po północy, np. 22:00–06:00.</span></div>
+<div class="field"><label for="{{ form.date_from.id_for_label }}">{{ form.date_from.label }}</label>{{ form.date_from }}</div>
+<div class="field"><label for="{{ form.date_to.id_for_label }}">{{ form.date_to.label }}</label>{{ form.date_to }}{{ form.date_to.errors }}</div>
+<div class="field"><label for="{{ form.priority.id_for_label }}">{{ form.priority.label }}</label>{{ form.priority }}<span class="hint">Wyższy wygrywa. Np. 5 tło, 10 zwykła playlista, 50 komunikat.</span></div>
+<div class="field"><span class="flabel">Stan</span><label style="display:flex;gap:8px;align-items:center;font-weight:500">{{ form.enabled }} {{ form.enabled.label }}</label></div>
+</div>
+<div class="form-actions"><a class="btn" href="{% url 'panel:schedule' %}?cel={{ back }}">Anuluj</a><button class="btn primary" type="submit">Zapisz</button></div>
+</form>
+</section>
+{% endblock %}

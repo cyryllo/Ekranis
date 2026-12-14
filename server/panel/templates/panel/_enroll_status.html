@@ -1,0 +1,26 @@
+{% load panel_tags %}{% if token and token.device %}{% with d=token.device %}
+<div class="found" id="enroll-status">
+<dl class="kv" style="flex:1 1 320px">
+<dt>Nazwa</dt><dd><b>{{ d.name }}</b></dd>
+<dt>Numer seryjny</dt><dd class="mono">{{ d.serial }}</dd>
+<dt>Adres IP</dt><dd class="mono">{{ d.last_ip|default:"—" }}</dd>
+<dt>Model</dt><dd>{{ d.model|default:"—" }}{% if d.os_version %} · {{ d.os_version }}{% endif %}</dd>
+<dt>Zgłoszenie</dt><dd>{{ token.used_at|ago }}</dd>
+</dl>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+{% if d.status == "pending" %}
+<form method="post" action="{% url 'panel:device-block' d.pk %}" data-confirm="Odrzucić i zablokować „{{ d.name }}”?">{% csrf_token %}<input type="hidden" name="next" value="{% url 'panel:devices' %}"><button class="btn" type="submit">Odrzuć</button></form>
+<form method="post" action="{% url 'panel:device-approve' d.pk %}">{% csrf_token %}<button class="btn primary" type="submit">{% include "panel/_icon.html" with name="check" %}Zaakceptuj urządzenie</button></form>
+{% else %}
+<span class="pill ok"><span class="dot"></span>{{ d.get_status_display }}</span><a class="btn primary" href="{% url 'panel:device-detail' d.pk %}">Przejdź do urządzenia</a>
+{% endif %}
+</div>
+</div>
+{% endwith %}{% elif token %}
+<div class="waiting" id="enroll-status" hx-get="{% url 'panel:enroll-status' %}" hx-trigger="every 5s" hx-swap="outerHTML">
+<span class="spinner" aria-hidden="true"></span>
+<div><b>Urządzenie jeszcze się nie zgłosiło</b><div class="muted">Sprawdzam co 5 sekund. Plik ważny do {{ token.expires_at|date:"d.m.Y, H:i" }}.</div></div>
+</div>
+{% else %}
+<div class="waiting" id="enroll-status"><div><b>Brak aktywnego dodawania</b><div class="muted"><a href="{% url 'panel:enroll' %}">Zacznij od początku</a></div></div></div>
+{% endif %}

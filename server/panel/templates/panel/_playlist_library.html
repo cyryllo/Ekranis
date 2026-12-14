@@ -1,0 +1,11 @@
+<div id="library">
+{% for card in library %}
+<div class="libitem">
+<div class="mini" style="background:{{ card.color }}">{% include "panel/_media_thumb.html" %}</div>
+<div class="libname"><b>{{ card.m.name }}</b><span class="muted">{{ card.m.get_kind_display|lower }}{% if card.m.folder %} · {{ card.m.folder }}{% endif %}</span></div>
+<form method="post" action="{% url 'panel:playlist-add' playlist.pk card.m.pk %}" hx-post="{% url 'panel:playlist-add' playlist.pk card.m.pk %}" hx-target="#editor" hx-swap="outerHTML" class="inline">{% csrf_token %}<button class="iconbtn" type="submit" aria-label="Dodaj do playlisty: {{ card.m.name }}">{% include "panel/_icon.html" with name="plus" %}</button></form>
+</div>
+{% empty %}
+<p class="muted" style="margin:0">Brak gotowych materiałów. <a href="{% url 'panel:media' %}">Wgraj pliki</a></p>
+{% endfor %}
+</div>

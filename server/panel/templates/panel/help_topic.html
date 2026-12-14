@@ -1,0 +1,20 @@
+{% extends "panel/base.html" %}
+{% block title %}{{ topic.title }} · Pomoc{% endblock %}
+{% block header %}
+<header class="top">
+<div><div class="crumb"><a href="{% url 'panel:help' %}">Pomoc</a> / {{ topic.title }}</div><h1>{{ topic.title }}</h1></div>
+<form class="search" method="get" action="{% url 'panel:help' %}" role="search">{% include "panel/_icon.html" with name="search" %}<input type="search" name="q" placeholder="Szukaj w pomocy" aria-label="Szukaj w pomocy"></form>
+</header>
+{% endblock %}
+{% block content %}
+<article class="help-article card">
+<p class="help-lead">{{ topic.summary }}{% if topic.admin_only %} <span class="pill info">tylko administratorzy</span>{% endif %}</p>
+{% if toc|length > 1 %}<nav class="help-toc" aria-label="W tym temacie"><b>W tym temacie:</b>{% for anchor, label in toc %}<a class="chip" href="#{{ anchor }}">{{ label }}</a>{% endfor %}</nav>{% endif %}
+<div class="help-body">{{ body }}</div>
+<nav class="help-pager" aria-label="Inne tematy">
+{% if prev %}<a class="btn" href="{% url 'panel:help-topic' prev.slug %}">{% include "panel/_icon.html" with name="left" %}{{ prev.title }}</a>{% else %}<span></span>{% endif %}
+<a class="btn" href="{% url 'panel:help' %}">Wszystkie tematy</a>
+{% if next %}<a class="btn" href="{% url 'panel:help-topic' next.slug %}">{{ next.title }}{% include "panel/_icon.html" with name="right" %}</a>{% else %}<span></span>{% endif %}
+</nav>
+</article>
+{% endblock %}

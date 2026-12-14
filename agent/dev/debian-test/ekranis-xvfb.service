@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+[Unit]
+Description=Ekranis (maszyna testowa) - wirtualny ekran Xvfb :99 1920x1080 dla odtwarzacza
+
+[Service]
+User=ekranis
+Group=ekranis
+ExecStart=/usr/bin/Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

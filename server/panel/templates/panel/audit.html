@@ -1,0 +1,35 @@
+{% extends "panel/base.html" %}{% load panel_tags %}
+{% block title %}Dziennik zmian{% endblock %}
+{% block header %}
+<header class="top">
+<div><div class="crumb">System</div><h1>Dziennik zmian</h1></div>
+<form class="search" method="get" role="search">{% include "panel/_icon.html" with name="search" %}<input type="search" name="q" value="{{ q }}" placeholder="Nazwa, szczegóły, akcja…" aria-label="Szukaj w dzienniku">{% if user %}<input type="hidden" name="kto" value="{{ user }}">{% endif %}{% if kind %}<input type="hidden" name="rodzaj" value="{{ kind }}">{% endif %}</form>
+</header>
+{% endblock %}
+{% block content %}
+<form method="get" class="toolbar">
+{% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<label class="muted" style="display:flex;gap:6px;align-items:center">Kto <select class="select" name="kto" onchange="this.form.submit()"><option value="">Wszyscy</option>{% for u in users %}<option value="{{ u }}"{% if u == user %} selected{% endif %}>{{ u }}</option>{% endfor %}</select></label>
+<label class="muted" style="display:flex;gap:6px;align-items:center">Czego dotyczy <select class="select" name="rodzaj" onchange="this.form.submit()"><option value="">Wszystko</option>{% for key, label in types.items %}<option value="{{ key }}"{% if key == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<noscript><button class="btn sm" type="submit">Filtruj</button></noscript>
+</div>
+<span class="muted">Wpisów: {{ page.paginator.count }}</span>
+</form>
+<section class="card" aria-label="Wpisy dziennika">
+{% if page.object_list %}
+<div class="scroll"><table>
+<thead><tr><th>Czas</th><th>Kto</th><th>Czego dotyczy</th><th>Akcja</th><th>Obiekt</th><th>Szczegóły</th></tr></thead>
+<tbody>{% for e in page.object_list %}<tr>
+<td class="nw">{{ e.created_at|date:"d.m.Y H:i" }}</td>
+<td class="nw">{{ e.username }}</td>
+<td class="nw">{{ types|get_item:e.object_type|default:e.object_type }}</td>
+<td class="nw">{{ e.action }}</td>
+<td>{{ e.object_repr|default:"—" }}</td>
+<td class="muted">{{ e.details }}</td>
+</tr>{% endfor %}</tbody>
+</table></div>
+<div class="foot"><span class="muted">Strona {{ page.number }} z {{ page.paginator.num_pages }}</span><div style="display:flex;gap:8px">{% if page.has_previous %}<a class="btn sm" href="{% query strona=page.previous_page_number %}">Nowsze</a>{% endif %}{% if page.has_next %}<a class="btn sm" href="{% query strona=page.next_page_number %}">Starsze</a>{% endif %}</div></div>
+{% else %}<div class="empty"><b>Brak wpisów</b>Tu pojawi się każda zmiana zrobiona w panelu: kto, co i kiedy.</div>{% endif %}
+</section>
+{% endblock %}

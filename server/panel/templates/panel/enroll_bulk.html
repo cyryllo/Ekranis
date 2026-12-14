@@ -1,0 +1,34 @@
+{% extends "panel/base.html" %}
+{% block title %}Dodaj wiele urządzeń{% endblock %}
+{% block header %}{% include "panel/_enroll_header.html" %}{% endblock %}
+{% block content_class %} narrow-page{% endblock %}
+{% block content %}
+<section class="card">
+<h2>Wiele urządzeń naraz</h2>
+<p class="muted" style="margin:4px 0 0">Wgraj plik CSV z kolumnami: nazwa, grupa, obrót (separator przecinek albo średnik). Dostaniesz paczkę ZIP z osobnym skryptem instalacyjnym i plikiem rejestracyjnym dla każdego ekranu.</p>
+<form method="post" enctype="multipart/form-data" style="margin-top:20px">{% csrf_token %}
+<div class="drop" data-dropzone>{% include "panel/_icon.html" with name="upload" %}
+<div style="display:flex;flex-direction:column;gap:2px;margin-right:auto"><b>Przeciągnij plik CSV tutaj</b><span class="muted">Grupę podaj nazwą albo ścieżką, np. Budynek A / Recepcja.</span></div>
+<label class="btn" style="cursor:pointer">Wybierz plik<input class="sr-only" type="file" name="csv_file" accept=".csv,text/csv" data-autosubmit></label>
+<a class="link-strong" href="{% url 'panel:enroll-csv' %}">Pobierz wzór CSV</a>
+</div>
+{{ form.csv_file.errors }}
+</form>
+</section>
+
+{% if rows %}
+<section class="card">
+<div class="card-head"><h2>Podgląd</h2><span class="muted">{{ valid_count }} z {{ rows|length }} wierszy poprawne</span></div>
+<div class="scroll"><table>
+<thead><tr><th>Nazwa</th><th>Grupa</th><th>Obrót</th><th>Sprawdzenie</th></tr></thead>
+<tbody>
+{% for r in rows %}<tr><td>{{ r.name|default:"—" }}</td><td>{{ r.group|default:"(bez grupy)" }}</td><td>{{ r.rotation }}°</td>
+<td>{% if r.error %}<span class="pill warn"><span class="dot"></span>{{ r.error }}</span>{% else %}<span class="pill ok"><span class="dot"></span>OK</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<form method="post" class="form-actions">{% csrf_token %}
+<a class="btn" href="{% url 'panel:enroll-reset' %}?tryb=csv">Wyczyść</a>
+<button class="btn primary" type="submit" name="generate" value="1"{% if not valid_count %} disabled{% endif %}>{% include "panel/_icon.html" with name="download" %}Wygeneruj paczkę ZIP ({{ valid_count }})</button>
+</form>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,88 @@
+{% load panel_tags %}<div id="backup-status"{% if bk.running or bk.pending %} hx-get="{% url 'panel:settings-backup-status' %}" hx-trigger="every 3s" hx-select="#backup-status" hx-swap="outerHTML"{% endif %}>
+{% if not bk.installed %}
+<section class="card">
+<h2 style="margin-bottom:6px">Kopie zapasowe</h2>
+<p class="muted" style="margin:0">Usługa kopii na serwerze nie jest jeszcze zainstalowana albo nie przesłała stanu. Zainstaluj ją skryptem <code>deploy/host/install-dev-host.sh</code> (szczegóły w instrukcji serwera).</p>
+</section>
+{% else %}
+<section class="card">
+<div class="card-head"><div><h2>Kopie zapasowe</h2><p class="muted" style="margin:4px 0 0">Codzienna kopia bazy, konfiguracji (z kluczem CA) i plików. Wykonuje ją usługa na serwerze; panel tylko zleca operacje.</p></div>
+{% if bk.running %}<span class="pill info"><span class="dot"></span>trwa operacja</span>{% elif bk.warnings %}<span class="pill warn"><span class="dot"></span>do sprawdzenia</span>{% else %}<span class="pill ok"><span class="dot"></span>w porządku</span>{% endif %}</div>
+<dl class="kv">
+<dt>Ostatnia kopia</dt><dd>{% if bk.last_backup_at %}{{ bk.last_backup_at|date:"d.m.Y H:i" }} ({{ bk.last_backup_at|ago }}){% else %}brak{% endif %}</dd>
+<dt>Następna automatyczna</dt><dd>{{ bk.state.next_run|default:"nieznana" }}</dd>
+<dt>Przechowywanie</dt><dd>{% if bk.state.keep_days %}{{ bk.state.keep_days }} dni{% else %}—{% endif %}; pliki: przyrostowo, bez usuwania</dd>
+<dt>Kopia poza serwerem</dt><dd>{% if bk.state.remote_target %}włączona{% if bk.remote_at %}; ostatnia wysyłka {{ bk.remote_at|date:"d.m.Y H:i" }}: {% if bk.state.remote_last.ok %}OK{% else %}<b>błąd</b> ({{ bk.state.remote_last.message }}){% endif %}{% else %}; jeszcze nie wysyłano{% endif %}{% else %}wyłączona{% endif %}</dd>
+<dt>Miejsce</dt><dd>kopie {{ bk.state.backup_dir_bytes|filesizeformat }} (pliki {{ bk.state.media.bytes|filesizeformat }}, {{ bk.state.media.files }} szt.; oryginały prezentacji {{ bk.state.documents.bytes|default:0|filesizeformat }}, {{ bk.state.documents.files|default:0 }} szt.); wolne {{ bk.state.disk_free|filesizeformat }} z {{ bk.state.disk_total|filesizeformat }}</dd>
+<dt>Katalog</dt><dd class="mono">{{ bk.state.backup_dir }}</dd>
+</dl>
+{% for w in bk.warnings %}<div class="msg warning" style="margin-top:12px">{{ w }}</div>{% endfor %}
+{% if bk.running %}<div class="msg info" style="margin-top:12px">Trwa: <b>{% if bk.running.action == "backup" %}kopia zapasowa{% elif bk.running.action == "restore" %}przywracanie {{ bk.running.file }}{% elif bk.running.action == "configure_remote" %}zapis ustawień NAS{% elif bk.running.action == "test_remote" %}test połączenia z NAS{% else %}usuwanie {{ bk.running.file }}{% endif %}</b>, zlecił(a) {{ bk.running.user|default:"—" }}{% if bk.running.started_at %}, od {{ bk.running.started_at|date:"H:i:s" }}{% endif %}. Strona odświeża się sama.</div>
+{% elif bk.pending %}<div class="msg info" style="margin-top:12px">Zlecenie czeka na wykonanie przez serwer…</div>{% endif %}
+<form method="post" action="{% url 'panel:settings-backup-create' %}" style="margin-top:16px">{% csrf_token %}<button class="btn primary" type="submit"{% if bk.running or bk.pending %} disabled{% endif %}>{% include "panel/_icon.html" with name="download" %}Zrób kopię teraz</button></form>
+</section>
+
+<section class="card" aria-labelledby="nas-h">
+<div class="card-head"><div><h2 id="nas-h">Kopia poza serwerem (NAS)</h2><p class="muted" style="margin:4px 0 0">Po każdej kopii serwer wysyła cały katalog kopii na NAS. Na NAS nic nie jest kasowane, więc utrata kopii lokalnych nie czyści kopii zdalnej.</p></div>
+{% if bk.remote_cfg.mode == "off" or not bk.remote_cfg.mode %}<span class="pill off"><span class="dot"></span>wyłączona</span>{% elif bk.state.remote_last and not bk.state.remote_last.ok %}<span class="pill bad"><span class="dot"></span>błąd wysyłki</span>{% else %}<span class="pill ok"><span class="dot"></span>{{ bk.remote_cfg.mode|upper }}</span>{% endif %}</div>
+<dl class="kv">
+<dt>Ostatnia wysyłka</dt><dd>{% if bk.remote_at %}{{ bk.remote_at|date:"d.m.Y H:i" }}: {% if bk.state.remote_last.ok %}OK{% else %}<b>błąd</b> ({{ bk.state.remote_last.message }}){% endif %}{% else %}jeszcze nie wysyłano{% endif %}</dd>
+<dt>Ostatni test połączenia</dt><dd>{% if bk.remote_test_at %}{{ bk.remote_test_at|date:"d.m.Y H:i" }}: {% if bk.remote_test.ok %}OK{% else %}<b>błąd</b>{% endif %} ({{ bk.remote_test.message }}){% else %}—{% endif %}</dd>
+</dl>
+<form method="post" action="{% url 'panel:settings-backup-remote' %}" style="margin-top:14px" autocomplete="off">{% csrf_token %}
+<div class="form">
+<div class="field"><label for="{{ remote_form.mode.id_for_label }}">{{ remote_form.mode.label }}</label>{{ remote_form.mode }}</div>
+</div>
+<fieldset class="nas-sec" data-section="nas" data-value="smb"><legend>Udział SMB</legend>
+<div class="form">{% for name in "smb_share smb_subdir smb_user smb_password smb_domain smb_port smb_vers"|split %}{% with f=remote_form|get_field:name %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if name == "smb_password" and bk.remote_cfg.has_password %}<span class="hint">hasło jest zapisane na serwerze</span>{% elif f.help_text %}<span class="hint">{{ f.help_text }}</span>{% endif %}</div>{% endwith %}{% endfor %}</div>
+</fieldset>
+<fieldset class="nas-sec" data-section="nas" data-value="ssh"><legend>rsync przez SSH</legend>
+<div class="form">{% for name in "ssh_host ssh_port ssh_user ssh_path"|split %}{% with f=remote_form|get_field:name %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<span class="hint">{{ f.help_text }}</span>{% endif %}</div>{% endwith %}{% endfor %}</div>
+{% if bk.remote_cfg.public_key %}<p class="hint" style="margin:12px 0 4px">Klucz publiczny serwera: dodaj go na NAS do <code>~/.ssh/authorized_keys</code> użytkownika kopii (w OpenMediaVault: Użytkownicy → klucze publiczne).</p>
+<pre class="mono" style="white-space:pre-wrap;word-break:break-all;background:var(--line2);padding:10px;border-radius:8px;margin:0">{{ bk.remote_cfg.public_key }}</pre>
+{% else %}<p class="hint" style="margin:12px 0 0">Po zapisaniu serwer wygeneruje własny klucz SSH i pokaże tu jego część publiczną do wklejenia na NAS.</p>{% endif %}
+</fieldset>
+<div class="form-actions"><button class="btn primary" type="submit"{% if bk.running or bk.pending %} disabled{% endif %}>Zapisz</button></div>
+</form>
+{% if bk.remote_cfg.mode and bk.remote_cfg.mode != "off" %}
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+<form method="post" action="{% url 'panel:settings-backup-remote-test' %}">{% csrf_token %}<button class="btn" type="submit"{% if bk.running or bk.pending %} disabled{% endif %}>Sprawdź połączenie</button></form>
+<form method="post" action="{% url 'panel:settings-backup-create' %}">{% csrf_token %}<button class="btn" type="submit"{% if bk.running or bk.pending %} disabled{% endif %}>Wyślij teraz (nowa kopia)</button></form>
+</div>{% endif %}
+</section>
+
+<section class="card">
+<h2 style="margin-bottom:10px">Dostępne kopie</h2>
+{% if bk.backups %}
+<div class="scroll"><table>
+<thead><tr><th>Data</th><th>Rodzaj</th><th>Baza</th><th>Konfiguracja</th><th>Przywróć (wpisz {{ restore_word }})</th><th></th></tr></thead>
+<tbody>{% for b in bk.backups %}<tr>
+<td>{{ b.created_at|date:"d.m.Y H:i:s" }}<br><span class="muted mono" style="font-size:12px">{{ b.file }}</span></td>
+<td>{{ b.label }}{% if b.user %}<br><span class="muted" style="font-size:12px">{{ b.user }}</span>{% endif %}</td>
+<td>{{ b.db_bytes|filesizeformat }}</td>
+<td>{% if b.config_bytes is not None %}{{ b.config_bytes|filesizeformat }}{% else %}<span class="muted">brak</span>{% endif %}</td>
+<td><form method="post" action="{% url 'panel:settings-backup-restore' %}" style="display:flex;gap:6px;align-items:center">{% csrf_token %}<input type="hidden" name="file" value="{{ b.file }}"><input class="input sm" name="confirm" placeholder="{{ restore_word }}" aria-label="Wpisz {{ restore_word }}, aby przywrócić kopię {{ b.file }}" style="width:110px" autocomplete="off"><button class="btn sm" type="submit"{% if bk.running or bk.pending %} disabled{% endif %}>Przywróć</button></form></td>
+<td>{% if bk.backups|length > 1 %}<form method="post" action="{% url 'panel:settings-backup-delete' %}" data-confirm="Usunąć kopię {{ b.file }}?">{% csrf_token %}<input type="hidden" name="file" value="{{ b.file }}"><button class="btn xs danger" type="submit"{% if bk.running or bk.pending %} disabled{% endif %}>Usuń</button></form>{% endif %}</td>
+</tr>{% endfor %}</tbody>
+</table></div>
+<p class="hint" style="margin:12px 0 0">Przywrócenie podmienia bazę (ekrany, playlisty, harmonogram, użytkownicy, ustawienia) na stan z kopii. Przed odtworzeniem serwer sam robi kopię bieżącej bazy, więc zmianę da się cofnąć. Ekrany grają dalej ze swojej pamięci. Pliki i konfigurację odtwarza się na serwerze (instrukcja serwera, punkt „Odtwarzanie”). Kopii nie można pobrać przez przeglądarkę: zawierają hasła i klucz CA.</p>
+{% else %}<p class="muted" style="margin:0">Brak kopii.</p>{% endif %}
+</section>
+
+<section class="card">
+<h2 style="margin-bottom:10px">Historia operacji</h2>
+{% if bk.history %}
+<div class="scroll"><table>
+<thead><tr><th>Kiedy</th><th>Operacja</th><th>Kto</th><th>Wynik</th></tr></thead>
+<tbody>{% for h in bk.history %}<tr>
+<td>{{ h.started_at|date:"d.m.Y H:i:s" }}</td>
+<td>{% if h.action == "backup" %}kopia{% elif h.action == "restore" %}przywrócenie {{ h.file }}{% elif h.action == "delete" %}usunięcie {{ h.file }}{% elif h.action == "configure_remote" %}ustawienia NAS{% elif h.action == "test_remote" %}test NAS{% else %}{{ h.action|default:"?" }}{% endif %}</td>
+<td>{{ h.user|default:"—" }}</td>
+<td>{% if h.ok %}<span class="pill ok"><span class="dot"></span>OK</span>{% else %}<span class="pill bad"><span class="dot"></span>błąd</span>{% endif %} <span class="muted">{{ h.message }}</span>{% if h.log_text %}<details style="margin-top:6px"><summary class="muted">dziennik</summary><pre style="white-space:pre-wrap;font-size:12px;margin:6px 0 0">{{ h.log|join:"\n" }}</pre></details>{% endif %}</td>
+</tr>{% endfor %}</tbody>
+</table></div>
+<p class="hint" style="margin:12px 0 0">Historia jest zapisywana poza bazą, więc przetrwa przywrócenie kopii. Kopie z harmonogramu (co noc) widać na liście kopii jako „automatyczna”.</p>
+{% else %}<p class="muted" style="margin:0">Jeszcze nic nie zlecano z panelu.</p>{% endif %}
+</section>
+{% endif %}
+</div>

@@ -1,0 +1,31 @@
+{% load panel_tags %}<div id="editor" class="col-main" style="gap:16px">
+<section class="card">
+<div class="card-head" style="margin-bottom:8px">
+<h2 style="font-size:24px">{{ playlist.name }}</h2>
+{% if editable %}<span class="muted">Zmiany zapisują się od razu; ekrany pobiorą je przy najbliższym raporcie.</span>{% else %}<span class="pill off"><span class="dot"></span>tylko podgląd</span>{% endif %}
+</div>
+<div class="summary"><span>Pozycji: <b>{{ count }}</b></span><span>Długość pętli: <b>{{ total|duration }}</b></span><span>Domyślny czas obrazu: <b>{{ default_image }} s</b></span></div>
+</section>
+<div class="items" aria-label="Pozycje playlisty">
+{% for row in items %}
+<div class="item">
+<span class="idx">{{ forloop.counter }}</span>
+<div class="mini" style="background:{{ row.color }}">{% include "panel/_media_thumb.html" with card=row %}</div>
+<div class="iname"><b>{{ row.m.name }}</b><span class="muted">{{ row.m.get_kind_display|lower }}{% if row.m.status != "ready" %} · {{ row.m.get_status_display|lower }}{% endif %}{% if row.item.valid_to %} · do {{ row.item.valid_to|date:"d.m" }}{% endif %}</span></div>
+{% if row.m.kind == "image" and editable %}
+<form method="post" action="{% url 'panel:playlist-duration' playlist.pk row.item.pk %}" hx-post="{% url 'panel:playlist-duration' playlist.pk row.item.pk %}" hx-target="#editor" hx-swap="outerHTML" hx-trigger="change" style="display:flex;align-items:center;gap:6px">{% csrf_token %}
+<input class="dur-input" type="number" min="1" max="3600" name="duration" value="{{ row.item.duration|default:'' }}" placeholder="{{ default_image }}" aria-label="Czas wyświetlania w sekundach: {{ row.m.name }}"><span class="muted">s</span>
+<noscript><button class="btn xs" type="submit">OK</button></noscript>
+</form>
+{% elif row.m.kind == "image" %}<span class="dur">{{ row.seconds }} s</span>{% else %}<span class="dur">{{ row.seconds|duration }} (cały film)</span>{% endif %}
+{% if editable %}
+<form method="post" action="{% url 'panel:playlist-move' playlist.pk row.item.pk 'gora' %}" hx-post="{% url 'panel:playlist-move' playlist.pk row.item.pk 'gora' %}" hx-target="#editor" hx-swap="outerHTML" class="inline">{% csrf_token %}<button class="iconbtn" type="submit" aria-label="Przesuń wyżej: {{ row.m.name }}"{% if forloop.first %} disabled{% endif %}>{% include "panel/_icon.html" with name="up" %}</button></form>
+<form method="post" action="{% url 'panel:playlist-move' playlist.pk row.item.pk 'dol' %}" hx-post="{% url 'panel:playlist-move' playlist.pk row.item.pk 'dol' %}" hx-target="#editor" hx-swap="outerHTML" class="inline">{% csrf_token %}<button class="iconbtn" type="submit" aria-label="Przesuń niżej: {{ row.m.name }}"{% if forloop.last %} disabled{% endif %}>{% include "panel/_icon.html" with name="down" %}</button></form>
+<form method="post" action="{% url 'panel:playlist-remove' playlist.pk row.item.pk %}" hx-post="{% url 'panel:playlist-remove' playlist.pk row.item.pk %}" hx-target="#editor" hx-swap="outerHTML" class="inline">{% csrf_token %}<button class="iconbtn" type="submit" aria-label="Usuń z playlisty: {{ row.m.name }}">{% include "panel/_icon.html" with name="x" %}</button></form>
+{% endif %}
+</div>
+{% empty %}
+<div class="empty card"><b>Playlista jest pusta</b>{% if editable %}Dodaj materiały z biblioteki po prawej.{% endif %}</div>
+{% endfor %}
+</div>
+</div>

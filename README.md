@@ -8,7 +8,7 @@ Ekranis is a free digital signage system for a company, school or office. From o
 
 Everything runs in your own network: no cloud, no subscription, no accounts in external services.
 
-> **Coming soon.** Ekranis 0.9.4 is going through its final tests on a Raspberry Pi 5 with Armbian and on a Debian computer. The code will be published here after positive tests, as version 1.0, under the AGPL-3.0 license. The panel is in Polish for now.
+> **Project status:** version 0.9.4, before the first 1.0 release. Ekranis runs on a Debian test server, a test screen and a Raspberry Pi 5 with Armbian; the final tests are in progress. The panel and the documentation are in Polish for now: installation, quick start and development are described in the [Polish README](README.pl.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 >
 > Need just **one** screen today? See its little brother **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: a one-screen kiosk with a web panel on the device, touch interfaces in HTML, ready as a `.deb` package.
 
@@ -20,6 +20,7 @@ Everything runs in your own network: no cloud, no subscription, no accounts in e
 - Media library: videos (MP4, MOV, MKV, WEBM), pictures (JPG, PNG, GIF, WEBP), folders, tags, expiry dates ("valid until"), thumbnails and preview in the browser.
 - PowerPoint, LibreOffice and PDF presentations converted automatically to an MP4 video or separate slides. The slide time and the mode can be changed later without uploading again.
 - Playlists with order and display time of every picture.
+- Videos larger than the screen (for example 4K) are scaled down to 1080p on the server; display profiles allow a higher resolution for stronger players.
 - Weekly schedule with priorities: for groups of screens (inherited by sub-groups) or single screens, with hours, days of the week and a validity period.
 
 **Screens**
@@ -81,4 +82,4 @@ flowchart LR
 
 ## License
 
-Copyright (C) 2026 Cyryl Sochacki. Ekranis will be free software under the [GNU Affero General Public License](https://www.gnu.org/licenses/agpl-3.0.html) version 3 (AGPL-3.0-only).
+Copyright (C) 2026 Cyryl Sochacki. Ekranis is free software under the [GNU Affero General Public License](LICENSE) version 3 (AGPL-3.0-only). Licenses of the dependencies: [docs/licencje.md](docs/licencje.md) (in Polish).

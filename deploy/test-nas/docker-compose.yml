@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+# Testowy NAS do sprawdzania kopii poza serwerem (NIE do produkcji): udział SMB i SSH+rsync.
+# Porty tylko na 127.0.0.1 serwera testowego. Hasło udziału w test-nas/.env (NAS_PASSWORD, poza gitem),
+# klucz publiczny serwera Ekranis w test-nas/authorized_keys (poza gitem).
+#   cd deploy/test-nas && docker compose up -d --build
+# W panelu: SMB  //127.0.0.1/kopie, port 1445, użytkownik ekranis
+#           SSH  127.0.0.1, port 2222, użytkownik ekranis, katalog /data/ekranis
+name: ekranis-test-nas
+
+services:
+  samba:
+    build: ./samba
+    restart: unless-stopped
+    environment:
+      NAS_PASSWORD: ${NAS_PASSWORD:?ustaw NAS_PASSWORD w test-nas/.env}
+    ports:
+      - "127.0.0.1:1445:445"
+    volumes:
+      - smb-data:/data
+
+  ssh:
+    build: ./ssh
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2222:22"
+    volumes:
+      - ssh-data:/data
+      - ./authorized_keys:/keys/authorized_keys:ro
+
+volumes:
+  smb-data:
+  ssh-data:

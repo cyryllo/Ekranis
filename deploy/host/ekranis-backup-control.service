@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+[Unit]
+Description=Ekranis - wykonanie zleceń kopii zapasowych z panelu
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ekranis-backup-control
+Nice=10
+IOSchedulingClass=idle

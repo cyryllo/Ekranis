@@ -1,0 +1,60 @@
+{% load static panel_tags %}<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Panel{% endblock %} — {{ product_name }}</title>
+<link rel="icon" href="{% static 'panel/brand/favicon.svg' %}" type="image/svg+xml">
+<link rel="icon" href="{% static 'panel/brand/favicon-32.png' %}" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{% static 'panel/brand/apple-touch-icon.png' %}">
+<link rel="stylesheet" href="{% static 'panel/panel.css' %}">
+<script src="{% static 'panel/htmx.min.js' %}" defer></script>
+<script src="{% static 'panel/panel.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<div class="app">
+<nav class="side" aria-label="Menu główne">
+<a class="brand" href="{% url 'panel:dashboard' %}"><span class="mark"><img src="{% static 'panel/brand/ekranis-mark-dark.svg' %}" width="36" height="36" alt=""></span><span><span class="brand-name">{{ product_name }}</span><br><span class="brand-sub">Panel ekranów</span></span></a>
+
+<div class="nav-sec"><div class="nav-label">PRZEGLĄD</div>
+<a class="nav{% if section == 'dashboard' %} on{% endif %}" href="{% url 'panel:dashboard' %}"{% if section == 'dashboard' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="home" %}Pulpit</a>
+{% if is_admin %}<a class="nav{% if section == 'alerts' %} on{% endif %}" href="{% url 'panel:alerts' %}"{% if section == 'alerts' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="bell" %}Alerty{% if alert_count %}<span class="count">{{ alert_count }}</span>{% endif %}</a>{% endif %}
+</div>
+{% if is_admin %}
+<div class="nav-sec"><div class="nav-label">EKRANY</div>
+<a class="nav{% if section == 'devices' %} on{% endif %}" href="{% url 'panel:devices' %}"{% if section == 'devices' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="monitor" %}Urządzenia</a>
+<a class="nav{% if section == 'groups' %} on{% endif %}" href="{% url 'panel:groups' %}"{% if section == 'groups' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="layers" %}Grupy</a>
+<a class="nav{% if section == 'enroll' %} on{% endif %}" href="{% url 'panel:enroll' %}"{% if section == 'enroll' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="plus-circle" %}Dodaj urządzenie</a>
+</div>
+{% endif %}
+<div class="nav-sec"><div class="nav-label">TREŚCI</div>
+<a class="nav{% if section == 'media' %} on{% endif %}" href="{% url 'panel:media' %}"{% if section == 'media' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="image" %}Biblioteka mediów</a>
+<a class="nav{% if section == 'playlists' %} on{% endif %}" href="{% url 'panel:playlists' %}"{% if section == 'playlists' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="list" %}Playlisty</a>
+<a class="nav{% if section == 'schedule' %} on{% endif %}" href="{% url 'panel:schedule' %}"{% if section == 'schedule' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="calendar" %}Harmonogram</a>
+</div>
+{% if is_admin %}
+<div class="nav-sec"><div class="nav-label">SYSTEM</div>
+<a class="nav{% if section == 'audit' %} on{% endif %}" href="{% url 'panel:audit' %}"{% if section == 'audit' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="history" %}Dziennik zmian</a>
+<a class="nav{% if section == 'settings' %} on{% endif %}" href="{% url 'panel:settings' %}"{% if section == 'settings' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="sliders" %}Ustawienia</a>
+</div>
+{% endif %}
+<div class="side-foot">
+<a class="nav{% if section == 'help' %} on{% endif %}" href="{% url 'panel:help' %}"{% if section == 'help' %} aria-current="page"{% endif %}>{% include "panel/_icon.html" with name="help" %}Pomoc</a>
+</div>
+<div class="user"><span class="avatar">{{ request.user|initials }}</span><span><span style="display:block;color:#F7F6F2;font-size:13px;font-weight:600">{{ request.user.get_username }}</span><span style="font-size:12px;color:#9FB0CC">{{ role_name }}</span>{% if scope.restricted %}<span style="display:block;font-size:12px;color:#9FB0CC" title="Widzisz tylko ekrany tych grup">grupy: {{ scope.label }}</span>{% endif %}</span>
+<form method="post" action="{% url 'panel:logout' %}">{% csrf_token %}<button class="logout" type="submit">Wyloguj</button></form></div>
+{% include "panel/_credit.html" %}
+</nav>
+
+{# Strony z bieżącym stanem ekranów dają tu data-autorefresh="<sekundy>": panel.js co tyle odświeża <main>. #}
+<main class="main" id="main"{% block main_attrs %}{% endblock %}>
+{% block header %}{% endblock %}
+{% block tabs %}{% endblock %}
+<div class="content{% block content_class %}{% endblock %}">
+{% if messages %}<ul class="messages">{% for message in messages %}<li class="msg {{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+{% block content %}{% endblock %}
+</div>
+</main>
+</div>
+</body>
+</html>

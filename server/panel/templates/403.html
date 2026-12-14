@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brak uprawnień — {{ product_name }}</title>
+<link rel="icon" href="{% static 'panel/brand/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'panel/panel.css' %}">
+</head>
+<body>
+<main style="max-width:560px;margin:12vh auto;padding:0 16px">
+<section class="card">
+<h1 style="font-size:22px;margin:0 0 10px">Brak uprawnień</h1>
+<p style="margin:0 0 16px">{{ exception|default:"Nie masz dostępu do tej części panelu." }}</p>
+<a class="btn" href="javascript:history.back()">Wróć</a> <a class="btn" href="{% url 'panel:dashboard' %}">Pulpit</a>
+</section>
+</main>
+</body>
+</html>
