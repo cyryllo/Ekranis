@@ -14,6 +14,8 @@ import shutil
 import time
 from pathlib import Path
 
+from .i18n import _
+
 log = logging.getLogger(__name__)
 
 REL_PATH_RE = re.compile(r"^[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{64}\.[a-z0-9]{1,5}$")
@@ -57,7 +59,7 @@ class Syncer:
 
     def path_for(self, rel_path):
         if not REL_PATH_RE.match(rel_path or ""):
-            raise ValueError(f"Nieprawidłowa ścieżka pliku: {rel_path!r}")
+            raise ValueError(_("Nieprawidłowa ścieżka pliku: %r") % (rel_path,))
         return self.cache_dir / rel_path
 
     def is_present(self, item):
@@ -81,7 +83,7 @@ class Syncer:
                     self._fetch(source, item)
                 except Exception as exc:  # noqa: BLE001 - każde źródło może zawieść; próbujemy następne
                     result.errors.append(f"{kind}: {item['sha256'][:12]}: {exc}")
-                    log.warning("Źródło %s nie dało pliku %s: %s", kind, item["sha256"][:12], exc)
+                    log.warning(_("Źródło %s nie dało pliku %s: %s"), kind, item["sha256"][:12], exc)
                     continue
                 result.sources[kind] = result.sources.get(kind, 0) + 1
                 result.downloaded += 1
@@ -106,11 +108,11 @@ class Syncer:
         elif kind == "https":
             self.client.download(source["url"] + item["sha256"], str(part))
         else:
-            raise ValueError(f"nieznany typ źródła {kind!r}")
+            raise ValueError(_("nieznany typ źródła %r") % (kind,))
         digest = sha256_file(part)
         if digest != item["sha256"]:
             part.unlink(missing_ok=True)
-            raise ValueError("niezgodna suma sha256")
+            raise ValueError(_("niezgodna suma sha256"))
         os.replace(part, target)
 
     def cleanup(self, manifests, retention_days):

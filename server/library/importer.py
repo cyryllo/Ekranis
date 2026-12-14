@@ -13,6 +13,7 @@ from pathlib import Path
 from django.core.files import File
 from django.db import transaction
 from django.db.models import Max
+from django.utils.translation import gettext
 
 from playlists.models import Playlist, PlaylistItem, Schedule
 
@@ -39,7 +40,7 @@ def ingest_file(fileobj, filename, *, folder="", user=None, result=None):
     ext = Path(filename).suffix.lower()
     kind = kind_for_extension(ext)
     if kind is None:
-        result.skipped.append((filename, "nieobsługiwany typ pliku"))
+        result.skipped.append((filename, gettext("nieobsługiwany typ pliku")))
         return result
     sha, rel, size = ingest_upload(fileobj, ext)
     media = Media.objects.filter(sha256=sha).first()

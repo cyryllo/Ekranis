@@ -32,6 +32,9 @@ DEFAULTS = {
     "display_helper": "/opt/ekranis-agent/install/display-power.sh",
     "http_timeout": 30,
     "log_level": "INFO",
+    # Język komunikatów agenta: "pl" albo "en". Pusty: język serwera (z rejestracji i raportu),
+    # a zanim serwer go poda: z systemu (EKRANIS_LANG, LC_ALL, LANG; „pl…” → polski, inaczej angielski).
+    "language": "",
 }
 
 

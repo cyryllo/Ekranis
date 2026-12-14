@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _, gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from devices.apt_repo import available_version, is_older
@@ -26,11 +27,11 @@ from .common import redirect_next
 from .display_hours import hours_form_context
 
 FILTERS = {
-    "ok": "Online",
-    "uwaga": "Uwaga",
-    "offline": "Offline",
-    "oczekuja": "Oczekują",
-    "agent": "Starszy agent",
+    "ok": gettext_lazy("Online"),
+    "uwaga": gettext_lazy("Uwaga"),
+    "offline": gettext_lazy("Offline"),
+    "oczekuja": gettext_lazy("Oczekują"),
+    "agent": gettext_lazy("Starszy agent"),
 }
 COMMAND_LABELS = dict(Command.Kind.choices)
 
@@ -102,18 +103,20 @@ def device_bulk(request):
     action = request.POST.get("action")
     devices = list(Device.objects.filter(pk__in=ids))
     if not devices:
-        messages.warning(request, "Nie zaznaczono żadnego urządzenia.")
+        messages.warning(request, _("Nie zaznaczono żadnego urządzenia."))
     elif action in (Command.Kind.RELOAD, Command.Kind.SYNC, Command.Kind.RESTART_PLAYER, Command.Kind.UPDATE_AGENT):
         n = queue_command(devices, action, user=request.user)
         audit(request, f"polecenie: {COMMAND_LABELS[action]}", "device",
               object_repr=", ".join(d.name for d in devices), details=f"{n} urządzeń")
-        messages.success(request, f"Polecenie „{COMMAND_LABELS[action]}” wysłane do {n} urządzeń.")
+        messages.success(request, ngettext("Polecenie „%(command)s” wysłane do %(n)s urządzenia.",
+                                           "Polecenie „%(command)s” wysłane do %(n)s urządzeń.", n)
+                         % {"command": COMMAND_LABELS[action], "n": n})
     elif action == "approve":
         n = approve_devices(devices)
         audit(request, "akceptacja", "device", object_repr=", ".join(d.name for d in devices))
-        messages.success(request, f"Zaakceptowano urządzenia: {n}.")
+        messages.success(request, _("Zaakceptowano urządzenia: %(n)s.") % {"n": n})
     else:
-        messages.error(request, "Nieznana akcja.")
+        messages.error(request, _("Nieznana akcja."))
     return redirect_next(request, "panel:devices")
 
 
@@ -123,7 +126,8 @@ def device_approve(request, pk):
     device = get_object_or_404(Device, pk=pk)
     approve_devices([device])
     audit(request, "akceptacja", "device", device)
-    messages.success(request, f"Zaakceptowano „{device.name}”. Ekran pobierze treści przy najbliższym raporcie.")
+    messages.success(request, _("Zaakceptowano „%(name)s”. Ekran pobierze treści przy najbliższym raporcie.")
+                     % {"name": device.name})
     return redirect_next(request, "panel:device-detail", pk=device.pk)
 
 
@@ -133,7 +137,7 @@ def device_block(request, pk):
     device = get_object_or_404(Device, pk=pk)
     block_devices([device])
     audit(request, "blokada", "device", device)
-    messages.warning(request, f"Zablokowano „{device.name}”. Urządzenie straciło dostęp do serwera.")
+    messages.warning(request, _("Zablokowano „%(name)s”. Urządzenie straciło dostęp do serwera.") % {"name": device.name})
     return redirect_next(request, "panel:devices")
 
 
@@ -143,14 +147,14 @@ def device_retire(request, pk):
     """Wycofanie ekranu: urządzenie samo odinstaluje agenta i wyrejestruje się (usunięcie z panelu)."""
     device = get_object_or_404(Device, pk=pk)
     if device.status != Device.Status.ACTIVE:
-        messages.error(request, "Wycofać można tylko aktywny ekran. Ten usuń przyciskiem „Usuń z panelu”.")
+        messages.error(request, _("Wycofać można tylko aktywny ekran. Ten usuń przyciskiem „Usuń z panelu”."))
     elif retire_pending(device):
-        messages.info(request, "Wycofanie już czeka na ekran.")
+        messages.info(request, _("Wycofanie już czeka na ekran."))
     else:
         queue_command([device], Command.Kind.RETIRE, user=request.user)
         audit(request, "wycofanie (zlecone)", "device", device)
-        messages.success(request, f"„{device.name}”: ekran odinstaluje agenta przy najbliższym raporcie (do minuty) "
-                                  "i sam zniknie z panelu.")
+        messages.success(request, _("„%(name)s”: ekran odinstaluje agenta przy najbliższym raporcie (do minuty) "
+                                    "i sam zniknie z panelu.") % {"name": device.name})
     return redirect(reverse("panel:device-detail", args=[device.pk]) + "?tab=ustawienia")
 
 
@@ -161,8 +165,8 @@ def device_remove(request, pk):
     device = get_object_or_404(Device, pk=pk)
     audit(request, "usunięcie", "device", device)
     remove_devices([device])
-    messages.warning(request, f"Usunięto „{device.name}” z panelu. Jeśli Pi jeszcze działa, odinstaluj na nim agenta: "
-                              "sudo ekranis-uninstall --offline")
+    messages.warning(request, _("Usunięto „%(name)s” z panelu. Jeśli Pi jeszcze działa, odinstaluj na nim agenta: "
+                                "sudo ekranis-uninstall --offline") % {"name": device.name})
     return redirect("panel:devices")
 
 
@@ -172,11 +176,12 @@ def device_command(request, pk):
     device = get_object_or_404(Device, pk=pk)
     kind = request.POST.get("kind")
     if kind not in COMMAND_LABELS or kind == Command.Kind.RETIRE:  # wycofanie ma własny widok
-        messages.error(request, "Nieznane polecenie.")
+        messages.error(request, _("Nieznane polecenie."))
     else:
         queue_command([device], kind, user=request.user)
         audit(request, f"polecenie: {COMMAND_LABELS[kind]}", "device", device)
-        messages.success(request, f"„{COMMAND_LABELS[kind]}”: urządzenie wykona polecenie przy najbliższym raporcie (do minuty).")
+        messages.success(request, _("„%(command)s”: urządzenie wykona polecenie przy najbliższym raporcie (do minuty).")
+                         % {"command": COMMAND_LABELS[kind]})
     return redirect("panel:device-detail", pk=device.pk)
 
 
@@ -202,9 +207,9 @@ def device_detail(request, pk):
             form = DeviceSettingsForm(request.POST, instance=device)
             if form.is_valid():
                 form.save()
-                log_event(device, "settings", f"Zmieniono ustawienia ({request.user.get_username()})")
+                log_event(device, "settings", gettext_lazy("Zmieniono ustawienia (%(user)s)"), user=request.user.get_username())
                 audit(request, "zmiana ustawień", "device", device, details=changes(form))
-                messages.success(request, "Zapisano ustawienia urządzenia.")
+                messages.success(request, _("Zapisano ustawienia urządzenia."))
                 return redirect(f"{request.path}?tab=ustawienia")
         else:
             form = DeviceSettingsForm(instance=device)

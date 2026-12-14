@@ -4,11 +4,14 @@
 
 Ustawienia SMTP pochodzą z bazy (MailSettings, edytowane w panelu). Błąd wysyłki
 leci do wywołującego, bo tylko on wie, czy ma zablokować operację, czy ostrzec.
+Treść wiadomości powstaje w języku domyślnym serwera (EKRANIS_LANGUAGE), komunikaty błędów
+w języku bieżącego użytkownika (trafiają do panelu).
 """
 
 from django.conf import settings
 from django.core.mail import EmailMessage, get_connection
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
 
 from .models import MailSettings
 
@@ -35,13 +38,13 @@ def send_mail(to, subject, body, cfg=None):
     """Wysyła wiadomość tekstową. `to` to adres albo lista adresów."""
     cfg = cfg or MailSettings.load()
     if not cfg.enabled:
-        raise MailNotConfigured("Wysyłka wyłączona: uzupełnij host SMTP w ustawieniach.")
+        raise MailNotConfigured(_("Wysyłka wyłączona: uzupełnij host SMTP w ustawieniach."))
     recipients = [to] if isinstance(to, str) else list(to)
     if not recipients:
-        raise MailNotConfigured("Brak odbiorców.")
+        raise MailNotConfigured(_("Brak odbiorców."))
     sender_address = cfg.from_email.strip() or cfg.smtp_username.strip()
     if not sender_address:
-        raise MailNotConfigured("Uzupełnij adres nadawcy.")
+        raise MailNotConfigured(_("Uzupełnij adres nadawcy."))
     sender = f"{cfg.from_name} <{sender_address}>" if cfg.from_name else sender_address
     message = EmailMessage(subject=subject, body=body, from_email=sender, to=recipients,
                            connection=build_connection(cfg))
@@ -53,11 +56,17 @@ def panel_url(path=""):
     return f"{settings.EKRANIS_PUBLIC_URL}{path}"
 
 
+def compose_test_mail():
+    """Temat i treść wiadomości testowej, zawsze w języku domyślnym serwera (jak alerty)."""
+    product = {"product": settings.EKRANIS_PRODUCT_NAME}
+    with translation.override(settings.LANGUAGE_CODE):
+        subject = _("Testowa wiadomość z panelu %(product)s") % product
+        body = (_("To jest testowa wiadomość wysłana z ustawień poczty panelu %(product)s.") % product + "\n\n"
+                + _("Jeśli ją widzisz, konfiguracja działa poprawnie.") + "\n\n"
+                + _("Panel: %(url)s") % {"url": panel_url("/panel/")} + "\n")
+    return subject, body
+
+
 def send_test_mail(address):
-    send_mail(
-        address,
-        f"Testowa wiadomość z panelu {settings.EKRANIS_PRODUCT_NAME}",
-        f"To jest testowa wiadomość wysłana z ustawień poczty panelu {settings.EKRANIS_PRODUCT_NAME}.\n\n"
-        "Jeśli ją widzisz, konfiguracja działa poprawnie.\n\n"
-        f"Panel: {panel_url('/panel/')}\n",
-    )
+    subject, body = compose_test_mail()
+    send_mail(address, subject, body)

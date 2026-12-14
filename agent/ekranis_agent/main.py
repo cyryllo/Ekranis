@@ -19,10 +19,11 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, sysinfo
+from . import __version__, i18n, sysinfo
 from .client import ApiClient, ApiError
 from .config import load_config
 from .display import Display
+from .i18n import _
 from .identity import ensure_identity, find_enroll_file, forget_identity, load_identity
 from .player import MpvError, Player, PlayerUnavailable, item_options
 from .scheduler import select
@@ -42,7 +43,7 @@ def unregister(cfg):
     """Zgłasza serwerowi wycofanie urządzenia (ekranis-uninstall). Zwraca kod wyjścia."""
     identity = load_identity(cfg)
     if identity is None:
-        print("Urządzenie nie jest zarejestrowane: nie ma czego zgłaszać.")
+        print(_("Urządzenie nie jest zarejestrowane: nie ma czego zgłaszać."))
         return 0
     client = ApiClient(identity["server"], token=identity["device_secret"], ca_file=cfg["ca_file"],
                        timeout=cfg["http_timeout"])
@@ -50,14 +51,14 @@ def unregister(cfg):
         client.post_json("/api/v1/devices/me/unregister", {})
     except ApiError as exc:
         if exc.status == 401:
-            print("Serwer już nie zna tego urządzenia (usunięte albo zablokowane w panelu).")
+            print(_("Serwer już nie zna tego urządzenia (usunięte albo zablokowane w panelu)."))
             return 0
-        print(f"Serwer odrzucił wyrejestrowanie: {exc}")
+        print(_("Serwer odrzucił wyrejestrowanie: %s") % exc)
         return 1
     except OSError as exc:
-        print(f"Brak połączenia z serwerem {identity['server']}: {exc}")
+        print(_("Brak połączenia z serwerem %s: %s") % (identity["server"], exc))
         return 1
-    print(f"Wyrejestrowano z {identity['server']}: ekran zniknął z panelu.")
+    print(_("Wyrejestrowano z %s: ekran zniknął z panelu.") % identity["server"])
     return 0
 
 
@@ -113,7 +114,7 @@ class Agent:
     # --- pętla ---------------------------------------------------------------
 
     def run(self, once=False):
-        log.info("Agent %s startuje jako „%s”", __version__, self.identity.get("name"))
+        log.info(_("Agent %s startuje jako „%s”"), __version__, self.identity.get("name"))
         while not self.needs_reenroll:
             now = time.monotonic()
             if now >= self.next_heartbeat:
@@ -152,20 +153,21 @@ class Agent:
             response = self.client.post_json("/api/v1/devices/me/heartbeat", payload)
         except ApiError as exc:
             if exc.status == 401:
-                log.error("Serwer nie rozpoznaje urządzenia (401).")
+                log.error(_("Serwer nie rozpoznaje urządzenia (401)."))
                 if find_enroll_file(self.cfg):
-                    log.warning("Jest nowy plik enroll; rejestruję urządzenie ponownie.")
+                    log.warning(_("Jest nowy plik enroll; rejestruję urządzenie ponownie."))
                     forget_identity(self.cfg)
                     self.needs_reenroll = True
             else:
-                log.warning("Raport odrzucony: %s", exc)
+                log.warning(_("Raport odrzucony: %s"), exc)
             return
         except OSError as exc:
-            log.warning("Brak połączenia z serwerem: %s", exc)
+            log.warning(_("Brak połączenia z serwerem: %s"), exc)
             return
 
+        i18n.server_language(response.get("language"))
         if response.get("status") != self.status:
-            log.info("Status urządzenia: %s", response.get("status"))
+            log.info(_("Status urządzenia: %s"), response.get("status"))
         self.status = response.get("status")
         self.heartbeat_interval = int(response.get("heartbeat_interval") or self.heartbeat_interval)
         version = response.get("manifest_version")
@@ -176,9 +178,9 @@ class Agent:
 
     def fetch_manifest(self, immediate=False):
         try:
-            status, manifest, _ = self.client.get_manifest()
+            status, manifest, _etag = self.client.get_manifest()
         except (ApiError, OSError) as exc:
-            log.warning("Nie udało się pobrać manifestu: %s", exc)
+            log.warning(_("Nie udało się pobrać manifestu: %s"), exc)
             return
         if status != 200 or not manifest:
             return
@@ -187,7 +189,7 @@ class Agent:
         save_json(self.data_dir / "manifest_pending.json", manifest)
         delay = 0 if immediate or not self.active else random.uniform(0, self.cfg["download_jitter_seconds"])
         self.sync_due = time.monotonic() + delay
-        log.info("Nowy manifest %s; synchronizacja za %.0f s", manifest["version"], delay)
+        log.info(_("Nowy manifest %s; synchronizacja za %.0f s"), manifest["version"], delay)
 
     # --- synchronizacja ------------------------------------------------------
 
@@ -213,18 +215,18 @@ class Agent:
             "at": time.time(),
         }
         if not result.complete:
-            log.warning("Synchronizacja niepełna (brakujące pliki: %d); ponowię.", len(result.missing))
+            log.warning(_("Synchronizacja niepełna (brakujące pliki: %d); ponowię."), len(result.missing))
             self.sync_due = time.monotonic() + self.cfg["sync_retry_seconds"]
             return
         with self.lock:
             if self.pending and self.pending["version"] == manifest["version"]:
                 self.active = manifest
         save_json(self.data_dir / "manifest_active.json", manifest)
-        log.info("Manifest %s gotowy (pobrane pliki: %d)", manifest["version"], result.downloaded)
+        log.info(_("Manifest %s gotowy (pobrane pliki: %d)"), manifest["version"], result.downloaded)
         try:
             self.syncer.cleanup([self.active, self.pending], self.cfg["cache_retention_days"])
         except OSError as exc:
-            log.warning("Sprzątanie cache: %s", exc)
+            log.warning(_("Sprzątanie cache: %s"), exc)
 
     # --- odtwarzanie ---------------------------------------------------------
 
@@ -255,11 +257,11 @@ class Agent:
             return
         try:
             if self.player.apply(entries, rotation, force=self.player.needs_reapply()):
-                log.info("Odtwarzam playlistę (pozycji: %d)", len(entries))
+                log.info(_("Odtwarzam playlistę (pozycji: %d)"), len(entries))
             self._last_player_error = None
         except (PlayerUnavailable, MpvError, OSError) as exc:
             if str(exc) != self._last_player_error:
-                log.warning("Odtwarzacz: %s", exc)
+                log.warning(_("Odtwarzacz: %s"), exc)
                 self._last_player_error = str(exc)
 
     # --- zrzuty ekranu --------------------------------------------------------
@@ -272,7 +274,7 @@ class Agent:
         deadline = time.monotonic() + 5
         while not (path.exists() and path.stat().st_size > 0):
             if time.monotonic() > deadline:
-                raise OSError("mpv nie zapisał zrzutu ekranu")
+                raise OSError(_("mpv nie zapisał zrzutu ekranu"))
             time.sleep(0.1)
         return self.client.post_binary("/api/v1/devices/me/screenshot", path.read_bytes(), "image/jpeg")
 
@@ -289,7 +291,7 @@ class Agent:
             retry = float(self.cfg.get("screenshot_retry") or 120)
             self.next_screenshot = time.monotonic() + min(interval, retry)
             if str(exc) != self._last_screenshot_error:
-                log.warning("Zrzut ekranu: %s (ponowię za %d s)", exc, min(interval, retry))
+                log.warning(_("Zrzut ekranu: %s (ponowię za %d s)"), exc, min(interval, retry))
                 self._last_screenshot_error = str(exc)
 
     # --- polecenia -----------------------------------------------------------
@@ -299,7 +301,7 @@ class Agent:
 
     def execute(self, command):
         kind, command_id = command.get("kind"), command.get("id")
-        log.info("Polecenie z serwera: %s", kind)
+        log.info(_("Polecenie z serwera: %s"), kind)
         ok, result = True, {}
         try:
             if kind == "reload":
@@ -321,20 +323,20 @@ class Agent:
                 result = self.display.report()
                 ok = (result["state"] == "on") == (kind == "display_on")
             elif kind == "reboot":
-                self._report(command_id, True, {"note": "restart za chwilę"})
+                self._report(command_id, True, {"note": _("restart za chwilę")})
                 self._systemctl("reboot")
                 return
             elif kind == "retire":
                 # Osobna jednostka systemd: odinstalowanie zatrzyma agenta, więc nie może być jego procesem.
                 # Skrypt sam wyrejestruje urządzenie (po chwili, żeby ten wynik zdążył dojść do serwera).
                 subprocess.run(["sudo", "-n", *RETIRE_COMMAND], check=True, timeout=60)
-                result = {"note": "odinstalowuję agenta i wyrejestrowuję ekran"}
+                result = {"note": _("odinstalowuję agenta i wyrejestrowuję ekran")}
             elif kind == "update_agent":
                 # Nowa wersja zgłosi się sama po restarcie agenta (wersja w raporcie i na liście ekranów).
                 subprocess.run(["sudo", "-n", *UPDATE_COMMAND], check=True, timeout=60)
-                result = {"note": f"aktualizuję agenta {__version__} z repozytorium serwera"}
+                result = {"note": _("aktualizuję agenta %s z repozytorium serwera") % __version__}
             else:
-                ok, result = False, {"error": f"nieobsługiwane polecenie {kind!r}"}
+                ok, result = False, {"error": _("nieobsługiwane polecenie %r") % (kind,)}
         except Exception as exc:  # noqa: BLE001 - wynik trafia do panelu
             ok, result = False, {"error": str(exc)}
         self._report(command_id, ok, result)
@@ -343,18 +345,19 @@ class Agent:
         try:
             self.client.post_command_result(command_id, ok, result)
         except (ApiError, OSError) as exc:
-            log.warning("Nie wysłano wyniku polecenia %s: %s", command_id, exc)
+            log.warning(_("Nie wysłano wyniku polecenia %s: %s"), command_id, exc)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="ekranis-agent")
-    parser.add_argument("--config", help="ścieżka do agent.json")
-    parser.add_argument("--once", action="store_true", help="jeden cykl: raport, synchronizacja, odtwarzanie")
+    parser.add_argument("--config", help=_("ścieżka do agent.json"))
+    parser.add_argument("--once", action="store_true", help=_("jeden cykl: raport, synchronizacja, odtwarzanie"))
     parser.add_argument("--unregister", action="store_true",
-                        help="zgłoś serwerowi wycofanie urządzenia (używa ekranis-uninstall)")
+                        help=_("zgłoś serwerowi wycofanie urządzenia (używa ekranis-uninstall)"))
     args = parser.parse_args(argv)
 
     cfg = load_config(args.config)
+    i18n.configure(cfg)
     if args.unregister:
         return unregister(cfg)
     logging.basicConfig(level=cfg["log_level"], format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -365,10 +368,10 @@ def main(argv=None):
             try:
                 identity = ensure_identity(cfg)
             except (ApiError, OSError, ValueError, KeyError) as exc:
-                log.error("Rejestracja nieudana: %s", exc)
+                log.error(_("Rejestracja nieudana: %s"), exc)
             if identity is None:
                 if args.once:
-                    log.error("Brak tożsamości i pliku enroll (szukam: %s)", ", ".join(cfg["enroll_files"]))
+                    log.error(_("Brak tożsamości i pliku enroll (szukam: %s)"), ", ".join(cfg["enroll_files"]))
                     return 1
                 time.sleep(30)
         agent = Agent(cfg, identity)

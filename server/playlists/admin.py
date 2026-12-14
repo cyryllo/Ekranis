@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # SPDX-License-Identifier: AGPL-3.0-only
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
 
 from .models import Playlist, PlaylistItem, Schedule
 
@@ -25,7 +26,7 @@ class PlaylistAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     inlines = [PlaylistItemInline, ScheduleInline]
 
-    @admin.display(description="pozycji")
+    @admin.display(description=_("pozycji"))
     def item_count(self, obj):
         return obj.items.count()
 

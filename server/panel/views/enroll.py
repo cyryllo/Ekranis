@@ -16,6 +16,9 @@ from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.translation import get_language
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from devices.enroll_file import build_enroll_payload, enroll_filename
 from devices.install_script import InstallScriptError, build_install_script, install_script_filename
@@ -28,7 +31,8 @@ from ..forms import BulkEnrollForm, EnrollForm
 
 SESSION_KEY = "enroll"
 BULK_KEY = "enroll_bulk"
-STEPS = ["Dane ekranu", "Pliki instalacyjne", "Instalacja na ekranie", "Akceptacja"]
+STEPS = [gettext_lazy("Dane ekranu"), gettext_lazy("Pliki instalacyjne"), gettext_lazy("Instalacja na ekranie"),
+         gettext_lazy("Akceptacja")]
 MAX_BULK_ROWS = 200
 
 
@@ -63,7 +67,9 @@ def enroll(request):
             token, plain = EnrollmentToken.create(name=data["name"], group=data["group"], user=request.user,
                                                   ttl_days=data["ttl_days"], rotation=data["rotation"])
             audit(request, "utworzenie pliku rejestracyjnego", "enroll", token, object_repr=token.suggested_name,
-                  details=f"grupa: {token.group or '—'}, obrót {token.rotation}°, ważny do {token.expires_at:%d.%m.%Y}")
+                  details=_("grupa: %(group)s, obrót %(rotation)s°, ważny do %(expires)s") % {
+                      "group": token.group or "—", "rotation": token.rotation,
+                      "expires": f"{token.expires_at:%d.%m.%Y}"})
             request.session[SESSION_KEY] = {
                 "token_id": token.pk,
                 "payload": build_enroll_payload(token, plain),
@@ -72,7 +78,7 @@ def enroll(request):
             return redirect(f"{reverse('panel:enroll')}?krok=2")
 
     if step > 1 and not state:
-        messages.info(request, "Zacznij od wpisania danych nowego ekranu.")
+        messages.info(request, _("Zacznij od wpisania danych nowego ekranu."))
         return redirect("panel:enroll")
 
     token = None
@@ -96,7 +102,7 @@ def enroll(request):
 def enroll_download(request):
     state = request.session.get(SESSION_KEY)
     if not state:
-        messages.error(request, "Plik już nie jest dostępny. Wygeneruj nowy.")
+        messages.error(request, _("Plik już nie jest dostępny. Wygeneruj nowy."))
         return redirect("panel:enroll")
     body = json.dumps(state["payload"], indent=2, ensure_ascii=False)
     response = HttpResponse(body, content_type="application/json; charset=utf-8")
@@ -109,12 +115,13 @@ def enroll_download_script(request):
     """Skrypt instalacyjny ekranu z wbudowanym plikiem rejestracyjnym (instalacja agenta z repozytorium serwera)."""
     state = request.session.get(SESSION_KEY)
     if not state:
-        messages.error(request, "Plik już nie jest dostępny. Wygeneruj nowy.")
+        messages.error(request, _("Plik już nie jest dostępny. Wygeneruj nowy."))
         return redirect("panel:enroll")
     try:
         body = _script(state["payload"])
     except InstallScriptError as exc:
-        messages.error(request, f"Nie udało się przygotować skryptu: {exc}. Użyj pliku rejestracyjnego i paczki .deb.")
+        messages.error(request, _("Nie udało się przygotować skryptu: %(error)s. "
+                                  "Użyj pliku rejestracyjnego i paczki .deb.") % {"error": exc})
         return redirect(f"{reverse('panel:enroll')}?krok=2")
     response = HttpResponse(body, content_type="text/x-shellscript; charset=utf-8")
     response["Content-Disposition"] = (
@@ -158,11 +165,11 @@ def parse_csv(uploaded):
         rotation_text = (record[2].strip() if len(record) > 2 else "0").replace("°", "") or "0"
         group, error = find_group(group_text)
         if not name:
-            error = "Brak nazwy"
+            error = _("Brak nazwy")
         elif len(name) > 100:
-            error = "Nazwa dłuższa niż 100 znaków"
+            error = _("Nazwa dłuższa niż 100 znaków")
         if rotation_text not in ("0", "90", "180", "270"):
-            error = error or "Obrót musi być 0, 90, 180 albo 270"
+            error = error or _("Obrót musi być 0, 90, 180 albo 270")
         rows.append({"name": name, "group": group_text, "group_id": group.pk if group else None,
                      "rotation": int(rotation_text) if rotation_text.isdigit() else 0, "error": error or ""})
         if len(rows) >= MAX_BULK_ROWS:
@@ -177,7 +184,7 @@ def _bulk(request):
         if "generate" in request.POST:
             valid = [r for r in rows if not r["error"]]
             if not valid:
-                messages.error(request, "Brak poprawnych wierszy do wygenerowania.")
+                messages.error(request, _("Brak poprawnych wierszy do wygenerowania."))
                 return redirect(f"{reverse('panel:enroll')}?tryb=csv")
             buffer = io.BytesIO()
             used = set()
@@ -221,7 +228,12 @@ def _bulk(request):
 
 @panel_view(admin=True)
 def enroll_csv_template(request):
-    body = "nazwa;grupa;obrot\nRecepcja-TV2;Budynek A / Recepcja;90\nHol C;Budynek A;0\n"
+    if get_language() == "en":
+        body = "name;group;rotation\nReception-TV2;Building A / Reception;90\nHall C;Building A;0\n"
+        filename = "devices-template.csv"
+    else:
+        body = "nazwa;grupa;obrot\nRecepcja-TV2;Budynek A / Recepcja;90\nHol C;Budynek A;0\n"
+        filename = "wzor-urzadzenia.csv"
     response = HttpResponse(body.encode("utf-8-sig"), content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = 'attachment; filename="wzor-urzadzenia.csv"'
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response

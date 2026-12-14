@@ -1,62 +1,63 @@
-{% extends "panel/base.html" %}{% load panel_tags %}
+{% extends "panel/base.html" %}{% load panel_tags i18n %}
 {% block main_attrs %} data-autorefresh="60"{% endblock %}
-{% block title %}Pulpit{% endblock %}
+{% block title %}{% translate "Pulpit" %}{% endblock %}
 {% block header %}
 <header class="top">
-<div><div class="crumb">Przegląd</div><h1>Pulpit</h1></div>
+<div><div class="crumb">{% translate "Przegląd" %}</div><h1>{% translate "Pulpit" %}</h1></div>
 <div class="actions">
-<a class="btn" href="{% url 'panel:media' %}">{% include "panel/_icon.html" with name="upload" %}Wgraj materiał</a>
-{% if is_admin %}<a class="btn primary" href="{% url 'panel:enroll' %}">{% include "panel/_icon.html" with name="plus" %}Dodaj urządzenie</a>{% endif %}
+<a class="btn" href="{% url 'panel:media' %}">{% include "panel/_icon.html" with name="upload" %}{% translate "Wgraj materiał" %}</a>
+{% if is_admin %}<a class="btn primary" href="{% url 'panel:enroll' %}">{% include "panel/_icon.html" with name="plus" %}{% translate "Dodaj urządzenie" %}</a>{% endif %}
 </div>
 </header>
 {% endblock %}
 {% block content %}
+{% translate "brak opisu" as no_description %}{% translate "bez grupy" as no_group %}
 <div class="kpis">
-<div class="card kpi"><span class="muted">Ekrany online</span><span class="kpi-num">{{ online }} <small>/ {{ online|add:offline }}</small></span>
-{% if offline %}<span class="pill bad" style="align-self:flex-start"><span class="dot"></span>{{ offline }} offline</span>{% else %}<span class="pill ok" style="align-self:flex-start"><span class="dot"></span>wszystkie działają</span>{% endif %}</div>
-<div class="card kpi"><span class="muted">Wymagają uwagi</span><span class="kpi-num">{{ attention|length }}</span>
-<span class="muted">{% for row in attention|slice:":2" %}{{ row.device.name }}: {{ row.health.label|lower }}{% if not forloop.last %}, {% endif %}{% empty %}brak problemów{% endfor %}</span></div>
-<div class="card kpi"><span class="muted">Czekają na akceptację</span><span class="kpi-num">{{ pending|length }}</span>
-{% if pending and is_admin %}<a class="link-strong" href="{% url 'panel:devices' %}?stan=oczekuja">Przejdź do urządzeń</a>{% else %}<span class="muted">nowe ekrany pojawią się tutaj</span>{% endif %}</div>
-<div class="card kpi"><span class="muted">Aktywne playlisty</span><span class="kpi-num">{{ active_playlists }}</span><span class="muted">w {{ scheduled_groups }} grupach ekranów</span></div>
+<div class="card kpi"><span class="muted">{% translate "Ekrany online" %}</span><span class="kpi-num">{{ online }} <small>/ {{ online|add:offline }}</small></span>
+{% if offline %}<span class="pill bad" style="align-self:flex-start"><span class="dot"></span>{% blocktranslate with n=offline %}{{ n }} offline{% endblocktranslate %}</span>{% else %}<span class="pill ok" style="align-self:flex-start"><span class="dot"></span>{% translate "wszystkie działają" %}</span>{% endif %}</div>
+<div class="card kpi"><span class="muted">{% translate "Wymagają uwagi" %}</span><span class="kpi-num">{{ attention|length }}</span>
+<span class="muted">{% for row in attention|slice:":2" %}{{ row.device.name }}: {{ row.health.label|lower }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "brak problemów" %}{% endfor %}</span></div>
+<div class="card kpi"><span class="muted">{% translate "Czekają na akceptację" %}</span><span class="kpi-num">{{ pending|length }}</span>
+{% if pending and is_admin %}<a class="link-strong" href="{% url 'panel:devices' %}?stan=oczekuja">{% translate "Przejdź do urządzeń" %}</a>{% else %}<span class="muted">{% translate "nowe ekrany pojawią się tutaj" %}</span>{% endif %}</div>
+<div class="card kpi"><span class="muted">{% translate "Aktywne playlisty" %}</span><span class="kpi-num">{{ active_playlists }}</span><span class="muted">{% blocktranslate count n=scheduled_groups %}w {{ n }} grupie ekranów{% plural %}w {{ n }} grupach ekranów{% endblocktranslate %}</span></div>
 </div>
 
 <div class="cols">
 <section class="card col-main" aria-labelledby="ekrany-h">
-<div class="card-head"><h2 id="ekrany-h">Ekrany</h2>{% if is_admin %}<a class="link-strong" href="{% url 'panel:devices' %}">Wszystkie urządzenia</a>{% endif %}</div>
+<div class="card-head"><h2 id="ekrany-h">{% translate "Ekrany" %}</h2>{% if is_admin %}<a class="link-strong" href="{% url 'panel:devices' %}">{% translate "Wszystkie urządzenia" %}</a>{% endif %}</div>
 {% if tiles %}
 <div class="tiles">
 {% for row in tiles %}
 <a class="tile" href="{% if is_admin %}{% url 'panel:device-detail' row.device.pk %}{% else %}#{% endif %}">
-{% if row.health.level != 'bad' and row.device.screenshot_at %}<div class="thumb shot-thumb"><img src="{% url 'panel:device-screenshot' row.device.pk %}?v={{ row.device.screenshot_at|date:'U' }}" alt="Zrzut ekranu {{ row.device.name }}: {{ row.playing|default:'brak opisu' }}" loading="lazy"></div>
-{% else %}<div class="thumb{% if row.health.level == 'bad' %} dark{% endif %}" style="{% if row.health.level != 'bad' %}background:{{ row.color }}{% endif %}">{% if row.health.level == 'bad' %}Brak obrazu{% else %}{{ row.playing|default:"—" }}{% endif %}</div>{% endif %}
+{% if row.health.level != 'bad' and row.device.screenshot_at %}<div class="thumb shot-thumb"><img src="{% url 'panel:device-screenshot' row.device.pk %}?v={{ row.device.screenshot_at|date:'U' }}" alt="{% blocktranslate with name=row.device.name playing=row.playing|default:no_description %}Zrzut ekranu {{ name }}: {{ playing }}{% endblocktranslate %}" loading="lazy"></div>
+{% else %}<div class="thumb{% if row.health.level == 'bad' %} dark{% endif %}" style="{% if row.health.level != 'bad' %}background:{{ row.color }}{% endif %}">{% if row.health.level == 'bad' %}{% translate "Brak obrazu" %}{% else %}{{ row.playing|default:"—" }}{% endif %}</div>{% endif %}
 <div class="trow"><span class="tname">{{ row.device.name }}</span><span class="pill {{ row.health.level }}"><span class="dot"></span>{{ row.health.label }}</span></div>
-<span class="muted">{{ row.group|default:"bez grupy" }}</span>
+<span class="muted">{{ row.group|default:no_group }}</span>
 </a>
 {% endfor %}
 </div>
 {% else %}
-<div class="empty"><b>Nie ma jeszcze żadnych ekranów</b>{% if is_admin %}<a href="{% url 'panel:enroll' %}">Dodaj pierwsze urządzenie</a>{% endif %}</div>
+<div class="empty"><b>{% translate "Nie ma jeszcze żadnych ekranów" %}</b>{% if is_admin %}<a href="{% url 'panel:enroll' %}">{% translate "Dodaj pierwsze urządzenie" %}</a>{% endif %}</div>
 {% endif %}
 </section>
 
 <div class="col-side">
 {% if is_admin %}
 <section class="card" aria-labelledby="alerty-h">
-<div class="card-head"><h2 id="alerty-h">Aktywne alerty</h2><a class="link-strong" href="{% url 'panel:alerts' %}">Wszystkie</a></div>
+<div class="card-head"><h2 id="alerty-h">{% translate "Aktywne alerty" %}</h2><a class="link-strong" href="{% url 'panel:alerts' %}">{% translate "Wszystkie" %}</a></div>
 {% for row in attention %}
 <div class="row"><span class="pill {{ row.health.level }}"><span class="dot"></span>{{ row.health.label }}</span><div class="rtext"><a class="strong" href="{% url 'panel:device-detail' row.device.pk %}" style="font-weight:600;color:#14213D;text-decoration:none">{{ row.device.name }}</a><span class="muted">{{ row.health.detail }}</span></div></div>
 {% empty %}
-<p class="muted" style="margin:0">Brak alertów. Wszystkie aktywne ekrany działają.</p>
+<p class="muted" style="margin:0">{% translate "Brak alertów. Wszystkie aktywne ekrany działają." %}</p>
 {% endfor %}
 </section>
 {% endif %}
 <section class="card" aria-labelledby="zdarzenia-h">
-<div class="card-head"><h2 id="zdarzenia-h">Ostatnie zdarzenia</h2></div>
+<div class="card-head"><h2 id="zdarzenia-h">{% translate "Ostatnie zdarzenia" %}</h2></div>
 {% for event in events %}
 <div class="row"><span class="muted rtime">{{ event.created_at|time:"H:i" }}</span><div class="rtext">{% if event.device %}<b>{{ event.device.name }}</b>{% endif %}<span class="muted">{{ event.message|default:event.kind }}</span></div></div>
 {% empty %}
-<p class="muted" style="margin:0">Na razie brak zdarzeń.</p>
+<p class="muted" style="margin:0">{% translate "Na razie brak zdarzeń." %}</p>
 {% endfor %}
 </section>
 </div>

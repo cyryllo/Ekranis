@@ -6,6 +6,21 @@ Do wersji 1.0 projekt jest w fazie testów.
 
 ## [Nieopublikowane]
 
+### Panel
+- Panel po angielsku: przełącznik języka (PL/EN) w menu i na stronie logowania, wybór zapisuje się na koncie
+  użytkownika. Strona logowania bez wyboru używa języka przeglądarki. Język domyślny serwera (dla nowych
+  użytkowników i e-maili z alertami) ustawia `EKRANIS_LANGUAGE` (`pl` albo `en`, domyślnie `pl`).
+- Tłumaczenia w plikach `server/locale/<język>/LC_MESSAGES/django.po`; `manage.py update_translations` zbiera nowe
+  teksty z kodu i szablonów, test pilnuje, żeby żaden tekst nie został bez tłumaczenia.
+- Pomoc w panelu po angielsku (`server/panel/help/en/`), te same tematy i kroki; zrzuty ekranu w wersji
+  angielskiej, a gdy jakiegoś brak, pokazuje się polski. Komunikaty zdarzeń ekranów i alerty zapisują się
+  w języku domyślnym serwera.
+- Agent ekranu i skrypty instalacyjne też mówią po angielsku: agent bierze język z serwera (albo z klucza
+  `language` w `agent.json`), skrypty z `EKRANIS_LANG` (`pl`/`en`) albo z `LANG`; skrypt instalacyjny z panelu
+  ustawia domyślnie język serwera.
+- Strona logowania: przełącznik języka i stopka pod formularzem; nazwa i wersja w stopce znów widoczne.
+  Wzór CSV do dodawania wielu ekranów pobiera się w języku użytkownika (`name;group;rotation`).
+
 ### Ekrany
 - Filmy większe niż 1920×1080 (np. 4K) serwer sam zmniejsza do 1080p (H.264) zaraz po wgraniu; ekran dostaje
   mniejszą wersję, a filmy, które się mieszczą, nadal w oryginale. Raspberry Pi 5 dekoduje filmy programowo,

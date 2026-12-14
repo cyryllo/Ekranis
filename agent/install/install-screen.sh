@@ -20,6 +20,10 @@
 # Instalowane pakiety: ekranis-agent i jego zależności: mpv (z bibliotekami, ok. 400 MB na Armbianie minimal),
 # nfs-common, v4l-utils (cec-ctl: HDMI-CEC), python3, sudo. Usuwane pliki konfiguracji Wi-Fi trafiają do /root/ekranis-stare-<data>/.
 set -euo pipefail
+# Komunikaty po polsku albo po angielsku: EKRANIS_LANG (pl/en), a gdy pusta: LC_ALL, LC_MESSAGES, LANG (pl* → polski).
+case "${EKRANIS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pl*) EKRANIS_LANG=pl ;; *) EKRANIS_LANG=en ;; esac
+export EKRANIS_LANG
+msg() { if [ "$EKRANIS_LANG" = pl ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
 
 DEB=""
 ENROLL=""
@@ -39,23 +43,25 @@ while [ $# -gt 0 ]; do
         --no-wifi) NO_WIFI=yes; shift ;;
         --replace-legacy) REPLACE_LEGACY=yes; shift ;;
         -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
-        *) echo "Nieznana opcja: $1" >&2; exit 64 ;;
+        *) msg "Nieznana opcja: $1" "Unknown option: $1" >&2; exit 64 ;;
     esac
 done
 
-die() { echo "BŁĄD: $*" >&2; exit 1; }
-[ "$(id -u)" -eq 0 ] || die "uruchom jako root (sudo)."
+die() { echo "$(msg "BŁĄD" "ERROR"): $(msg "$1" "$2")" >&2; exit 1; }
+[ "$(id -u)" -eq 0 ] || die "uruchom jako root (sudo)." "run as root (sudo)."
 if [ -n "$DEB" ]; then
-    [ -f "$DEB" ] || die "nie ma paczki $DEB"
+    [ -f "$DEB" ] || die "nie ma paczki $DEB" "package $DEB does not exist"
     DEB="$(realpath "$DEB")"
 else
-    [ -f "$APT_REPO" ] || die "brak apt-repo.py ($APT_REPO); podaj --apt-repo albo paczkę --deb"
+    [ -f "$APT_REPO" ] || die "brak apt-repo.py ($APT_REPO); podaj --apt-repo albo paczkę --deb" \
+        "apt-repo.py not found ($APT_REPO); use --apt-repo or a --deb package"
 fi
-id "$EKRANIS_USER" >/dev/null 2>&1 || die "brak konta $EKRANIS_USER (utwórz je albo podaj --user)."
+id "$EKRANIS_USER" >/dev/null 2>&1 || die "brak konta $EKRANIS_USER (utwórz je albo podaj --user)." \
+    "user account $EKRANIS_USER does not exist (create it or use --user)."
 if [ -n "$ENROLL" ]; then
-    [ -f "$ENROLL" ] || die "nie ma pliku rejestracyjnego $ENROLL"
+    [ -f "$ENROLL" ] || die "nie ma pliku rejestracyjnego $ENROLL" "enrollment file $ENROLL does not exist"
 elif [ ! -f /etc/ekranis/device.json ] && [ ! -f /etc/ekranis/ekranis-enroll.json ]; then
-    die "urządzenie nie jest zarejestrowane: podaj --enroll-file"
+    die "urządzenie nie jest zarejestrowane: podaj --enroll-file" "the device is not enrolled: use --enroll-file"
 fi
 EKRANIS_GROUP="$(id -gn "$EKRANIS_USER")"
 BACKUP="/root/ekranis-stare-$(date +%Y%m%d-%H%M)"
@@ -63,7 +69,7 @@ BACKUP="/root/ekranis-stare-$(date +%Y%m%d-%H%M)"
 is_wireless() { [ -d "/sys/class/net/$1/wireless" ] || [ -L "/sys/class/net/$1/phy80211" ]; }
 
 if [ "$NO_WIFI" = "yes" ]; then
-    echo "== Wi-Fi: odłączenie i usunięcie zapisanych sieci"
+    msg "== Wi-Fi: odłączenie i usunięcie zapisanych sieci" "== Wi-Fi: disconnecting and removing saved networks"
     wired_ok=no
     for dev in /sys/class/net/*; do
         name="$(basename "$dev")"
@@ -71,7 +77,8 @@ if [ "$NO_WIFI" = "yes" ]; then
         is_wireless "$name" && continue
         ip -4 -o addr show dev "$name" | grep -q inet && wired_ok=yes
     done
-    [ "$wired_ok" = "yes" ] || die "brak adresu na łączu kablowym; wyłączenie Wi-Fi odcięłoby urządzenie od sieci."
+    [ "$wired_ok" = "yes" ] || die "brak adresu na łączu kablowym; wyłączenie Wi-Fi odcięłoby urządzenie od sieci." \
+        "no address on a wired link; disabling Wi-Fi would cut the device off the network."
     moved=0
     for f in /etc/netplan/*.yaml; do
         [ -f "$f" ] && grep -q '^[[:space:]]*wifis:' "$f" || continue
@@ -93,10 +100,14 @@ if [ "$NO_WIFI" = "yes" ]; then
         systemctl stop "netplan-wpa-$name.service" 2>/dev/null || true
         ip link set "$name" down || true
     done
-    if [ "$moved" -gt 0 ]; then echo "   usunięte konfiguracje: $moved (kopia: $BACKUP)"; else echo "   brak zapisanych sieci Wi-Fi"; fi
+    if [ "$moved" -gt 0 ]; then
+        msg "   usunięte konfiguracje: $moved (kopia: $BACKUP)" "   removed configurations: $moved (backup: $BACKUP)"
+    else
+        msg "   brak zapisanych sieci Wi-Fi" "   no saved Wi-Fi networks"
+    fi
 fi
 
-echo "== Ustawienia agenta (/etc/default/ekranis-agent)"
+msg "== Ustawienia agenta (/etc/default/ekranis-agent)" "== Agent settings (/etc/default/ekranis-agent)"
 DEFAULTS=/etc/default/ekranis-agent
 touch "$DEFAULTS"
 set_default() {
@@ -108,11 +119,11 @@ set_default EKRANIS_USER "$EKRANIS_USER"
 grep -E '^EKRANIS_' "$DEFAULTS" | sed 's/^/   /'
 if [ -n "$NFS" ] && grep -q " /mnt/ekranis/media " /etc/fstab && ! grep -q "^$NFS /mnt/ekranis/media " /etc/fstab; then
     sed -i "s#^[^ ]* /mnt/ekranis/media #$NFS /mnt/ekranis/media #" /etc/fstab
-    echo "   zmieniony udział NFS w /etc/fstab"
+    msg "   zmieniony udział NFS w /etc/fstab" "   NFS share changed in /etc/fstab"
 fi
 
 if [ -n "$ENROLL" ]; then
-    echo "== Plik rejestracyjny"
+    msg "== Plik rejestracyjny" "== Enrollment file"
     install -d -m 0700 -o "$EKRANIS_USER" -g "$EKRANIS_GROUP" /etc/ekranis
     install -m 0600 -o "$EKRANIS_USER" -g "$EKRANIS_GROUP" "$ENROLL" /etc/ekranis/ekranis-enroll.json
 fi
@@ -120,7 +131,8 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 # Zależności podane wprost: Armbian nie instaluje pakietów polecanych, a starsze paczki agenta ich nie wymagały.
 if [ -n "$DEB" ]; then
-    echo "== Pakiety z paczki $(basename "$DEB"): agent, mpv, nfs-common, v4l-utils"
+    msg "== Pakiety z paczki $(basename "$DEB"): agent, mpv, nfs-common, v4l-utils" \
+        "== Packages from $(basename "$DEB"): agent, mpv, nfs-common, v4l-utils"
     apt-get update -qq
     installed="$(dpkg-query -W -f='${Status} ${Version}' ekranis-agent 2>/dev/null || true)"
     REINSTALL=""
@@ -128,16 +140,18 @@ if [ -n "$DEB" ]; then
     case "$installed" in *"ok installed $(dpkg-deb -f "$DEB" Version)") REINSTALL="--reinstall" ;; esac
     apt-get install -y -q $REINSTALL "$DEB" nfs-common v4l-utils
 else
-    echo "== Repozytorium agenta na serwerze"
+    msg "== Repozytorium agenta na serwerze" "== Agent repository on the server"
     python3 "$APT_REPO" | sed 's/^/   /'
     [ -f /etc/apt/sources.list.d/ekranis.sources ] \
-        || die "serwer nie udostępnia repozytorium agenta (starsza wersja albo brak połączenia); użyj --deb"
-    echo "== Pakiety z repozytorium: agent, mpv, nfs-common, v4l-utils"
+        || die "serwer nie udostępnia repozytorium agenta (starsza wersja albo brak połączenia); użyj --deb" \
+               "the server does not provide the agent repository (older version or no connection); use --deb"
+    msg "== Pakiety z repozytorium: agent, mpv, nfs-common, v4l-utils" "== Packages from the repository: agent, mpv, nfs-common, v4l-utils"
     apt-get update -qq
     apt-get install -y -q ekranis-agent nfs-common v4l-utils
 fi
 echo
-echo "== Stan usług"
+msg "== Stan usług" "== Service status"
 systemctl is-active ekranis-agent ekranis-player || true
 echo
-echo "Gotowe. Zaakceptuj urządzenie w panelu (Urządzenia). Logi: journalctl -u ekranis-agent -f"
+msg "Gotowe. Zaakceptuj urządzenie w panelu (Urządzenia). Logi: journalctl -u ekranis-agent -f" \
+    "Done. Accept the device in the panel (Devices). Logs: journalctl -u ekranis-agent -f"

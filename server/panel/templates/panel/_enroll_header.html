@@ -1,7 +1,7 @@
-<header class="top">
-<div><div class="crumb">Ekrany</div><h1>Dodaj urządzenie</h1></div>
-<nav class="seg" aria-label="Tryb dodawania" style="margin-left:auto">
-<a class="{% if mode == 'single' %}on{% endif %}" href="{% url 'panel:enroll' %}">Pojedynczo</a>
-<a class="{% if mode == 'csv' %}on{% endif %}" href="{% url 'panel:enroll' %}?tryb=csv">Hurtowo (CSV)</a>
+{% load i18n %}<header class="top">
+<div><div class="crumb">{% translate "Ekrany" %}</div><h1>{% translate "Dodaj urządzenie" %}</h1></div>
+<nav class="seg" aria-label="{% translate 'Tryb dodawania' %}" style="margin-left:auto">
+<a class="{% if mode == 'single' %}on{% endif %}" href="{% url 'panel:enroll' %}">{% translate "Pojedynczo" %}</a>
+<a class="{% if mode == 'csv' %}on{% endif %}" href="{% url 'panel:enroll' %}?tryb=csv">{% translate "Hurtowo (CSV)" %}</a>
 </nav>
 </header>

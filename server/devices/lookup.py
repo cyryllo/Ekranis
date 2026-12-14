@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # SPDX-License-Identifier: AGPL-3.0-only
+from django.utils.translation import gettext as _
+
 from .models import Group
 
 
@@ -14,11 +16,11 @@ def find_group(text):
         for part in parts:
             parent = Group.objects.filter(name=part, parent=parent).first()
             if parent is None:
-                return None, "Nie ma takiej grupy"
+                return None, _("Nie ma takiej grupy")
         return parent, None
     matches = list(Group.objects.filter(name=parts[0]))
     if len(matches) == 1:
         return matches[0], None
     if not matches:
-        return None, "Nie ma takiej grupy"
-    return None, "Nazwa grupy niejednoznaczna; podaj ścieżkę, np. Budynek A / Recepcja"
+        return None, _("Nie ma takiej grupy")
+    return None, _("Nazwa grupy niejednoznaczna; podaj ścieżkę, np. Budynek A / Recepcja")

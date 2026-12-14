@@ -9,6 +9,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from PIL import Image, ImageStat, UnidentifiedImageError
 
 MAX_SIDE = 960
@@ -25,22 +26,22 @@ def path_for(device):
 def save_screenshot(device, data: bytes):
     """Sprawdza i zapisuje zrzut. Zwraca średnią jasność (0–255)."""
     if not data:
-        raise ScreenshotError("Pusty plik.")
+        raise ScreenshotError(_("Pusty plik."))
     if len(data) > settings.EKRANIS_SCREENSHOT_MAX_BYTES:
-        raise ScreenshotError("Plik za duży.")
+        raise ScreenshotError(_("Plik za duży."))
     if not (data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG\r\n\x1a\n")):
-        raise ScreenshotError("To nie jest JPEG ani PNG.")
+        raise ScreenshotError(_("To nie jest JPEG ani PNG."))
     try:
         with Image.open(io.BytesIO(data)) as img:
             if img.width * img.height > 40_000_000:
-                raise ScreenshotError("Za duża rozdzielczość.")
+                raise ScreenshotError(_("Za duża rozdzielczość."))
             img = img.convert("RGB")
             img.thumbnail((MAX_SIDE, MAX_SIDE))
             brightness = ImageStat.Stat(img.convert("L")).mean[0]
             out = io.BytesIO()
             img.save(out, "JPEG", quality=80)
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
-        raise ScreenshotError("Nie da się odczytać obrazu.") from exc
+        raise ScreenshotError(_("Nie da się odczytać obrazu.")) from exc
 
     target = path_for(device)
     target.parent.mkdir(parents=True, exist_ok=True)

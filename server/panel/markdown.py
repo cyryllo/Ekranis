@@ -5,8 +5,8 @@
 Obsługuje: nagłówki #–####, akapity, listy punktowane i numerowane (z podpunktami), tabele, bloki kodu ```,
 cytaty >, **pogrubienie**, *kursywę*, `kod`, [linki](adres) oraz:
   - obrazy w osobnej linii: ![Podpis](../static/panel/help/plik.png) → <figure> z podpisem,
-  - kroki: „### Krok 3. Zapisz” → nagłówek z numerem w kółku,
-  - ramki: cytat zaczynający się od **Wskazówka:** albo **Uwaga:** → wyróżniony blok,
+  - kroki: „### Krok 3. Zapisz” (po angielsku „### Step 3. Save”) → nagłówek z numerem w kółku,
+  - ramki: cytat zaczynający się od **Wskazówka:** albo **Uwaga:** (**Tip:**, **Note:**) → wyróżniony blok,
   - linki do innych tematów: [Harmonogram](harmonogram.md#priorytety) → adres z funkcji link_url.
 Cały tekst jest escapowany; HTML z pliku nie przechodzi. Wszystkie klasy CSS mają przedrostek help-
 (panel ma już np. .shot i .step o innym wyglądzie).
@@ -23,9 +23,10 @@ IMAGE_LINE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)$")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 BOLD = re.compile(r"\*\*(.+?)\*\*")
 ITALIC = re.compile(r"(?<![*\w])\*(?![\s*])(.+?)(?<![\s*])\*(?![*\w])")
-STEP = re.compile(r"^Krok (\d+)\.\s*(.*)$")
-CALLOUT = re.compile(r"^\*\*(Wskazówka|Uwaga|Ważne):\*\*\s*(.*)$")
-CALLOUT_CLASS = {"Wskazówka": "help-tip", "Uwaga": "help-warn", "Ważne": "help-warn"}
+STEP = re.compile(r"^(?:Krok|Step) (\d+)\.\s*(.*)$")
+CALLOUT = re.compile(r"^\*\*(Wskazówka|Uwaga|Ważne|Tip|Note|Important):\*\*\s*(.*)$")
+CALLOUT_CLASS = {"Wskazówka": "help-tip", "Uwaga": "help-warn", "Ważne": "help-warn",
+                 "Tip": "help-tip", "Note": "help-warn", "Important": "help-warn"}
 
 
 def slugify(text):

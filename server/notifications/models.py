@@ -4,6 +4,7 @@ from datetime import time, timedelta
 
 from django.core.validators import validate_email
 from django.db import models
+from django.utils.translation import gettext, gettext_lazy as _
 
 # Po ilu minutach trwania problemu wysłać mail. Krótkie zakłócenia (np. restart
 # odtwarzacza) mijają, zanim ktokolwiek dostanie wiadomość.
@@ -25,37 +26,37 @@ class MailSettings(models.Model):
     """Ustawienia SMTP edytowane w panelu (jeden rekord). Pusty host = wysyłka wyłączona."""
 
     class Encryption(models.TextChoices):
-        NONE = "none", "Brak"
+        NONE = "none", _("Brak")
         STARTTLS = "tls", "STARTTLS"
         SSL = "ssl", "SSL"
 
-    smtp_host = models.CharField("host SMTP", max_length=200, blank=True)
-    smtp_port = models.PositiveIntegerField("port", default=587)
-    smtp_encryption = models.CharField("szyfrowanie", max_length=4, choices=Encryption.choices,
+    smtp_host = models.CharField(_("host SMTP"), max_length=200, blank=True)
+    smtp_port = models.PositiveIntegerField(_("port"), default=587)
+    smtp_encryption = models.CharField(_("szyfrowanie"), max_length=4, choices=Encryption.choices,
                                        default=Encryption.STARTTLS)
-    smtp_username = models.CharField("użytkownik SMTP", max_length=200, blank=True)
+    smtp_username = models.CharField(_("użytkownik SMTP"), max_length=200, blank=True)
     # Jak w DIT: hasło w bazie, chronione dostępem do bazy i kopii zapasowych.
-    smtp_password = models.CharField("hasło SMTP", max_length=200, blank=True)
-    from_email = models.EmailField("adres nadawcy", blank=True)
-    from_name = models.CharField("nazwa nadawcy", max_length=100, default="Ekranis")
-    recipients = models.TextField("odbiorcy alertów", blank=True, help_text="Jeden adres w wierszu.")
-    quiet_enabled = models.BooleanField("cisza nocna", default=True)
-    quiet_from = models.TimeField("cisza od", default=time(22, 0))
-    quiet_to = models.TimeField("cisza do", default=time(6, 0))
-    last_error = models.TextField("ostatni błąd wysyłki", blank=True)
+    smtp_password = models.CharField(_("hasło SMTP"), max_length=200, blank=True)
+    from_email = models.EmailField(_("adres nadawcy"), blank=True)
+    from_name = models.CharField(_("nazwa nadawcy"), max_length=100, default="Ekranis")
+    recipients = models.TextField(_("odbiorcy alertów"), blank=True, help_text=_("Jeden adres w wierszu."))
+    quiet_enabled = models.BooleanField(_("cisza nocna"), default=True)
+    quiet_from = models.TimeField(_("cisza od"), default=time(22, 0))
+    quiet_to = models.TimeField(_("cisza do"), default=time(6, 0))
+    last_error = models.TextField(_("ostatni błąd wysyłki"), blank=True)
     last_error_at = models.DateTimeField(null=True, blank=True)
-    last_sent_at = models.DateTimeField("ostatnia wysyłka", null=True, blank=True)
+    last_sent_at = models.DateTimeField(_("ostatnia wysyłka"), null=True, blank=True)
 
     class Meta:
-        verbose_name = "ustawienia e-mail"
-        verbose_name_plural = "ustawienia e-mail"
+        verbose_name = _("ustawienia e-mail")
+        verbose_name_plural = _("ustawienia e-mail")
 
     def __str__(self):
-        return self.smtp_host or "(wysyłka wyłączona)"
+        return self.smtp_host or gettext("(wysyłka wyłączona)")
 
     @classmethod
     def load(cls):
-        obj, _ = cls.objects.get_or_create(pk=1)
+        obj, _created = cls.objects.get_or_create(pk=1)
         return obj
 
     @property
@@ -89,19 +90,19 @@ class DeviceAlert(models.Model):
     """Jeden problem jednego ekranu: od otwarcia do rozwiązania, z informacją o wysłanych mailach."""
 
     device = models.ForeignKey("devices.Device", on_delete=models.CASCADE, related_name="alerts")
-    kind = models.CharField("rodzaj", max_length=20)
-    level = models.CharField("waga", max_length=8)
-    label = models.CharField("problem", max_length=100)
-    detail = models.CharField("szczegóły", max_length=255, blank=True)
-    opened_at = models.DateTimeField("od", db_index=True)
-    last_seen_at = models.DateTimeField("ostatnio stwierdzony")
-    resolved_at = models.DateTimeField("rozwiązany", null=True, blank=True, db_index=True)
-    notified_at = models.DateTimeField("mail o problemie", null=True, blank=True)
-    resolved_notified_at = models.DateTimeField("mail o rozwiązaniu", null=True, blank=True)
+    kind = models.CharField(_("rodzaj"), max_length=20)
+    level = models.CharField(_("waga"), max_length=8)
+    label = models.CharField(_("problem"), max_length=100)
+    detail = models.CharField(_("szczegóły"), max_length=255, blank=True)
+    opened_at = models.DateTimeField(_("od"), db_index=True)
+    last_seen_at = models.DateTimeField(_("ostatnio stwierdzony"))
+    resolved_at = models.DateTimeField(_("rozwiązany"), null=True, blank=True, db_index=True)
+    notified_at = models.DateTimeField(_("mail o problemie"), null=True, blank=True)
+    resolved_notified_at = models.DateTimeField(_("mail o rozwiązaniu"), null=True, blank=True)
 
     class Meta:
-        verbose_name = "alert"
-        verbose_name_plural = "alerty"
+        verbose_name = _("alert")
+        verbose_name_plural = _("alerty")
         ordering = ["-opened_at"]
         indexes = [models.Index(fields=["device", "kind", "resolved_at"])]
 

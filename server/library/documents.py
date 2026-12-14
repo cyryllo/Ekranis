@@ -22,6 +22,8 @@ from django.conf import settings
 from django.core.files import File
 from django.db import transaction
 from django.utils import timezone
+# Komunikaty błędów trafiają do bazy i panelu: w języku serwera (worker działa w języku domyślnym).
+from django.utils.translation import gettext
 from PIL import Image
 
 from playlists.models import Playlist, PlaylistItem
@@ -63,12 +65,14 @@ def _run(cmd, step, cwd=None, env=None):
         proc = subprocess.run(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                               timeout=TIMEOUTS[step])
     except FileNotFoundError as exc:
-        raise ConversionError(f"Brak programu {cmd[0]} na serwerze.") from exc
+        raise ConversionError(gettext("Brak programu %(program)s na serwerze.") % {"program": cmd[0]}) from exc
     except subprocess.TimeoutExpired as exc:
-        raise ConversionError(f"{step}: przekroczony czas ({TIMEOUTS[step]} s).") from exc
+        raise ConversionError(gettext("%(step)s: przekroczony czas (%(seconds)s s).")
+                              % {"step": step, "seconds": TIMEOUTS[step]}) from exc
     if proc.returncode != 0:
         tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-3:]
-        raise ConversionError(f"{step}: kod {proc.returncode}. {' '.join(tail)}".strip())
+        raise ConversionError((gettext("%(step)s: kod %(code)s. %(output)s")
+                               % {"step": step, "code": proc.returncode, "output": " ".join(tail)}).strip())
     return proc
 
 
@@ -82,7 +86,7 @@ def to_pdf(source: Path, workdir: Path) -> Path:
           str(source)], "office", env=env)
     pdf = workdir / f"{source.stem}.pdf"
     if not pdf.exists():
-        raise ConversionError("LibreOffice nie utworzył pliku PDF (uszkodzony albo zabezpieczony plik?).")
+        raise ConversionError(gettext("LibreOffice nie utworzył pliku PDF (uszkodzony albo zabezpieczony plik?)."))
     return pdf
 
 
@@ -94,7 +98,7 @@ def render_pages(pdf: Path, workdir: Path) -> list:
          "pdftoppm")
     pages = sorted(out_dir.glob("p-*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1]))
     if not pages:
-        raise ConversionError("Dokument nie ma stron do wyświetlenia.")
+        raise ConversionError(gettext("Dokument nie ma stron do wyświetlenia."))
     return pages
 
 
@@ -156,7 +160,10 @@ def convert(doc: Document):
             media = [_ingest(build_video(pages, doc.slide_seconds, workdir), doc.name, doc, result)]
             durations = [None]
         else:
-            media = [_ingest(page, f"{doc.name} – slajd {n:02d}", doc, result) for n, page in enumerate(pages, 1)]
+            # Nazwa slajdu w języku serwera (zadanie workera), tak jak komunikaty błędów.
+            slide_name = gettext("%(name)s – slajd %(number)02d")
+            media = [_ingest(page, slide_name % {"name": doc.name, "number": n}, doc, result)
+                     for n, page in enumerate(pages, 1)]
             durations = [doc.slide_seconds] * len(media)
         with transaction.atomic():
             doc.result_media.set(media)

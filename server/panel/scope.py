@@ -14,6 +14,8 @@ Administrator i operator bez ograniczenia mają dostęp do wszystkiego. Ogranicz
 
 from functools import cached_property
 
+from django.utils.translation import gettext as _
+
 from devices.models import Device, Group
 
 from .access import is_admin
@@ -84,7 +86,7 @@ class Scope:
 
     @property
     def label(self):
-        return ", ".join(str(g) for g in self.roots) or "brak grup"
+        return ", ".join(str(g) for g in self.roots) or _("brak grup")
 
 
 def scope_for(user):
@@ -109,7 +111,7 @@ def set_scope(user, groups):
     if groups is None:
         UserScope.objects.filter(user=user).delete()
         return
-    record, _ = UserScope.objects.get_or_create(user=user)
+    record, _created = UserScope.objects.get_or_create(user=user)
     record.groups.set(groups)
 
 

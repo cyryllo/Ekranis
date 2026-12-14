@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -46,6 +47,7 @@ class EnrollView(APIView):
                 "name": device.name,
                 "status": device.status,
                 "heartbeat_interval": settings.EKRANIS_HEARTBEAT_INTERVAL,
+                "language": settings.LANGUAGE_CODE,  # język komunikatów agenta (agent/ekranis_agent/i18n.py)
             },
             status=status.HTTP_201_CREATED,
         )
@@ -63,6 +65,7 @@ class HeartbeatView(DeviceAPIView):
             "manifest_version": build_manifest(device)["version"] if active else None,
             "commands": [c.as_payload() for c in commands],
             "heartbeat_interval": settings.EKRANIS_HEARTBEAT_INTERVAL,
+            "language": settings.LANGUAGE_CODE,
         })
 
 
@@ -84,7 +87,7 @@ class CommandResultView(DeviceAPIView):
         command = finish_command(request.auth, command_id, serializer.validated_data["ok"],
                                  serializer.validated_data["result"])
         if command is None:
-            return Response({"detail": "Nie ma takiego polecenia."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": _("Nie ma takiego polecenia.")}, status=status.HTTP_404_NOT_FOUND)
         return Response({"state": command.state})
 
 

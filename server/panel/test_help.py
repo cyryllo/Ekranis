@@ -119,3 +119,61 @@ class HelpPageTests(TestCase):
         self.assertContains(page, "Logowanie — Ekranis")
         self.assertContains(page, "Cyryl Sochacki")
         self.assertContains(page, "favicon.svg")
+
+
+class HelpTranslationTests(TestCase):
+    """Wersje językowe pomocy (help/<język>/): te same tematy i kroki, istniejące kotwice i zrzuty (albo polskie)."""
+
+    def _anchors(self, topic):
+        import re
+
+        from panel.markdown import slugify
+
+        headings = re.findall(r"^#{2,3} (.+)$", topic.body, flags=re.M)
+        anchors = set()
+        for heading in headings:
+            step = re.match(r"^(?:Krok|Step) \d+\.\s*(.*)$", heading)
+            anchors.add(slugify(heading))
+            if step:
+                anchors.add(slugify(step.group(1)))
+        return anchors
+
+    def test_links_with_anchors_point_to_existing_sections(self):
+        import re
+
+        for language in ("pl", "en"):
+            topics = {t.slug: t for t in all_topics(language)}
+            for topic in topics.values():
+                for slug, anchor in re.findall(r"\]\(([a-z0-9-]+)\.md#([a-z0-9-]+)\)", topic.body):
+                    self.assertIn(anchor, self._anchors(topics[slug]),
+                                  f"{language}/{topic.slug}: brak rozdziału #{anchor} w {slug}")
+
+    def test_english_topics_match_polish(self):
+        import re
+
+        from panel.help_topics import STATIC_HELP_DIR
+
+        polish = {t.slug: t for t in all_topics("pl")}
+        english_dir = HELP_DIR / "en"
+        files = [p for p in english_dir.glob("*.md") if p.name != "README.md"]
+        self.assertEqual({p.stem for p in files}, set(polish), "każdy temat ma wersję angielską")
+        for topic in all_topics("en"):
+            self.assertEqual(topic.steps, polish[topic.slug].steps, f"en/{topic.slug}: inna liczba kroków")
+            self.assertEqual(topic.admin_only, polish[topic.slug].admin_only, topic.slug)
+            self.assertNotIn("Krok ", topic.body, topic.slug)
+            for image in re.findall(r"!\[[^\]]*\]\(\.\./\.\./static/panel/help/en/([^)]+)\)", topic.body):
+                self.assertTrue((STATIC_HELP_DIR / "en" / image).exists() or (STATIC_HELP_DIR / image).exists(),
+                                f"en/{topic.slug}: brak zrzutu {image}")
+
+    def test_english_user_sees_english_help(self):
+        from panel.models import UserPreference
+
+        user = get_user_model().objects.create_user("operator-en", "o@example.com", "x")
+        user.groups.add(AuthGroup.objects.get(name=OPERATOR_GROUP))
+        UserPreference.objects.create(user=user, language="en")
+        self.client.force_login(user)
+        page = self.client.get(reverse("panel:help-topic", args=["biblioteka"]))
+        self.assertContains(page, "<h1")
+        self.assertContains(page, "Media library")
+        self.assertContains(page, 'class="help-step"')
+        self.assertNotContains(page, "Biblioteka mediów")

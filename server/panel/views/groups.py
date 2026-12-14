@@ -3,6 +3,7 @@
 from django.contrib import messages
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from devices.display import nearest_group_windows
@@ -85,9 +86,10 @@ def group_create(request):
     if form.is_valid():
         group = form.save()
         audit(request, "utworzenie", "group", group)
-        messages.success(request, f"Utworzono grupę „{group}”.")
+        messages.success(request, _("Utworzono grupę „%(name)s”.") % {"name": group})
         return redirect("panel:group-detail", pk=group.pk)
-    messages.error(request, "Nie udało się utworzyć grupy: " + "; ".join(e for errs in form.errors.values() for e in errs))
+    messages.error(request, _("Nie udało się utworzyć grupy: %(errors)s")
+                   % {"errors": "; ".join(e for errs in form.errors.values() for e in errs)})
     return redirect("panel:groups")
 
 
@@ -100,7 +102,7 @@ def group_edit(request, pk):
     if form.is_valid():
         form.save()
         audit(request, "zmiana", "group", group, details=f"było: {old_name}")
-        messages.success(request, "Zapisano grupę.")
+        messages.success(request, _("Zapisano grupę."))
     else:
         messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
     return redirect("panel:group-detail", pk=group.pk)
@@ -115,10 +117,10 @@ def group_delete(request, pk):
     try:
         group.delete()
     except ProtectedError:
-        messages.error(request, "Grupa ma podgrupy. Najpierw usuń albo przenieś podgrupy.")
+        messages.error(request, _("Grupa ma podgrupy. Najpierw usuń albo przenieś podgrupy."))
         return redirect("panel:group-detail", pk=pk)
     audit(request, "usunięcie", "group", object_id=pk, object_repr=name)
-    messages.success(request, "Usunięto grupę. Ekrany z tej grupy zostały, tylko bez przypisania do niej.")
+    messages.success(request, _("Usunięto grupę. Ekrany z tej grupy zostały, tylko bez przypisania do niej."))
     return redirect("panel:group-detail", pk=parent_id) if parent_id else redirect("panel:groups")
 
 
@@ -132,7 +134,7 @@ def group_assign(request, pk):
             device.groups.add(group)
         audit(request, "przypisanie ekranów", "group", group,
               details=", ".join(d.name for d in form.cleaned_data["devices"]))
-        messages.success(request, f"Przypisano ekrany: {len(form.cleaned_data['devices'])}.")
+        messages.success(request, _("Przypisano ekrany: %(n)s.") % {"n": len(form.cleaned_data["devices"])})
     return redirect("panel:group-detail", pk=group.pk)
 
 
@@ -143,5 +145,6 @@ def group_unassign(request, pk, device_id):
     device = get_object_or_404(Device, pk=device_id)
     device.groups.remove(group)
     audit(request, "odpięcie ekranu", "group", group, details=device.name)
-    messages.success(request, f"„{device.name}” nie należy już do grupy „{group.name}”.")
+    messages.success(request, _("„%(device)s” nie należy już do grupy „%(group)s”.")
+                     % {"device": device.name, "group": group.name})
     return redirect("panel:group-detail", pk=group.pk)

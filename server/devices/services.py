@@ -4,7 +4,8 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext_lazy
 
 from .models import Command, Device, EnrollmentToken, Event, Heartbeat, hash_token
 from .nfs import sync_nfs_exports
@@ -16,8 +17,12 @@ class EnrollmentError(Exception):
     pass
 
 
-def log_event(device, kind, message=""):
-    Event.objects.create(device=device, kind=kind, message=message)
+def log_event(device, kind, message="", **params):
+    """Zdarzenie w historii ekranu. Treść zapisuje się w języku serwera (EKRANIS_LANGUAGE), niezależnie od języka
+    osoby, która je wywołała: message to tekst z gettext_lazy, wstawki w params (%(nazwa)s)."""
+    with translation.override(settings.LANGUAGE_CODE):
+        text = str(message) % params if params else str(message)
+    Event.objects.create(device=device, kind=kind, message=text)
 
 
 def _schedule_exports_sync():
@@ -66,7 +71,8 @@ def enroll_device(*, token, serial, mac="", hostname="", ip=None, model="", os_v
     enrollment.device = device
     enrollment.save(update_fields=["used_at", "device"])
 
-    log_event(device, "enrolled", "Nowe urządzenie" if created else "Ponowna rejestracja (nowy sekret)")
+    log_event(device, "enrolled", gettext_lazy("Nowe urządzenie") if created
+              else gettext_lazy("Ponowna rejestracja (nowy sekret)"))
     if device.status == Device.Status.ACTIVE:
         _schedule_exports_sync()
     return device, secret
@@ -86,7 +92,7 @@ def approve_devices(devices):
             device.save(update_fields=["status", "approved_at"])
             continue
         device.save(update_fields=["status", "approved_at"])
-        log_event(device, "approved", "Zaakceptowano w panelu")
+        log_event(device, "approved", gettext_lazy("Zaakceptowano w panelu"))
         count += 1
     _schedule_exports_sync()
     return count
@@ -99,7 +105,7 @@ def block_devices(devices):
         device.status = Device.Status.BLOCKED
         device.token_hash = None
         device.save(update_fields=["status", "token_hash"])
-        log_event(device, "blocked", "Zablokowano w panelu; sekret unieważniony")
+        log_event(device, "blocked", gettext_lazy("Zablokowano w panelu; sekret unieważniony"))
         count += 1
     _schedule_exports_sync()
     return count
@@ -157,7 +163,7 @@ def record_heartbeat(device, data, remote_ip=None):
     Heartbeat.objects.create(device=device, data=data)
 
     if ip_changed:
-        log_event(device, "ip_changed", f"Nowy adres IP: {remote_ip}")
+        log_event(device, "ip_changed", gettext_lazy("Nowy adres IP: %(ip)s"), ip=remote_ip)
         if device.status == Device.Status.ACTIVE:
             _schedule_exports_sync()
 

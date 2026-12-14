@@ -6,9 +6,11 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.utils.translation import gettext, gettext_lazy
 from django.views.decorators.http import require_POST
 
 from devices.models import Device, Event
+from devices.services import log_event
 from notifications.models import ALERT_DELAYS, DeviceAlert, MailSettings
 
 from ..access import panel_view
@@ -16,16 +18,24 @@ from ..audit import audit
 from ..health import device_health
 from .common import redirect_next
 
+_CRITICAL = gettext_lazy("krytyczny")
+_WARNING = gettext_lazy("ostrzeżenie")
+_INFO = gettext_lazy("informacja")
 RULES = [
-    ("Urządzenie offline", "brak raportu dłużej niż 5 min", "krytyczny", ALERT_DELAYS["offline"]),
-    ("Odtwarzacz nie działa", "mpv nie odpowiada", "krytyczny", ALERT_DELAYS["player"]),
-    ("Obraz zamrożony", "czas odtwarzania stoi", "krytyczny", ALERT_DELAYS["frozen"]),
-    ("Czarny obraz", "zrzut ekranu prawie czarny, choć odtwarzacz gra", "ostrzeżenie", ALERT_DELAYS["black"]),
-    ("HDMI odłączone", "agent nie widzi podłączonego telewizora", "ostrzeżenie", ALERT_DELAYS["hdmi"]),
-    ("Niedobór napięcia", "zgłoszony przez Raspberry Pi; zwykle słaby zasilacz", "ostrzeżenie", ALERT_DELAYS["power"]),
-    ("Wysoka temperatura", "80 °C i więcej", "ostrzeżenie", ALERT_DELAYS["temp"]),
-    ("Mało miejsca", "mniej niż 10% wolnego miejsca na Pi", "ostrzeżenie", ALERT_DELAYS["disk"]),
-    ("Niepełna synchronizacja", "brakuje plików nowej playlisty", "informacja", ALERT_DELAYS["sync"]),
+    (gettext_lazy("Urządzenie offline"), gettext_lazy("brak raportu dłużej niż 5 min"), _CRITICAL,
+     ALERT_DELAYS["offline"]),
+    (gettext_lazy("Odtwarzacz nie działa"), gettext_lazy("mpv nie odpowiada"), _CRITICAL, ALERT_DELAYS["player"]),
+    (gettext_lazy("Obraz zamrożony"), gettext_lazy("czas odtwarzania stoi"), _CRITICAL, ALERT_DELAYS["frozen"]),
+    (gettext_lazy("Czarny obraz"), gettext_lazy("zrzut ekranu prawie czarny, choć odtwarzacz gra"), _WARNING,
+     ALERT_DELAYS["black"]),
+    (gettext_lazy("HDMI odłączone"), gettext_lazy("agent nie widzi podłączonego telewizora"), _WARNING,
+     ALERT_DELAYS["hdmi"]),
+    (gettext_lazy("Niedobór napięcia"), gettext_lazy("zgłoszony przez Raspberry Pi; zwykle słaby zasilacz"), _WARNING,
+     ALERT_DELAYS["power"]),
+    (gettext_lazy("Wysoka temperatura"), gettext_lazy("80 °C i więcej"), _WARNING, ALERT_DELAYS["temp"]),
+    (gettext_lazy("Mało miejsca"), gettext_lazy("mniej niż 10% wolnego miejsca na Pi"), _WARNING, ALERT_DELAYS["disk"]),
+    (gettext_lazy("Niepełna synchronizacja"), gettext_lazy("brakuje plików nowej playlisty"), _INFO,
+     ALERT_DELAYS["sync"]),
 ]
 MUTE_CHOICES = {"1": timedelta(hours=1), "8": timedelta(hours=8), "24": timedelta(hours=24)}
 
@@ -75,12 +85,17 @@ def device_mute(request, pk):
     hours = request.POST.get("hours", "")
     if hours in MUTE_CHOICES:
         device.alerts_muted_until = timezone.now() + MUTE_CHOICES[hours]
-        messages.success(request, f"Alerty e-mail dla „{device.name}” wyciszone na {hours} h.")
+        messages.success(request, gettext("Alerty e-mail dla „%(name)s” wyciszone na %(hours)s h.")
+                         % {"name": device.name, "hours": hours})
     else:
         device.alerts_muted_until = None
-        messages.success(request, f"Wyciszenie „{device.name}” zdjęte.")
+        messages.success(request, gettext("Wyciszenie „%(name)s” zdjęte.") % {"name": device.name})
     device.save(update_fields=["alerts_muted_until"])
     audit(request, f"wyciszenie alertów: {hours} h" if hours in MUTE_CHOICES else "zdjęcie wyciszenia", "device", device)
-    Event.objects.create(device=device, kind="alerts_muted",
-                         message=f"Wyciszenie alertów: {hours or 'zdjęte'} h ({request.user.get_username()})")
+    if hours:
+        log_event(device, "alerts_muted", gettext_lazy("Wyciszenie alertów: %(hours)s h (%(user)s)"), hours=hours,
+                  user=request.user.get_username())
+    else:
+        log_event(device, "alerts_muted", gettext_lazy("Wyciszenie alertów zdjęte (%(user)s)"),
+                  user=request.user.get_username())
     return redirect_next(request, "panel:alerts")

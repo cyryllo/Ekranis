@@ -5,6 +5,7 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from devices.display import window_label
@@ -26,7 +27,8 @@ def _add(request, target, field, back):
                                          end_time=form.cleaned_data["end_time"])
     audit(request, "dodanie godzin pracy", "device" if field == "device" else "group", target,
           details=window_label(window))
-    messages.success(request, f"Dodano godziny pracy: {window_label(window)}. Ekrany dostaną zmianę w ciągu minuty.")
+    messages.success(request, _("Dodano godziny pracy: %(window)s. Ekrany dostaną zmianę w ciągu minuty.")
+                     % {"window": window_label(window)})
     return redirect(back)
 
 
@@ -56,7 +58,8 @@ def _edit(request, target, field, hid, back, retry):
     after = window_label(window)
     audit(request, "zmiana godzin pracy", "device" if field == "device" else "group", target,
           details=f"{before} → {after}")
-    messages.success(request, f"Zmieniono godziny pracy: {after}. Ekrany dostaną zmianę w ciągu minuty.")
+    messages.success(request, _("Zmieniono godziny pracy: %(window)s. Ekrany dostaną zmianę w ciągu minuty.")
+                     % {"window": after})
     return redirect(back)
 
 
@@ -65,7 +68,7 @@ def _delete(request, target, field, hid, back):
     label = window_label(window)
     window.delete()
     audit(request, "usunięcie godzin pracy", "device" if field == "device" else "group", target, details=label)
-    messages.success(request, f"Usunięto godziny pracy: {label}.")
+    messages.success(request, _("Usunięto godziny pracy: %(window)s.") % {"window": label})
     return redirect(back)
 
 

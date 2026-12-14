@@ -1,0 +1,115 @@
+# Tłumaczenia
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+msgid ""
+msgstr ""
+"Project-Id-Version: Ekranis\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#: devices/admin.py:88
+#, python-format
+msgid "Polecenie „%(command)s” w kolejce dla %(n)s urządzenia."
+msgid_plural "Polecenie „%(command)s” w kolejce dla %(n)s urządzeń."
+msgstr[0] "Polecenie „%(command)s” w kolejce dla %(n)s urządzenia."
+msgstr[1] "Polecenie „%(command)s” w kolejce dla %(n)s urządzeń."
+msgstr[2] "Polecenie „%(command)s” w kolejce dla %(n)s urządzeń."
+
+#: panel/templatetags/panel_tags.py:40 panel/templates/panel/_backup_status.html:14 panel/templates/panel/device_detail.html:149 panel/templates/panel/settings.html:86
+#, python-format
+msgid "%(n)s dzień"
+msgid_plural "%(n)s dni"
+msgstr[0] "%(n)s dzień"
+msgstr[1] "%(n)s dni"
+msgstr[2] "%(n)s dni"
+
+#: panel/views/devices.py:111
+#, python-format
+msgid "Polecenie „%(command)s” wysłane do %(n)s urządzenia."
+msgid_plural "Polecenie „%(command)s” wysłane do %(n)s urządzeń."
+msgstr[0] "Polecenie „%(command)s” wysłane do %(n)s urządzenia."
+msgstr[1] "Polecenie „%(command)s” wysłane do %(n)s urządzeń."
+msgstr[2] "Polecenie „%(command)s” wysłane do %(n)s urządzeń."
+
+#: panel/templates/panel/_help_tile.html:5
+#, python-format
+msgid "%(n)s krok"
+msgid_plural "%(n)s kroki"
+msgstr[0] "%(n)s krok"
+msgstr[1] "%(n)s kroki"
+msgstr[2] "%(n)s kroków"
+
+#: panel/templates/panel/dashboard.html:22
+#, python-format
+msgid "w %(n)s grupie ekranów"
+msgid_plural "w %(n)s grupach ekranów"
+msgstr[0] "w %(n)s grupie ekranów"
+msgstr[1] "w %(n)s grupach ekranów"
+msgstr[2] "w %(n)s grupach ekranów"
+
+#: panel/templates/panel/device_detail.html:175
+#, python-format
+msgid "brakuje %(n)s pliku"
+msgid_plural "brakuje %(n)s plików"
+msgstr[0] "brakuje %(n)s pliku"
+msgstr[1] "brakuje %(n)s plików"
+msgstr[2] "brakuje %(n)s plików"
+
+#: panel/templates/panel/devices.html:67
+#, python-format
+msgid "%(n)s urządzenie"
+msgid_plural "%(n)s urządzenia"
+msgstr[0] "%(n)s urządzenie"
+msgstr[1] "%(n)s urządzenia"
+msgstr[2] "%(n)s urządzeń"
+
+#: panel/templates/panel/enroll_bulk.html:21
+#, python-format
+msgid "%(valid)s z %(total)s wiersza poprawne"
+msgid_plural "%(valid)s z %(total)s wierszy poprawne"
+msgstr[0] "%(valid)s z %(total)s wiersza poprawne"
+msgstr[1] "%(valid)s z %(total)s wierszy poprawne"
+msgstr[2] "%(valid)s z %(total)s wierszy poprawne"
+
+#: panel/templates/panel/media.html:41 panel/templates/panel/media_edit.html:47
+#, python-format
+msgid "%(n)s materiał"
+msgid_plural "%(n)s materiały"
+msgstr[0] "%(n)s materiał"
+msgstr[1] "%(n)s materiały"
+msgstr[2] "%(n)s materiałów"
+
+#: panel/templates/panel/playlists.html:5
+#, python-format
+msgid "gra na %(n)s ekranie"
+msgid_plural "gra na %(n)s ekranach"
+msgstr[0] "gra na %(n)s ekranie"
+msgstr[1] "gra na %(n)s ekranach"
+msgstr[2] "gra na %(n)s ekranach"
+
+#: panel/templates/panel/playlists.html:15
+#, python-format
+msgid "%(n)s poz."
+msgid_plural "%(n)s poz."
+msgstr[0] "%(n)s poz."
+msgstr[1] "%(n)s poz."
+msgstr[2] "%(n)s poz."
+
+#: panel/templates/panel/playlists.html:15
+#, python-format
+msgid "%(n)s w harmonogramie"
+msgid_plural "%(n)s w harmonogramie"
+msgstr[0] "%(n)s w harmonogramie"
+msgstr[1] "%(n)s w harmonogramie"
+msgstr[2] "%(n)s w harmonogramie"
+
+#: panel/templates/panel/settings.html:71
+#, python-format
+msgid "eksport dla %(n)s adresu"
+msgid_plural "eksport dla %(n)s adresów"
+msgstr[0] "eksport dla %(n)s adresu"
+msgstr[1] "eksport dla %(n)s adresów"
+msgstr[2] "eksport dla %(n)s adresów"

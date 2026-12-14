@@ -63,6 +63,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "panel.middleware.LanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -77,6 +78,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "panel.context_processors.panel",
@@ -102,7 +104,16 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "pl"
+# Języki panelu. Teksty źródłowe są po polsku, tłumaczenia w locale/ (manage.py update_translations).
+# EKRANIS_LANGUAGE: język domyślny serwera (strona logowania bez preferencji w przeglądarce, e-maile, użytkownicy
+# bez własnego wyboru). Każdy użytkownik może wybrać swój język w menu panelu.
+LANGUAGES = [("pl", "Polski"), ("en", "English")]
+LANGUAGE_CODE = os.environ.get("EKRANIS_LANGUAGE", "pl").strip().lower() or "pl"
+if LANGUAGE_CODE not in dict(LANGUAGES):
+    raise RuntimeError(f"EKRANIS_LANGUAGE: nieznany język {LANGUAGE_CODE!r} (dostępne: pl, en).")
+LOCALE_PATHS = [BASE_DIR / "locale"]
+LANGUAGE_COOKIE_NAME = "ekranis_language"
+LANGUAGE_COOKIE_AGE = 365 * 24 * 3600
 TIME_ZONE = os.environ.get("EKRANIS_TIME_ZONE", "Europe/Warsaw")
 USE_I18N = True
 USE_TZ = True
@@ -243,3 +254,8 @@ if TESTING:
     STORAGES["staticfiles"]["BACKEND"] = "django.contrib.staticfiles.storage.StaticFilesStorage"
     SECURE_PROXY_SSL_HEADER = None
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = False
+    # Testy zawsze z aktualnymi tłumaczeniami: .po kompilowane do katalogu tymczasowego.
+    LANGUAGE_CODE = "pl"
+    from ekranis.i18n import compile_dir as _compile_translations
+    _compile_translations(BASE_DIR / "locale", _TEST_DATA / "locale")
+    LOCALE_PATHS = [_TEST_DATA / "locale"]

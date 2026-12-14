@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # SPDX-License-Identifier: AGPL-3.0-only
 from django.conf import settings
+from django.utils.translation import gettext
 
 from ekranis import __version__
 
@@ -44,6 +45,20 @@ def panel(request):
         "role_name": role_name(request.user),
         "alert_count": alert_count,
         "scope": request_scope(request),
+        "js_texts": js_texts(),
+    }
+
+
+def js_texts():
+    """Teksty dla panel.js (wstawiane do strony jako JSON). {n}, {min}, {time}: wartości wstawiane przez skrypt."""
+    return {
+        "selected": gettext("Zaznaczone: {n}"),
+        "preview": gettext("Podgląd"),
+        "refresh_on": gettext("Odświeżanie co {min} min · {time}"),
+        "refresh_off": gettext("Odświeżanie wyłączone"),
+        "turn_off": gettext("wyłącz"),
+        "turn_on": gettext("włącz"),
+        "session_expired": gettext("Sesja wygasła: odśwież stronę"),
     }
 
 

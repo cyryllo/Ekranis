@@ -10,13 +10,15 @@ Zasady:
 - w ciszy nocnej wysyłane są tylko alerty krytyczne, pozostałe czekają do rana
   (jeśli nadal trwają);
 - wyciszone urządzenie nie generuje maili (alerty nadal widać w panelu);
-- wszystko z jednego przebiegu idzie w jednym mailu, żeby nie zalać skrzynki.
+- wszystko z jednego przebiegu idzie w jednym mailu, żeby nie zalać skrzynki;
+- treść maila zawsze w języku domyślnym serwera (EKRANIS_LANGUAGE), nie w języku użytkownika panelu.
 """
 
 import logging
 
 from django.conf import settings
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
 
 from devices.health import device_health
 from devices.models import Device, Event
@@ -71,38 +73,50 @@ def _minutes(delta):
 
 
 def compose(new_alerts, resolved_alerts):
+    """Temat i treść maila, zawsze w języku domyślnym serwera (settings.LANGUAGE_CODE)."""
+    with translation.override(settings.LANGUAGE_CODE):
+        return _compose(new_alerts, resolved_alerts)
+
+
+def _compose(new_alerts, resolved_alerts):
+    product = settings.EKRANIS_PRODUCT_NAME
     parts = []
     if new_alerts:
-        parts.append(f"{len(new_alerts)} nowy problem" if len(new_alerts) == 1 else f"nowe problemy: {len(new_alerts)}")
+        parts.append(_("1 nowy problem") if len(new_alerts) == 1
+                     else _("nowe problemy: %(n)s") % {"n": len(new_alerts)})
     if resolved_alerts:
-        parts.append(f"rozwiązane: {len(resolved_alerts)}")
+        parts.append(_("rozwiązane: %(n)s") % {"n": len(resolved_alerts)})
     if len(new_alerts) == 1 and not resolved_alerts:
         a = new_alerts[0]
-        subject = f"[{settings.EKRANIS_PRODUCT_NAME}] {a.label}: {a.device.name}"
+        subject = f"[{product}] {a.label}: {a.device.name}"
     elif len(resolved_alerts) == 1 and not new_alerts:
         a = resolved_alerts[0]
-        subject = f"[{settings.EKRANIS_PRODUCT_NAME}] Wróciło: {a.device.name} ({a.label})"
+        subject = f"[{product}] " + _("Wróciło: %(device)s (%(problem)s)") % {"device": a.device.name,
+                                                                            "problem": a.label}
     else:
-        subject = f"[{settings.EKRANIS_PRODUCT_NAME}] " + ", ".join(parts).capitalize()
+        subject = f"[{product}] " + ", ".join(parts).capitalize()
 
+    weights = {"bad": _("krytyczny"), "warn": _("ostrzeżenie")}
     lines = []
     if new_alerts:
-        lines.append("NOWE PROBLEMY")
+        lines.append(_("NOWE PROBLEMY"))
         for a in new_alerts:
-            weight = "krytyczny" if a.level == "bad" else "ostrzeżenie" if a.level == "warn" else "informacja"
+            weight = weights.get(a.level) or _("informacja")
             since = timezone.localtime(a.opened_at)
             lines.append(f"- {a.device.name}{_group_names(a.device)}: {a.label} [{weight}]")
             if a.detail:
                 lines.append(f"  {a.detail}")
-            lines.append(f"  od {since:%d.%m %H:%M} · {panel_url(f'/panel/urzadzenia/{a.device_id}/')}")
+            since_text = _("od %(since)s") % {"since": f"{since:%d.%m %H:%M}"}
+            lines.append(f"  {since_text} · {panel_url(f'/panel/urzadzenia/{a.device_id}/')}")
         lines.append("")
     if resolved_alerts:
-        lines.append("ROZWIĄZANE")
+        lines.append(_("ROZWIĄZANE"))
         for a in resolved_alerts:
-            lines.append(f"- {a.device.name}: {a.label} (trwało {_minutes(a.duration)})")
+            lasted = _("trwało %(duration)s") % {"duration": _minutes(a.duration)}
+            lines.append(f"- {a.device.name}: {a.label} ({lasted})")
         lines.append("")
-    lines.append(f"Wszystkie alerty: {panel_url('/panel/alerty/')}")
-    lines.append(f"Wiadomość wysłana automatycznie przez serwer {settings.EKRANIS_PRODUCT_NAME}.")
+    lines.append(_("Wszystkie alerty: %(url)s") % {"url": panel_url("/panel/alerty/")})
+    lines.append(_("Wiadomość wysłana automatycznie przez serwer %(product)s.") % {"product": product})
     return subject, "\n".join(lines) + "\n"
 
 
@@ -138,7 +152,8 @@ def notify(now=None):
     except Exception as exc:  # noqa: BLE001 - każdy błąd SMTP (sieć, logowanie, adres) ma trafić do panelu
         message = str(exc)[:500]
         if message != cfg.last_error:
-            Event.objects.create(device=None, kind="mail_error", message=f"Nie wysłano alertu e-mail: {message}")
+            Event.objects.create(device=None, kind="mail_error",
+                                 message=_("Nie wysłano alertu e-mail: %(error)s") % {"error": message})
         MailSettings.objects.filter(pk=cfg.pk).update(last_error=message, last_error_at=now)
         log.warning("Wysyłka alertu nie powiodła się: %s", message)
         return 0
@@ -151,6 +166,8 @@ def notify(now=None):
 
 def run(now=None):
     now = now or timezone.now()
-    opened, closed = update_alerts(now)
-    sent = notify(now)
+    # Etykiety alertów i zdarzenia zapisują się w bazie i trafiają do e-maili: zawsze w języku serwera.
+    with translation.override(settings.LANGUAGE_CODE):
+        opened, closed = update_alerts(now)
+        sent = notify(now)
     return {"opened": opened, "closed": closed, "mails": sent}

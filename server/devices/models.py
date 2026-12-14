@@ -8,6 +8,8 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 
 def hash_token(token: str) -> str:
@@ -20,10 +22,10 @@ def new_token() -> str:
 
 
 class Group(models.Model):
-    name = models.CharField("nazwa", max_length=100)
+    name = models.CharField(_("nazwa"), max_length=100)
     parent = models.ForeignKey(
         "self",
-        verbose_name="grupa nadrzędna",
+        verbose_name=_("grupa nadrzędna"),
         null=True,
         blank=True,
         on_delete=models.PROTECT,
@@ -31,8 +33,8 @@ class Group(models.Model):
     )
 
     class Meta:
-        verbose_name = "grupa"
-        verbose_name_plural = "grupy"
+        verbose_name = _("grupa")
+        verbose_name_plural = _("grupy")
         ordering = ["name"]
         constraints = [models.UniqueConstraint(fields=["parent", "name"], name="uniq_group_name_per_parent")]
 
@@ -51,9 +53,9 @@ class Group(models.Model):
 
 class Device(models.Model):
     class Status(models.TextChoices):
-        PENDING = "pending", "Oczekuje na akceptację"
-        ACTIVE = "active", "Aktywne"
-        BLOCKED = "blocked", "Zablokowane"
+        PENDING = "pending", _("Oczekuje na akceptację")
+        ACTIVE = "active", _("Aktywne")
+        BLOCKED = "blocked", _("Zablokowane")
 
     class Rotation(models.IntegerChoices):
         R0 = 0, "0°"
@@ -62,40 +64,40 @@ class Device(models.Model):
         R270 = 270, "270°"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    name = models.CharField("nazwa", max_length=100)
-    serial = models.CharField("numer seryjny CPU", max_length=64, unique=True)
+    name = models.CharField(_("nazwa"), max_length=100)
+    serial = models.CharField(_("numer seryjny CPU"), max_length=64, unique=True)
     mac = models.CharField("MAC", max_length=32, blank=True)
     hostname = models.CharField(max_length=100, blank=True)
-    model = models.CharField("model", max_length=100, blank=True)
-    os_version = models.CharField("system", max_length=100, blank=True)
-    agent_version = models.CharField("wersja agenta", max_length=32, blank=True)
-    last_ip = models.GenericIPAddressField("ostatnie IP", null=True, blank=True)
-    status = models.CharField("status", max_length=16, choices=Status.choices, default=Status.PENDING)
-    groups = models.ManyToManyField(Group, verbose_name="grupy", blank=True, related_name="devices")
+    model = models.CharField(_("model"), max_length=100, blank=True)
+    os_version = models.CharField(_("system"), max_length=100, blank=True)
+    agent_version = models.CharField(_("wersja agenta"), max_length=32, blank=True)
+    last_ip = models.GenericIPAddressField(_("ostatnie IP"), null=True, blank=True)
+    status = models.CharField(_("status"), max_length=16, choices=Status.choices, default=Status.PENDING)
+    groups = models.ManyToManyField(Group, verbose_name=_("grupy"), blank=True, related_name="devices")
     rotation = models.PositiveSmallIntegerField(
-        "obrót obrazu", choices=Rotation.choices, default=Rotation.R0,
-        help_text="Używany, dopóki serwer nie przygotowuje plików już obróconych pod profil.",
+        _("obrót obrazu"), choices=Rotation.choices, default=Rotation.R0,
+        help_text=_("Używany, dopóki serwer nie przygotowuje plików już obróconych pod profil."),
     )
     profile = models.ForeignKey(
         "library.DisplayProfile",
-        verbose_name="profil wyświetlania",
+        verbose_name=_("profil wyświetlania"),
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
     )
     token_hash = models.CharField(max_length=64, unique=True, null=True, blank=True, editable=False)
-    created_at = models.DateTimeField("dodano", auto_now_add=True)
-    approved_at = models.DateTimeField("zaakceptowano", null=True, blank=True)
-    last_seen = models.DateTimeField("ostatni kontakt", null=True, blank=True)
-    last_status = models.JSONField("ostatni raport", default=dict, blank=True)
-    manifest_version_reported = models.CharField("wersja manifestu na urządzeniu", max_length=64, blank=True)
-    alerts_muted_until = models.DateTimeField("alerty wyciszone do", null=True, blank=True)
-    screenshot_at = models.DateTimeField("ostatni zrzut ekranu", null=True, blank=True)
-    screenshot_brightness = models.FloatField("jasność zrzutu (0–255)", null=True, blank=True)
+    created_at = models.DateTimeField(_("dodano"), auto_now_add=True)
+    approved_at = models.DateTimeField(_("zaakceptowano"), null=True, blank=True)
+    last_seen = models.DateTimeField(_("ostatni kontakt"), null=True, blank=True)
+    last_status = models.JSONField(_("ostatni raport"), default=dict, blank=True)
+    manifest_version_reported = models.CharField(_("wersja manifestu na urządzeniu"), max_length=64, blank=True)
+    alerts_muted_until = models.DateTimeField(_("alerty wyciszone do"), null=True, blank=True)
+    screenshot_at = models.DateTimeField(_("ostatni zrzut ekranu"), null=True, blank=True)
+    screenshot_brightness = models.FloatField(_("jasność zrzutu (0–255)"), null=True, blank=True)
 
     class Meta:
-        verbose_name = "urządzenie"
-        verbose_name_plural = "urządzenia"
+        verbose_name = _("urządzenie")
+        verbose_name_plural = _("urządzenia")
         ordering = ["name"]
 
     def __str__(self):
@@ -132,22 +134,22 @@ class Device(models.Model):
 
 class EnrollmentToken(models.Model):
     token_hash = models.CharField(max_length=64, unique=True, editable=False)
-    suggested_name = models.CharField("sugerowana nazwa", max_length=100, blank=True)
-    group = models.ForeignKey(Group, verbose_name="grupa", null=True, blank=True, on_delete=models.SET_NULL)
-    rotation = models.PositiveSmallIntegerField("obrót obrazu", choices=Device.Rotation.choices, default=0)
-    created_at = models.DateTimeField("utworzono", auto_now_add=True)
-    expires_at = models.DateTimeField("ważny do")
-    used_at = models.DateTimeField("użyty", null=True, blank=True)
-    device = models.ForeignKey(Device, verbose_name="urządzenie", null=True, blank=True, on_delete=models.SET_NULL)
+    suggested_name = models.CharField(_("sugerowana nazwa"), max_length=100, blank=True)
+    group = models.ForeignKey(Group, verbose_name=_("grupa"), null=True, blank=True, on_delete=models.SET_NULL)
+    rotation = models.PositiveSmallIntegerField(_("obrót obrazu"), choices=Device.Rotation.choices, default=0)
+    created_at = models.DateTimeField(_("utworzono"), auto_now_add=True)
+    expires_at = models.DateTimeField(_("ważny do"))
+    used_at = models.DateTimeField(_("użyty"), null=True, blank=True)
+    device = models.ForeignKey(Device, verbose_name=_("urządzenie"), null=True, blank=True, on_delete=models.SET_NULL)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
 
     class Meta:
-        verbose_name = "token dodawania"
-        verbose_name_plural = "tokeny dodawania"
+        verbose_name = _("token dodawania")
+        verbose_name_plural = _("tokeny dodawania")
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.suggested_name or 'bez nazwy'} ({self.created_at:%Y-%m-%d})"
+        return f"{self.suggested_name or gettext('bez nazwy')} ({self.created_at:%Y-%m-%d})"
 
     def is_valid(self) -> bool:
         return self.used_at is None and self.expires_at > timezone.now()
@@ -174,42 +176,42 @@ class Heartbeat(models.Model):
     data = models.JSONField(default=dict)
 
     class Meta:
-        verbose_name = "raport"
-        verbose_name_plural = "raporty"
+        verbose_name = _("raport")
+        verbose_name_plural = _("raporty")
         indexes = [models.Index(fields=["device", "-created_at"])]
 
 
 class Command(models.Model):
     class Kind(models.TextChoices):
-        RELOAD = "reload", "Przeładuj playlistę"
-        SYNC = "sync", "Synchronizuj teraz"
-        RESTART_PLAYER = "restart_player", "Restart odtwarzacza"
-        REBOOT = "reboot", "Restart urządzenia"
-        SCREENSHOT = "screenshot", "Zrzut ekranu"
-        DISPLAY_OFF = "display_off", "Wygaś ekran"
-        DISPLAY_ON = "display_on", "Włącz ekran"
-        RETIRE = "retire", "Wycofaj ekran"
-        UPDATE_AGENT = "update_agent", "Aktualizuj agenta"
+        RELOAD = "reload", _("Przeładuj playlistę")
+        SYNC = "sync", _("Synchronizuj teraz")
+        RESTART_PLAYER = "restart_player", _("Restart odtwarzacza")
+        REBOOT = "reboot", _("Restart urządzenia")
+        SCREENSHOT = "screenshot", _("Zrzut ekranu")
+        DISPLAY_OFF = "display_off", _("Wygaś ekran")
+        DISPLAY_ON = "display_on", _("Włącz ekran")
+        RETIRE = "retire", _("Wycofaj ekran")
+        UPDATE_AGENT = "update_agent", _("Aktualizuj agenta")
 
     class State(models.TextChoices):
-        QUEUED = "queued", "W kolejce"
-        SENT = "sent", "Wysłane"
-        DONE = "done", "Wykonane"
-        FAILED = "failed", "Błąd"
+        QUEUED = "queued", _("W kolejce")
+        SENT = "sent", _("Wysłane")
+        DONE = "done", _("Wykonane")
+        FAILED = "failed", _("Błąd")
 
     device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name="commands")
-    kind = models.CharField("polecenie", max_length=32, choices=Kind.choices)
+    kind = models.CharField(_("polecenie"), max_length=32, choices=Kind.choices)
     args = models.JSONField(default=dict, blank=True)
-    state = models.CharField("stan", max_length=16, choices=State.choices, default=State.QUEUED)
+    state = models.CharField(_("stan"), max_length=16, choices=State.choices, default=State.QUEUED)
     result = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField("utworzono", auto_now_add=True)
-    sent_at = models.DateTimeField("wysłano", null=True, blank=True)
-    finished_at = models.DateTimeField("zakończono", null=True, blank=True)
+    created_at = models.DateTimeField(_("utworzono"), auto_now_add=True)
+    sent_at = models.DateTimeField(_("wysłano"), null=True, blank=True)
+    finished_at = models.DateTimeField(_("zakończono"), null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
 
     class Meta:
-        verbose_name = "polecenie"
-        verbose_name_plural = "polecenia"
+        verbose_name = _("polecenie")
+        verbose_name_plural = _("polecenia")
         ordering = ["-created_at"]
 
     def as_payload(self):
@@ -218,13 +220,13 @@ class Command(models.Model):
 
 class Event(models.Model):
     device = models.ForeignKey(Device, null=True, blank=True, on_delete=models.CASCADE, related_name="events")
-    kind = models.CharField("rodzaj", max_length=50)
-    message = models.TextField("opis", blank=True)
-    created_at = models.DateTimeField("czas", auto_now_add=True, db_index=True)
+    kind = models.CharField(_("rodzaj"), max_length=50)
+    message = models.TextField(_("opis"), blank=True)
+    created_at = models.DateTimeField(_("czas"), auto_now_add=True, db_index=True)
 
     class Meta:
-        verbose_name = "zdarzenie"
-        verbose_name_plural = "zdarzenia"
+        verbose_name = _("zdarzenie")
+        verbose_name_plural = _("zdarzenia")
         ordering = ["-created_at"]
 
     def __str__(self):
@@ -239,16 +241,16 @@ class DisplayHours(models.Model):
     """
 
     group = models.ForeignKey(Group, null=True, blank=True, on_delete=models.CASCADE, related_name="display_hours",
-                              verbose_name="grupa")
+                              verbose_name=_("grupa"))
     device = models.ForeignKey(Device, null=True, blank=True, on_delete=models.CASCADE, related_name="display_hours",
-                               verbose_name="urządzenie")
-    days = models.CharField("dni", max_length=7, default="01234", help_text="0=pon … 6=nd")
-    start_time = models.TimeField("włącz o")
-    end_time = models.TimeField("wygaś o")
+                               verbose_name=_("urządzenie"))
+    days = models.CharField(_("dni"), max_length=7, default="01234", help_text=_("0=pon … 6=nd"))
+    start_time = models.TimeField(_("włącz o"))
+    end_time = models.TimeField(_("wygaś o"))
 
     class Meta:
-        verbose_name = "godziny pracy ekranu"
-        verbose_name_plural = "godziny pracy ekranów"
+        verbose_name = _("godziny pracy ekranu")
+        verbose_name_plural = _("godziny pracy ekranów")
         ordering = ["days", "start_time"]
         constraints = [
             models.CheckConstraint(

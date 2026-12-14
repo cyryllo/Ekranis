@@ -4,12 +4,21 @@
 (function () {
   "use strict";
 
+  // Teksty w języku użytkownika: base.html wstawia je jako JSON (#panel-texts). „{n}” itp. to wstawki.
+  var TEXTS = {};
+  try { TEXTS = JSON.parse(document.getElementById("panel-texts").textContent); } catch (e) { /* zostają polskie */ }
+  function tr(key, fallback, values) {
+    var text = TEXTS[key] || fallback;
+    Object.keys(values || {}).forEach(function (name) { text = text.split("{" + name + "}").join(values[name]); });
+    return text;
+  }
+
   // Zaznacz wszystkie + licznik zaznaczonych + włączanie przycisków akcji zbiorczych.
   function refreshBulk(form) {
     var boxes = form.querySelectorAll("input[data-row-check]");
     var checked = form.querySelectorAll("input[data-row-check]:checked").length;
     var counter = form.querySelector("[data-bulk-count]");
-    if (counter) counter.textContent = "Zaznaczone: " + checked;
+    if (counter) counter.textContent = tr("selected", "Zaznaczone: {n}", { n: checked });
     form.querySelectorAll("[data-bulk-action]").forEach(function (b) { b.disabled = checked === 0; });
     var all = form.querySelector("input[data-check-all]");
     if (all) all.checked = boxes.length > 0 && checked === boxes.length;
@@ -73,7 +82,7 @@
       }
       media.src = trigger.getAttribute("data-preview-src");
       body.appendChild(media);
-      dialog.querySelector("[data-preview-heading]").textContent = trigger.getAttribute("data-preview-title") || "Podgląd";
+      dialog.querySelector("[data-preview-heading]").textContent = trigger.getAttribute("data-preview-title") || tr("preview", "Podgląd");
       dialog.querySelector("[data-preview-editlink]").href = trigger.getAttribute("data-preview-edit") || "#";
       dialog.showModal();
     });
@@ -300,8 +309,10 @@
     var arShow = function () {
       var on = arEnabled();
       arText.textContent = arStopped ? arStopped
-        : on ? "Odświeżanie co " + Math.round(arEvery / 60000) + " min · " + arTime(new Date(arLast)) : "Odświeżanie wyłączone";
-      arToggle.textContent = on ? "wyłącz" : "włącz";
+        : on ? tr("refresh_on", "Odświeżanie co {min} min · {time}",
+                 { min: Math.round(arEvery / 60000), time: arTime(new Date(arLast)) })
+          : tr("refresh_off", "Odświeżanie wyłączone");
+      arToggle.textContent = on ? tr("turn_off", "wyłącz") : tr("turn_on", "włącz");
       arBadge.classList.toggle("off", !on || !!arStopped);
     };
     var arRefresh = function () {
@@ -325,7 +336,7 @@
         })
         .catch(function (err) {
           // Sesja wygasła: nie podmieniamy strony na formularz logowania, tylko przestajemy odświeżać.
-          if (err && err.message === "login") arStopped = "Sesja wygasła: odśwież stronę";
+          if (err && err.message === "login") arStopped = tr("session_expired", "Sesja wygasła: odśwież stronę");
         })
         .then(function () { arBusy = false; arShow(); });
     };

@@ -9,8 +9,9 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, sysinfo
+from . import __version__, i18n, sysinfo
 from .client import ApiClient
+from .i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -65,9 +66,10 @@ def ensure_identity(cfg):
     server = data["server"].rstrip("/")
     client = ApiClient(server, ca_file=cfg["ca_file"], timeout=cfg["http_timeout"])
     facts = sysinfo.device_facts(server)
-    log.info("Rejestruję urządzenie (serial %s) na %s", facts["serial"], server)
+    log.info(_("Rejestruję urządzenie (serial %s) na %s"), facts["serial"], server)
     response = client.post_json("/api/v1/enroll", {"token": data["enroll_token"], "agent_version": __version__, **facts})
 
+    i18n.server_language(response.get("language"))
     identity = {
         "server": server,
         "device_id": response["device_id"],
@@ -79,6 +81,6 @@ def ensure_identity(cfg):
     try:
         enroll_path.unlink()
     except OSError:
-        log.warning("Nie mogę usunąć %s; token i tak jest już zużyty.", enroll_path)
-    log.info("Zarejestrowano jako „%s” (status: %s)", identity["name"], response.get("status"))
+        log.warning(_("Nie mogę usunąć %s; token i tak jest już zużyty."), enroll_path)
+    log.info(_("Zarejestrowano jako „%s” (status: %s)"), identity["name"], response.get("status"))
     return identity

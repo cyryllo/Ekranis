@@ -16,6 +16,8 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.files import File
+# Błąd wersji widać w panelu (strona materiału): w języku serwera, bo worker działa w języku domyślnym.
+from django.utils.translation import gettext
 
 from .models import DisplayProfile, Media, Rendition
 from .storage import abs_path, ingest_upload
@@ -96,7 +98,7 @@ def ffmpeg_command(source, target, size, profile):
 
 def encode(media, profile, workdir: Path) -> Path:
     if not shutil.which("ffmpeg"):
-        raise TranscodeError("Brak programu ffmpeg na serwerze.")
+        raise TranscodeError(gettext("Brak programu %(program)s na serwerze.") % {"program": "ffmpeg"})
     out = workdir / "wersja.mp4"
     size = target_size(media.width, media.height, profile)
     timeout = max(MIN_TIMEOUT, int((media.duration or 0) * TIMEOUT_PER_SECOND))
@@ -104,10 +106,12 @@ def encode(media, profile, workdir: Path) -> Path:
         proc = subprocess.run(ffmpeg_command(abs_path(media.rel_path), out, size, profile), stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired as exc:
-        raise TranscodeError(f"ffmpeg: przekroczony czas ({timeout} s).") from exc
+        raise TranscodeError(gettext("%(step)s: przekroczony czas (%(seconds)s s).")
+                             % {"step": "ffmpeg", "seconds": timeout}) from exc
     if proc.returncode != 0 or not out.exists() or out.stat().st_size == 0:
         tail = " ".join((proc.stderr or "").strip().splitlines()[-3:])
-        raise TranscodeError(f"ffmpeg: kod {proc.returncode}. {tail}".strip())
+        raise TranscodeError((gettext("%(step)s: kod %(code)s. %(output)s")
+                              % {"step": "ffmpeg", "code": proc.returncode, "output": tail}).strip())
     return out
 
 

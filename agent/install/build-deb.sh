@@ -11,6 +11,10 @@
 #   echo 'EKRANIS_REPLACE_LEGACY=yes' | sudo tee -a /etc/default/ekranis-agent
 #   sudo apt install ./ekranis-agent_<wersja>_all.deb
 set -euo pipefail
+# Komunikaty po polsku albo po angielsku: EKRANIS_LANG (pl/en), a gdy pusta: LC_ALL, LC_MESSAGES, LANG (pl* → polski).
+case "${EKRANIS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pl*) EKRANIS_LANG=pl ;; *) EKRANIS_LANG=en ;; esac
+export EKRANIS_LANG
+msg() { if [ "$EKRANIS_LANG" = pl ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
 
 SRC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$SRC_DIR/ekranis_agent/__init__.py")"
@@ -84,4 +88,4 @@ chmod 0755 "$PKG/DEBIAN/postinst" "$PKG/DEBIAN/prerm" "$PKG/DEBIAN/postrm"
 mkdir -p "$SRC_DIR/dist"
 # -Zxz: serwer czyta control.tar.xz bez dpkg (devices/apt_repo.py), niezależnie od domyślnej kompresji dpkg.
 dpkg-deb -Zxz --root-owner-group --build "$PKG" "$SRC_DIR/dist/" >/dev/null
-echo "Zbudowano: $SRC_DIR/dist/ekranis-agent_${VERSION}_all.deb"
+msg "Zbudowano: $SRC_DIR/dist/ekranis-agent_${VERSION}_all.deb" "Built: $SRC_DIR/dist/ekranis-agent_${VERSION}_all.deb"

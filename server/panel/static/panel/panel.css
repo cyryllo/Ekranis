@@ -42,6 +42,16 @@ h1,h2,h3{font-family:'Space Grotesk','Inter',system-ui,sans-serif;color:var(--in
 .user form{margin-left:auto}
 .user .logout{background:none;border:0;color:#9FB0CC;cursor:pointer;font:600 12px 'Inter',sans-serif;padding:6px}
 .user .logout:hover{color:#fff}
+/* Przełącznik języka (menu i logowanie) */
+.lang-switch{display:flex;align-items:center;gap:4px;padding:8px 12px 0;font-size:12px;color:#9FB0CC}
+.lang-switch .lang-label{margin-right:2px}
+.lang-btn{background:none;border:1px solid #33456B;border-radius:6px;color:#9FB0CC;cursor:pointer;font:600 11px 'Inter',sans-serif;padding:3px 7px}
+.lang-btn:hover{color:#fff;border-color:#9FB0CC}
+.lang-btn.on{background:#1B2A4C;border-color:#1B2A4C;color:#fff}
+.login-lang .lang-switch{justify-content:center;color:var(--muted);padding:12px 0 0}
+.login-lang .lang-btn{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.75)}
+.login-lang .lang-btn:hover{color:#fff;border-color:rgba(255,255,255,.6)}
+.login-lang .lang-btn.on{background:#fff;border-color:#fff;color:var(--ink)}
 .avatar{width:34px;height:34px;border-radius:50%;background:var(--mist);color:var(--ink);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;text-transform:uppercase}
 .main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:20px 32px;border-bottom:1px solid var(--line);background:var(--bar)}
@@ -295,7 +305,7 @@ button.mthumb:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .otext b{color:var(--ink)}
 
 /* Logowanie */
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--ink)}
+.login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--ink)}
 .login{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:18px}
 
 /* Autor i licencja (dół menu, strona logowania) */
@@ -307,7 +317,7 @@ button.mthumb:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .login-credit{margin-top:16px;text-align:center}
 .login-credit .credit{color:var(--muted)}
 .login-credit .credit a{color:var(--accent)}
-.login-credit .credit .credit-name{color:var(--ink)}
+.login-credit .credit .credit-name{color:rgba(255,255,255,.85)}
 .login-credit .credit br{display:none}
 .login-credit .credit br+span::before{content:" · "}
 .login-credit .credit a:hover{color:var(--accent-dark)}

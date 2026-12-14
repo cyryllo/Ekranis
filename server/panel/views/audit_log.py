@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.shortcuts import render
 
 from ..access import panel_view
-from ..audit import TYPES
+from ..audit import TYPES, action_label, matching_actions
 from ..models import AuditLog
 
 
@@ -20,9 +20,15 @@ def audit_log(request):
     if kind in TYPES:
         entries = entries.filter(object_type=kind)
     if q:
-        entries = entries.filter(Q(object_repr__icontains=q) | Q(details__icontains=q) | Q(action__icontains=q))
+        # Akcje są w bazie po polsku: szukamy też po ich tłumaczeniu w języku czytającego.
+        entries = entries.filter(Q(object_repr__icontains=q) | Q(details__icontains=q) | Q(action__icontains=q)
+                                 | Q(action__in=matching_actions(q)))
+    page = Paginator(entries, 50).get_page(request.GET.get("strona"))
+    page.object_list = list(page.object_list)
+    for entry in page.object_list:
+        entry.action_label = action_label(entry.action)
     context = {
-        "page": Paginator(entries, 50).get_page(request.GET.get("strona")),
+        "page": page,
         "types": TYPES,
         "users": AuditLog.objects.order_by("username").values_list("username", flat=True).distinct(),
         "user": user,

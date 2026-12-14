@@ -12,7 +12,7 @@ Everything runs in your own network: no cloud, no subscription, no accounts in e
 >
 > Need just **one** screen today? See its little brother **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: a one-screen kiosk with a web panel on the device, touch interfaces in HTML, ready as a `.deb` package.
 
-![Dashboard: the state of all screens with a screenshot of what they show](docs/zrzuty/pulpit.png)
+![Dashboard: the state of all screens with a screenshot of what they show](docs/zrzuty/en/pulpit.png)
 
 ## What it does
 
@@ -41,12 +41,12 @@ Everything runs in your own network: no cloud, no subscription, no accounts in e
 
 <table>
 <tr>
-<td width="50%"><img src="docs/zrzuty/biblioteka.png" alt="Media library"><br><sub>Media library: uploading files and presentations</sub></td>
-<td width="50%"><img src="docs/zrzuty/playlista.png" alt="Playlist editor"><br><sub>Playlist: order and display time</sub></td>
+<td width="50%"><img src="docs/zrzuty/en/biblioteka.png" alt="Media library"><br><sub>Media library: uploading files and presentations</sub></td>
+<td width="50%"><img src="docs/zrzuty/en/playlista.png" alt="Playlist editor"><br><sub>Playlist: order and display time</sub></td>
 </tr>
 <tr>
-<td><img src="docs/zrzuty/harmonogram.png" alt="Weekly schedule"><br><sub>Weekly schedule for a group of screens</sub></td>
-<td><img src="docs/zrzuty/urzadzenie.png" alt="Screen page"><br><sub>A screen: what plays now, screenshot, state and commands</sub></td>
+<td><img src="docs/zrzuty/en/harmonogram.png" alt="Weekly schedule"><br><sub>Weekly schedule for a group of screens</sub></td>
+<td><img src="docs/zrzuty/en/urzadzenie.png" alt="Screen page"><br><sub>A screen: what plays now, screenshot, state and commands</sub></td>
 </tr>
 </table>
 

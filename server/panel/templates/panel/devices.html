@@ -1,69 +1,70 @@
-{% extends "panel/base.html" %}{% load panel_tags %}
+{% extends "panel/base.html" %}{% load panel_tags i18n %}
 {% block main_attrs %} data-autorefresh="60"{% endblock %}
-{% block title %}Urządzenia{% endblock %}
+{% block title %}{% translate "Urządzenia" %}{% endblock %}
 {% block header %}
 <header class="top">
-<div><div class="crumb">Ekrany</div><h1>Urządzenia</h1></div>
-<form class="search" method="get" role="search">{% include "panel/_icon.html" with name="search" %}<input type="search" name="q" value="{{ q }}" placeholder="Nazwa, IP, hostname, MAC…" aria-label="Szukaj urządzenia">{% if state %}<input type="hidden" name="stan" value="{{ state }}">{% endif %}{% if group_id %}<input type="hidden" name="grupa" value="{{ group_id }}">{% endif %}</form>
-<a class="btn primary" href="{% url 'panel:enroll' %}">{% include "panel/_icon.html" with name="plus" %}Dodaj urządzenie</a>
+<div><div class="crumb">{% translate "Ekrany" %}</div><h1>{% translate "Urządzenia" %}</h1></div>
+<form class="search" method="get" role="search">{% include "panel/_icon.html" with name="search" %}<input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Nazwa, IP, hostname, MAC…' %}" aria-label="{% translate 'Szukaj urządzenia' %}">{% if state %}<input type="hidden" name="stan" value="{{ state }}">{% endif %}{% if group_id %}<input type="hidden" name="grupa" value="{{ group_id }}">{% endif %}</form>
+<a class="btn primary" href="{% url 'panel:enroll' %}">{% include "panel/_icon.html" with name="plus" %}{% translate "Dodaj urządzenie" %}</a>
 </header>
 {% endblock %}
 {% block content %}
+{% translate "brak IP" as no_ip %}
 {% for device in pending %}
 <div class="banner" role="status">
-<span class="pill warn"><span class="dot"></span>Nowe</span>
-<div class="banner-text"><b>{{ device.name }} czeka na akceptację</b><span class="muted">{{ device.hostname|default:"—" }} · {{ device.last_ip|default:"brak IP" }} · zgłosiło się {{ device.created_at|ago }}{% for g in device.groups.all %} · {{ g }}{% endfor %}</span></div>
-<form method="post" action="{% url 'panel:device-block' device.pk %}" data-confirm="Odrzucić i zablokować „{{ device.name }}”?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn sm" type="submit">Odrzuć</button></form>
-<form method="post" action="{% url 'panel:device-approve' device.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn sm primary" type="submit">Zaakceptuj</button></form>
+<span class="pill warn"><span class="dot"></span>{% translate "Nowe" %}</span>
+<div class="banner-text"><b>{% blocktranslate with name=device.name %}{{ name }} czeka na akceptację{% endblocktranslate %}</b><span class="muted">{{ device.hostname|default:"—" }} · {{ device.last_ip|default:no_ip }} · {% blocktranslate with when=device.created_at|ago %}zgłosiło się {{ when }}{% endblocktranslate %}{% for g in device.groups.all %} · {{ g }}{% endfor %}</span></div>
+<form method="post" action="{% url 'panel:device-block' device.pk %}" data-confirm="{% blocktranslate with name=device.name %}Odrzucić i zablokować „{{ name }}”?{% endblocktranslate %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn sm" type="submit">{% translate "Odrzuć" %}</button></form>
+<form method="post" action="{% url 'panel:device-approve' device.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn sm primary" type="submit">{% translate "Zaakceptuj" %}</button></form>
 </div>
 {% endfor %}
 
 <div class="toolbar">
-<div class="chips" role="group" aria-label="Filtr stanu">
-<a class="chip{% if not state %} on{% endif %}" href="{% query stan=None strona=None %}">Wszystkie {{ total }}</a>
+<div class="chips" role="group" aria-label="{% translate 'Filtr stanu' %}">
+<a class="chip{% if not state %} on{% endif %}" href="{% query stan=None strona=None %}">{% blocktranslate %}Wszystkie {{ total }}{% endblocktranslate %}</a>
 {% for key, label, count in filters %}<a class="chip{% if state == key %} on{% endif %}" href="{% query stan=key strona=None %}">{{ label }} {{ count }}</a>{% endfor %}
 </div>
 <form method="get" style="display:flex;gap:8px;align-items:center">
 {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}{% if state %}<input type="hidden" name="stan" value="{{ state }}">{% endif %}
-<label class="muted" style="display:flex;align-items:center;gap:6px">Grupa <select class="select" name="grupa" onchange="this.form.submit()"><option value="">Wszystkie grupy</option>{% for g in groups %}<option value="{{ g.pk }}"{% if group_id == g.pk|stringformat:"s" %} selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
-<noscript><button class="btn sm" type="submit">Filtruj</button></noscript>
+<label class="muted" style="display:flex;align-items:center;gap:6px">{% translate "Grupa" %} <select class="select" name="grupa" onchange="this.form.submit()"><option value="">{% translate "Wszystkie grupy" %}</option>{% for g in groups %}<option value="{{ g.pk }}"{% if group_id == g.pk|stringformat:"s" %} selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+<noscript><button class="btn sm" type="submit">{% translate "Filtruj" %}</button></noscript>
 </form>
 </div>
 
-<section class="card" aria-label="Lista urządzeń">
+<section class="card" aria-label="{% translate 'Lista urządzeń' %}">
 <form method="post" action="{% url 'panel:devices-bulk' %}" data-bulk>
 {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-<div class="bulk"><span class="muted" data-bulk-count>Zaznaczone: 0</span>
-<button class="btn sm" type="submit" name="action" value="reload" data-bulk-action>Przeładuj playlistę</button>
-<button class="btn sm" type="submit" name="action" value="sync" data-bulk-action>Synchronizuj</button>
-<button class="btn sm" type="submit" name="action" value="restart_player" data-bulk-action>Restart odtwarzacza</button>
-{% if agent_available %}<button class="btn sm" type="submit" name="action" value="update_agent" data-bulk-action title="Ekrany pobiorą agenta {{ agent_available }} z repozytorium serwera">Aktualizuj agenta</button>{% endif %}
+<div class="bulk"><span class="muted" data-bulk-count>{% translate "Zaznaczone: 0" %}</span>
+<button class="btn sm" type="submit" name="action" value="reload" data-bulk-action>{% translate "Przeładuj playlistę" %}</button>
+<button class="btn sm" type="submit" name="action" value="sync" data-bulk-action>{% translate "Synchronizuj" %}</button>
+<button class="btn sm" type="submit" name="action" value="restart_player" data-bulk-action>{% translate "Restart odtwarzacza" %}</button>
+{% if agent_available %}<button class="btn sm" type="submit" name="action" value="update_agent" data-bulk-action title="{% blocktranslate %}Ekrany pobiorą agenta {{ agent_available }} z repozytorium serwera{% endblocktranslate %}">{% translate "Aktualizuj agenta" %}</button>{% endif %}
 </div>
 {% if page.object_list %}
 <div class="scroll">
 <table>
-<thead><tr><th><input type="checkbox" data-check-all aria-label="Zaznacz wszystkie"></th><th>Urządzenie</th><th>Stan</th><th>Grupa</th><th>Gra teraz</th><th>IP</th><th>Ostatni kontakt</th><th>Agent</th></tr></thead>
+<thead><tr><th><input type="checkbox" data-check-all aria-label="{% translate 'Zaznacz wszystkie' %}"></th><th>{% translate "Urządzenie" %}</th><th>{% translate "Stan" %}</th><th>{% translate "Grupa" %}</th><th>{% translate "Gra teraz" %}</th><th>IP</th><th>{% translate "Ostatni kontakt" %}</th><th>{% translate "Agent" %}</th></tr></thead>
 <tbody>
 {% for row in page.object_list %}{% with d=row.device %}
 <tr>
-<td><input type="checkbox" name="ids" value="{{ d.pk }}" data-row-check aria-label="Zaznacz {{ d.name }}"></td>
+<td><input type="checkbox" name="ids" value="{{ d.pk }}" data-row-check aria-label="{% blocktranslate with name=d.name %}Zaznacz {{ name }}{% endblocktranslate %}"></td>
 <td class="nw"><div class="dname"><a href="{% url 'panel:device-detail' d.pk %}">{{ d.name }}</a><span class="muted">{{ d.hostname|default:"—" }}</span></div></td>
 <td class="nw"><span class="pill {{ row.health.level }}" title="{{ row.health.detail }}"><span class="dot"></span>{{ row.health.label }}</span></td>
 <td>{% for g in d.groups.all %}{{ g }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">—</span>{% endfor %}</td>
 <td>{{ row.playing|default:"—" }}</td>
 <td class="mono nw">{{ d.last_ip|default:"—" }}</td>
 <td class="nw">{{ d.last_seen|ago }}</td>
-<td class="mono nw">{% if row.outdated %}<span class="pill warn" title="W repozytorium serwera jest {{ agent_available }}"><span class="dot"></span>{{ d.agent_version }} → {{ agent_available }}</span>{% else %}{{ d.agent_version|default:"—" }}{% endif %}</td>
+<td class="mono nw">{% if row.outdated %}<span class="pill warn" title="{% blocktranslate %}W repozytorium serwera jest {{ agent_available }}{% endblocktranslate %}"><span class="dot"></span>{{ d.agent_version }} → {{ agent_available }}</span>{% else %}{{ d.agent_version|default:"—" }}{% endif %}</td>
 </tr>
 {% endwith %}{% endfor %}
 </tbody>
 </table>
 </div>
 {% else %}
-<div class="empty"><b>Brak urządzeń dla tych filtrów</b><a href="{% url 'panel:devices' %}">Pokaż wszystkie</a></div>
+<div class="empty"><b>{% translate "Brak urządzeń dla tych filtrów" %}</b><a href="{% url 'panel:devices' %}">{% translate "Pokaż wszystkie" %}</a></div>
 {% endif %}
 </form>
-<div class="foot"><span class="muted">Strona {{ page.number }} z {{ page.paginator.num_pages }} · {{ page.paginator.count }} urządzeń</span>
-<div style="display:flex;gap:8px">{% if page.has_previous %}<a class="btn sm" href="{% query strona=page.previous_page_number %}">Poprzednia</a>{% endif %}{% if page.has_next %}<a class="btn sm" href="{% query strona=page.next_page_number %}">Następna</a>{% endif %}</div></div>
+<div class="foot"><span class="muted">{% blocktranslate with number=page.number pages=page.paginator.num_pages %}Strona {{ number }} z {{ pages }}{% endblocktranslate %} · {% blocktranslate count n=page.paginator.count %}{{ n }} urządzenie{% plural %}{{ n }} urządzenia{% endblocktranslate %}</span>
+<div style="display:flex;gap:8px">{% if page.has_previous %}<a class="btn sm" href="{% query strona=page.previous_page_number %}">{% translate "Poprzednia" %}</a>{% endif %}{% if page.has_next %}<a class="btn sm" href="{% query strona=page.next_page_number %}">{% translate "Następna" %}</a>{% endif %}</div></div>
 </section>
 {% endblock %}

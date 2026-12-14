@@ -1,9 +1,9 @@
-{% load static %}<!doctype html>
-<html lang="pl">
+{% load static i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Logowanie — {{ product_name }}</title>
+<title>{% translate "Logowanie" %} — {{ product_name }}</title>
 <link rel="icon" href="{% static 'panel/brand/favicon.svg' %}" type="image/svg+xml">
 <link rel="icon" href="{% static 'panel/brand/favicon-32.png' %}" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{% static 'panel/brand/apple-touch-icon.png' %}">
@@ -13,14 +13,15 @@
 <div class="login-wrap">
 <form class="login" method="post">
 {% csrf_token %}
-<div class="brand" style="padding:0"><span class="mark"><img src="{% static 'panel/brand/ekranis-mark.svg' %}" width="36" height="36" alt=""></span><span><span class="brand-name" style="color:#14213D">{{ product_name }}</span><br><span class="muted">Panel ekranów</span></span></div>
-<h1 style="font-size:22px">Zaloguj się</h1>
-{% if form.errors %}<div class="msg error">Nieprawidłowy login lub hasło.</div>{% endif %}
-<div class="field"><label for="id_username">Login</label><input class="input" id="id_username" name="username" autocomplete="username" autofocus required value="{{ form.username.value|default:'' }}"></div>
-<div class="field"><label for="id_password">Hasło</label><input class="input" id="id_password" name="password" type="password" autocomplete="current-password" required></div>
+<div class="brand" style="padding:0"><span class="mark"><img src="{% static 'panel/brand/ekranis-mark.svg' %}" width="36" height="36" alt=""></span><span><span class="brand-name" style="color:#14213D">{{ product_name }}</span><br><span class="muted">{% translate "Panel ekranów" %}</span></span></div>
+<h1 style="font-size:22px">{% translate "Zaloguj się" %}</h1>
+{% if form.errors %}<div class="msg error">{% translate "Nieprawidłowy login lub hasło." %}</div>{% endif %}
+<div class="field"><label for="id_username">{% translate "Login" %}</label><input class="input" id="id_username" name="username" autocomplete="username" autofocus required value="{{ form.username.value|default:'' }}"></div>
+<div class="field"><label for="id_password">{% translate "Hasło" %}</label><input class="input" id="id_password" name="password" type="password" autocomplete="current-password" required></div>
 <input type="hidden" name="next" value="{{ next }}">
-<button class="btn primary" type="submit" style="justify-content:center">Zaloguj</button>
+<button class="btn primary" type="submit" style="justify-content:center">{% translate "Zaloguj" %}</button>
 </form>
+<div class="login-lang">{% include "panel/_language.html" %}</div>
 <div class="login-credit">{% include "panel/_credit.html" %}</div>
 </div>
 </body>

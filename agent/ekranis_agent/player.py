@@ -8,6 +8,7 @@ import os
 import re
 import socket
 
+from .i18n import _
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 
@@ -28,7 +29,7 @@ class MpvIPC:
 
     def call(self, *args):
         if not hasattr(socket, "AF_UNIX"):
-            raise PlayerUnavailable("Brak gniazd UNIX na tym systemie.")
+            raise PlayerUnavailable(_("Brak gniazd UNIX na tym systemie."))
         self._request_id += 1
         rid = self._request_id
         try:
@@ -40,7 +41,7 @@ class MpvIPC:
                 while True:
                     chunk = sock.recv(65536)
                     if not chunk:
-                        raise MpvError("mpv zamknął połączenie")
+                        raise MpvError(_("mpv zamknął połączenie"))
                     buffer += chunk
                     while b"\n" in buffer:
                         line, buffer = buffer.split(b"\n", 1)
@@ -53,7 +54,7 @@ class MpvIPC:
                             raise MpvError(f"{args[0]}: {message.get('error')}")
                         return message.get("data")
         except (FileNotFoundError, ConnectionRefusedError) as exc:
-            raise PlayerUnavailable(f"mpv nie nasłuchuje na {self.path}") from exc
+            raise PlayerUnavailable(_("mpv nie nasłuchuje na %s") % self.path) from exc
 
     def get(self, name):
         return self.call("get_property", name)
@@ -120,7 +121,7 @@ class Player:
         """Zrzut tego, co jest na ekranie, do pliku JPEG. Tryb „window” = obraz po obrocie i skalowaniu;
         gdy wyjście wideo go nie obsługuje, „video” = sama klatka filmu."""
         if not self.enabled:
-            raise PlayerUnavailable("odtwarzacz wyłączony w konfiguracji")
+            raise PlayerUnavailable(_("odtwarzacz wyłączony w konfiguracji"))
         self.ipc.set("screenshot-format", "jpg")
         self.ipc.set("screenshot-jpeg-quality", 80)
         try:

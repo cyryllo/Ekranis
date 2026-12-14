@@ -4,6 +4,7 @@ Lista roboczych pomysłów i zadań. Kolejność w sekcjach to mniej więcej pri
 
 ## Panel
 
+- [ ] **Wielojęzyczność, angielski**: mechanizm (wybór języka, `EKRANIS_LANGUAGE`, `update_translations`), panel oraz agent i skrypty instalacyjne ekranu (język z serwera albo `EKRANIS_LANG`/`LANG`) gotowe; pomoc po angielsku z angielskimi zrzutami (`seed_demo --lang en`, `make_help_screenshots.py --lang en`) gotowa; zostały: e-maile (sprawdzić na żywo), polecenia `manage.py`, komunikaty kopii zapasowych z hosta (`deploy/host/backup.sh`), `--help` w `install-screen.sh`/`uninstall.sh`, angielski zrzut `prezentacje-zmiana.png` (wymaga `--assets`).
 - [x] **Podgląd materiałów w bibliotece**: odtwarzanie wideo w panelu (odtwarzacz w przeglądarce, przewijanie), duży podgląd obrazu, miniatura z kadru wideo (ffmpeg w workerze) zamiast samego rozszerzenia na karcie.
 - [x] **Pomoc w panelu**: „Pomoc” w lewym dolnym rogu, instrukcja z `server/panel/help/` (jedna wersja tekstu), spis treści, wyszukiwarka, uzupełniony adres panelu i kontakt do IT (`EKRANIS_SUPPORT_CONTACT`).
 - [x] Pomoc przebudowana: kafle tematów, 12 tematów krok po kroku (także dla administratorów), zrzuty ekranu z ramkami generowane skryptem, wyszukiwarka po rozdziałach.

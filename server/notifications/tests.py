@@ -9,9 +9,10 @@ from django.core import mail
 from django.core.mail.backends.base import BaseEmailBackend
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from devices.models import Device, Event, Group
+from panel.models import UserPreference
 
 from . import engine
 from .models import DeviceAlert, MailSettings
@@ -146,6 +147,39 @@ class AlertEngineTests(TestCase):
         self.assertFalse(cfg.is_quiet(at(6).time()))
         self.assertFalse(cfg.is_quiet(at(12).time()))
 
+    def offline_and_back(self):
+        """Ekran offline (mail o problemie), po 20 min wraca (mail o rozwiązaniu)."""
+        now = at(12)
+        self.set_state(now, online=False)
+        engine.run(now)
+        later = now + timedelta(minutes=20)
+        self.set_state(later, online=True)
+        engine.run(later)
+        self.assertEqual(len(mail.outbox), 2)
+        return mail.outbox
+
+    @override_settings(LANGUAGE_CODE="en")
+    def test_mail_in_server_language_english(self):
+        """Mail w języku serwera, nawet gdy aktywny jest inny język (np. użytkownika panelu)."""
+        with translation.override("pl"):
+            problem, recovery = self.offline_and_back()
+        self.assertEqual(problem.subject, "[Ekranis] Offline: Korytarz 1p")
+        self.assertIn("NEW PROBLEMS", problem.body)
+        self.assertIn("Korytarz 1p (Budynek B): Offline [critical]", problem.body)
+        self.assertIn("All alerts: https://ekranis.test/panel/alerty/", problem.body)
+        self.assertNotIn("NOWE PROBLEMY", problem.body)
+        self.assertEqual(recovery.subject, "[Ekranis] Recovered: Korytarz 1p (Offline)")
+        self.assertIn("(lasted 20 min)", recovery.body)
+
+    def test_mail_in_server_language_polish(self):
+        with translation.override("en"):
+            problem, recovery = self.offline_and_back()
+        self.assertIn("NOWE PROBLEMY", problem.body)
+        self.assertIn("Korytarz 1p (Budynek B): Offline [krytyczny]", problem.body)
+        self.assertIn("Wszystkie alerty: https://ekranis.test/panel/alerty/", problem.body)
+        self.assertEqual(recovery.subject, "[Ekranis] Wróciło: Korytarz 1p (Offline)")
+        self.assertIn("(trwało 20 min)", recovery.body)
+
 
 @override_settings(EKRANIS_MAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class MailSettingsPanelTests(TestCase):
@@ -153,6 +187,7 @@ class MailSettingsPanelTests(TestCase):
         user = get_user_model().objects.create_user("admin", email="admin@firma.local", password="x-long-password-1")
         user.groups.add(AuthGroup.objects.get(name="Administratorzy"))
         self.client.force_login(user)
+        self.user = user
 
     def post_settings(self, **overrides):
         data = {"smtp_host": "smtp.firma.local", "smtp_port": 587, "smtp_encryption": "tls",
@@ -181,6 +216,26 @@ class MailSettingsPanelTests(TestCase):
         self.assertContains(response, "Wysłano testową wiadomość")
         self.assertEqual(mail.outbox[0].to, ["ja@firma.local"])
         self.assertEqual(mail.outbox[0].from_email, "Ekranis <ekranis@firma.local>")
+
+    def send_test_as(self, language):
+        """Wiadomość testowa wysłana przez użytkownika, który wybrał w panelu podany język."""
+        UserPreference.objects.create(user=self.user, language=language)
+        self.post_settings()
+        response = self.client.post(reverse("panel:settings-mail-test"), {"address": "ja@firma.local"}, follow=True)
+        self.assertEqual(len(mail.outbox), 1)
+        return response, mail.outbox[0]
+
+    @override_settings(LANGUAGE_CODE="en")
+    def test_test_mail_in_server_language_english(self):
+        response, message = self.send_test_as("pl")
+        self.assertContains(response, "Wysłano testową wiadomość")       # panel w języku użytkownika
+        self.assertEqual(message.subject, "Test message from the Ekranis panel")
+        self.assertIn("If you can see it, the configuration works.", message.body)
+
+    def test_test_mail_in_server_language_polish(self):
+        _response, message = self.send_test_as("en")
+        self.assertEqual(message.subject, "Testowa wiadomość z panelu Ekranis")
+        self.assertIn("Jeśli ją widzisz, konfiguracja działa poprawnie.", message.body)
 
     def test_test_mail_without_configuration(self):
         response = self.client.post(reverse("panel:settings-mail-test"), {"address": "ja@firma.local"}, follow=True)

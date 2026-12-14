@@ -39,6 +39,8 @@ RUN for i in 1 2 3 4 5; do \
     done; exit 1
 
 COPY . .
+# Tłumaczenia panelu: .po → .mo (własny kompilator w Pythonie, bez programów gettext).
+RUN python -m ekranis.i18n compile locale
 COPY --from=agent-deb /agent-dist/ /app/agent-dist/
 # Wbudowywane w skrypt instalacyjny ekranu pobierany z panelu (devices/install_script.py).
 COPY --from=agent-deb /agent/install/install-screen.sh /agent/install/apt-repo.py /app/agent-install/

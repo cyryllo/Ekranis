@@ -1,28 +1,28 @@
-{% extends "panel/base.html" %}{% load panel_tags %}
-{% block title %}Grupy{% endblock %}
+{% extends "panel/base.html" %}{% load panel_tags i18n %}
+{% block title %}{% translate "Grupy" %}{% endblock %}
 {% block header %}
 <header class="top">
-<div><div class="crumb">Ekrany</div><h1>Grupy</h1></div>
+<div><div class="crumb">{% translate "Ekrany" %}</div><h1>{% translate "Grupy" %}</h1></div>
 </header>
 {% endblock %}
 {% block content %}
 <div class="cols">
 <div class="col-left">
 <section class="card" aria-labelledby="drzewo-h">
-<div class="card-head"><h2 id="drzewo-h">Struktura</h2></div>
+<div class="card-head"><h2 id="drzewo-h">{% translate "Struktura" %}</h2></div>
 {% if tree %}
-<nav class="tree" aria-label="Grupy">
+<nav class="tree" aria-label="{% translate 'Grupy' %}">
 {% for row in tree %}<a class="tnode{% if group and row.group.pk == group.pk %} on{% endif %}" href="{% url 'panel:group-detail' row.group.pk %}" style="padding-left:{{ row.indent }}px"{% if group and row.group.pk == group.pk %} aria-current="page"{% endif %}>{{ row.group.name }}<span class="tcount">{{ row.count }}</span></a>{% endfor %}
 </nav>
-{% else %}<p class="muted" style="margin:0">Nie ma jeszcze grup.</p>{% endif %}
-<p class="muted" style="margin:16px 0 0">Treść przypisana do grupy trafia na wszystkie jej ekrany, także w podgrupach.</p>
+{% else %}<p class="muted" style="margin:0">{% translate "Nie ma jeszcze grup." %}</p>{% endif %}
+<p class="muted" style="margin:16px 0 0">{% translate "Treść przypisana do grupy trafia na wszystkie jej ekrany, także w podgrupach." %}</p>
 </section>
 <section class="card" aria-labelledby="nowa-h">
-<h2 id="nowa-h" style="margin-bottom:12px">Nowa grupa</h2>
+<h2 id="nowa-h" style="margin-bottom:12px">{% translate "Nowa grupa" %}</h2>
 <form method="post" action="{% url 'panel:group-create' %}" style="display:flex;flex-direction:column;gap:12px">{% csrf_token %}
-<div class="field"><label for="new-name">Nazwa</label><input id="new-name" class="input" name="name" required maxlength="100"></div>
-<div class="field"><label for="new-parent">W grupie</label><select id="new-parent" class="input" name="parent"><option value="">(najwyższy poziom)</option>{% for row in tree %}<option value="{{ row.group.pk }}"{% if group and row.group.pk == group.pk %} selected{% endif %}>{{ row.group }}</option>{% endfor %}</select></div>
-<button class="btn primary" type="submit">{% include "panel/_icon.html" with name="plus" %}Utwórz grupę</button>
+<div class="field"><label for="new-name">{% translate "Nazwa" %}</label><input id="new-name" class="input" name="name" required maxlength="100"></div>
+<div class="field"><label for="new-parent">{% translate "W grupie" %}</label><select id="new-parent" class="input" name="parent"><option value="">{% translate "(najwyższy poziom)" %}</option>{% for row in tree %}<option value="{{ row.group.pk }}"{% if group and row.group.pk == group.pk %} selected{% endif %}>{{ row.group }}</option>{% endfor %}</select></div>
+<button class="btn primary" type="submit">{% include "panel/_icon.html" with name="plus" %}{% translate "Utwórz grupę" %}</button>
 </form>
 </section>
 </div>
@@ -33,74 +33,75 @@
 <div class="card-head"><div>{% if lineage %}<div class="muted">{% for g in lineage %}<a href="{% url 'panel:group-detail' g.pk %}">{{ g.name }}</a> / {% endfor %}</div>{% endif %}<h2 id="grupa-h" style="font-size:22px">{{ group.name }}</h2></div>
 <div class="actions">
 <form method="post" action="{% url 'panel:group-edit' group.pk %}" style="display:flex;gap:8px;flex-wrap:wrap">{% csrf_token %}
-<input class="input sm" name="name" value="{{ group.name }}" aria-label="Nazwa grupy" required maxlength="100" style="width:200px">
+<input class="input sm" name="name" value="{{ group.name }}" aria-label="{% translate 'Nazwa grupy' %}" required maxlength="100" style="width:200px">
 <input type="hidden" name="parent" value="{{ group.parent_id|default:'' }}">
-<button class="btn sm" type="submit">Zmień nazwę</button></form>
-<form method="post" action="{% url 'panel:group-delete' group.pk %}" data-confirm="Usunąć grupę „{{ group.name }}”? Wpisy harmonogramu tej grupy też zostaną usunięte.">{% csrf_token %}<button class="btn sm danger" type="submit">Usuń</button></form>
+<button class="btn sm" type="submit">{% translate "Zmień nazwę" %}</button></form>
+<form method="post" action="{% url 'panel:group-delete' group.pk %}" data-confirm="{% blocktranslate with name=group.name %}Usunąć grupę „{{ name }}”? Wpisy harmonogramu tej grupy też zostaną usunięte.{% endblocktranslate %}">{% csrf_token %}<button class="btn sm danger" type="submit">{% translate "Usuń" %}</button></form>
 </div></div>
 <div class="kpis">
-<div class="stat"><span class="muted">Ekrany w grupie i podgrupach</span><span class="stat-num">{{ subtree_count }}</span></div>
-<div class="stat"><span class="muted">Bezpośrednio w grupie</span><span class="stat-num">{{ direct|length }}</span><span class="muted">online: {{ online }}</span></div>
-<div class="stat"><span class="muted">Wpisy harmonogramu</span><span class="stat-num">{{ schedules|length }}</span><span class="muted">razem z dziedziczonymi</span></div>
+<div class="stat"><span class="muted">{% translate "Ekrany w grupie i podgrupach" %}</span><span class="stat-num">{{ subtree_count }}</span></div>
+<div class="stat"><span class="muted">{% translate "Bezpośrednio w grupie" %}</span><span class="stat-num">{{ direct|length }}</span><span class="muted">{% blocktranslate with n=online %}online: {{ n }}{% endblocktranslate %}</span></div>
+<div class="stat"><span class="muted">{% translate "Wpisy harmonogramu" %}</span><span class="stat-num">{{ schedules|length }}</span><span class="muted">{% translate "razem z dziedziczonymi" %}</span></div>
 </div>
 </section>
 
 <section class="card" aria-labelledby="harm-h">
-<div class="card-head"><h2 id="harm-h">Treści przypisane do grupy</h2><a class="btn sm" href="{% url 'panel:schedule-new' %}?cel=g{{ group.pk }}">Dodaj wpis</a></div>
+<div class="card-head"><h2 id="harm-h">{% translate "Treści przypisane do grupy" %}</h2><a class="btn sm" href="{% url 'panel:schedule-new' %}?cel=g{{ group.pk }}">{% translate "Dodaj wpis" %}</a></div>
 {% if schedules %}
 <div class="scroll"><table>
-<thead><tr><th>Playlista</th><th>Dni</th><th>Godziny</th><th>Priorytet</th><th>Skąd</th><th></th></tr></thead>
+<thead><tr><th>{% translate "Playlista" %}</th><th>{% translate "Dni" %}</th><th>{% translate "Godziny" %}</th><th>{% translate "Priorytet" %}</th><th>{% translate "Skąd" %}</th><th></th></tr></thead>
 <tbody>
 {% for row in schedules %}<tr>
-<td><a class="strong" href="{% url 'panel:playlist-detail' row.s.playlist_id %}">{{ row.s.playlist.name }}</a>{% if not row.s.enabled %} <span class="pill off"><span class="dot"></span>wyłączony</span>{% endif %}</td>
+<td><a class="strong" href="{% url 'panel:playlist-detail' row.s.playlist_id %}">{{ row.s.playlist.name }}</a>{% if not row.s.enabled %} <span class="pill off"><span class="dot"></span>{% translate "wyłączony" %}</span>{% endif %}</td>
 <td class="nw">{{ row.s.days|days_label }}</td><td class="nw">{{ row.s|hours_label }}</td><td>{{ row.s.priority }}</td>
-<td><span class="inherit">{% if row.own %}ta grupa{% else %}dziedziczone: {{ row.s.group.name }}{% endif %}</span></td>
-<td class="nw"><a class="btn xs" href="{% url 'panel:schedule-edit' row.s.pk %}">Edytuj</a></td>
+<td><span class="inherit">{% if row.own %}{% translate "ta grupa" %}{% else %}{% blocktranslate with name=row.s.group.name %}dziedziczone: {{ name }}{% endblocktranslate %}{% endif %}</span></td>
+<td class="nw"><a class="btn xs" href="{% url 'panel:schedule-edit' row.s.pk %}">{% translate "Edytuj" %}</a></td>
 </tr>{% endfor %}
 </tbody></table></div>
-{% else %}<p class="muted" style="margin:0">Ta grupa nie ma jeszcze żadnych treści.</p>{% endif %}
+{% else %}<p class="muted" style="margin:0">{% translate "Ta grupa nie ma jeszcze żadnych treści." %}</p>{% endif %}
 </section>
 
 <section class="card" aria-labelledby="godziny-h">
-<div class="card-head"><div><h2 id="godziny-h">Godziny pracy ekranów</h2><p class="muted" style="margin:4px 0 0">Poza tymi godzinami ekrany grupy i podgrup są wygaszone (telewizor w stan czuwania albo monitor bez sygnału).</p></div></div>
+<div class="card-head"><div><h2 id="godziny-h">{% translate "Godziny pracy ekranów" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Poza tymi godzinami ekrany grupy i podgrup są wygaszone (telewizor w stan czuwania albo monitor bez sygnału)." %}</p></div></div>
 {% if own_hours %}
 <div class="scroll"><table>
-<thead><tr><th>Dni</th><th>Włącz o</th><th>Wygaś o</th><th></th></tr></thead>
+<thead><tr><th>{% translate "Dni" %}</th><th>{% translate "Włącz o" %}</th><th>{% translate "Wygaś o" %}</th><th></th></tr></thead>
 <tbody>{% for w in own_hours %}<tr{% if editing_hours.pk == w.pk %} class="hours-editing"{% endif %}><td>{{ w.days|days_label }}</td><td>{{ w.start_time|time:"H:i" }}</td><td>{{ w.end_time|time:"H:i" }}</td>
-<td class="nw"><a class="btn xs" href="?godziny={{ w.pk }}#godziny-h">Edytuj</a>
-<form class="inline" method="post" action="{% url 'panel:group-display-delete' group.pk w.pk %}" data-confirm="Usunąć to okno godzin pracy?">{% csrf_token %}<button class="btn xs danger" type="submit">Usuń</button></form></td></tr>{% endfor %}</tbody>
+<td class="nw"><a class="btn xs" href="?godziny={{ w.pk }}#godziny-h">{% translate "Edytuj" %}</a>
+<form class="inline" method="post" action="{% url 'panel:group-display-delete' group.pk w.pk %}" data-confirm="{% translate 'Usunąć to okno godzin pracy?' %}">{% csrf_token %}<button class="btn xs danger" type="submit">{% translate "Usuń" %}</button></form></td></tr>{% endfor %}</tbody>
 </table></div>
 {% elif inherited_hours.0 %}
-<p style="margin:0 0 12px">Dziedziczone z grupy <a href="{% url 'panel:group-detail' inherited_hours.0.pk %}">{{ inherited_hours.0 }}</a>: {% for w in inherited_hours.1 %}<b>{{ w.days|days_label }} {{ w.start_time|time:"H:i" }}–{{ w.end_time|time:"H:i" }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}. Dodanie okna tutaj zastąpi je w tej grupie.</p>
-{% else %}<p class="muted" style="margin:0 0 12px">Brak godzin pracy: ekrany działają całą dobę.</p>{% endif %}
+{% url 'panel:group-detail' inherited_hours.0.pk as inherited_url %}
+<p style="margin:0 0 12px">{% blocktranslate with url=inherited_url name=inherited_hours.0 %}Dziedziczone z grupy <a href="{{ url }}">{{ name }}</a>:{% endblocktranslate %} {% for w in inherited_hours.1 %}<b>{{ w.days|days_label }} {{ w.start_time|time:"H:i" }}–{{ w.end_time|time:"H:i" }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}. {% translate "Dodanie okna tutaj zastąpi je w tej grupie." %}</p>
+{% else %}<p class="muted" style="margin:0 0 12px">{% translate "Brak godzin pracy: ekrany działają całą dobę." %}</p>{% endif %}
 {% if editing_hours %}{% url 'panel:group-display-edit' group.pk editing_hours.pk as hours_action %}{% else %}{% url 'panel:group-display-add' group.pk as hours_action %}{% endif %}
 {% include "panel/_hours_form.html" with action=hours_action cancel="?#godziny-h" %}
 </section>
 
 <section class="card" aria-labelledby="ekr-h">
-<div class="card-head"><h2 id="ekr-h">Ekrany bezpośrednio w grupie</h2></div>
+<div class="card-head"><h2 id="ekr-h">{% translate "Ekrany bezpośrednio w grupie" %}</h2></div>
 {% if direct %}
 <div class="scroll"><table>
-<thead><tr><th>Urządzenie</th><th>Stan</th><th>Gra teraz</th><th>Ostatni kontakt</th><th></th></tr></thead>
+<thead><tr><th>{% translate "Urządzenie" %}</th><th>{% translate "Stan" %}</th><th>{% translate "Gra teraz" %}</th><th>{% translate "Ostatni kontakt" %}</th><th></th></tr></thead>
 <tbody>
 {% for row in direct %}<tr>
 <td><a class="strong" href="{% url 'panel:device-detail' row.device.pk %}">{{ row.device.name }}</a></td>
 <td><span class="pill {{ row.health.level }}"><span class="dot"></span>{{ row.health.label }}</span></td>
 <td>{{ row.playing|default:"—" }}</td><td class="nw">{{ row.device.last_seen|ago }}</td>
-<td><form method="post" action="{% url 'panel:group-unassign' group.pk row.device.pk %}">{% csrf_token %}<button class="btn xs" type="submit">Odepnij</button></form></td>
+<td><form method="post" action="{% url 'panel:group-unassign' group.pk row.device.pk %}">{% csrf_token %}<button class="btn xs" type="submit">{% translate "Odepnij" %}</button></form></td>
 </tr>{% endfor %}
 </tbody></table></div>
-{% else %}<p class="muted" style="margin:0 0 12px">Brak ekranów przypisanych bezpośrednio.</p>{% endif %}
+{% else %}<p class="muted" style="margin:0 0 12px">{% translate "Brak ekranów przypisanych bezpośrednio." %}</p>{% endif %}
 {% if assign_form.fields.devices.queryset.exists %}
 <form method="post" action="{% url 'panel:group-assign' group.pk %}" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:16px">{% csrf_token %}
-<div class="field" style="flex:1 1 280px"><label for="{{ assign_form.devices.id_for_label }}">Przypisz ekrany do grupy</label>{{ assign_form.devices }}<span class="hint">Ctrl/Cmd + klik zaznacza kilka.</span></div>
-<button class="btn primary" type="submit">Przypisz</button>
+<div class="field" style="flex:1 1 280px"><label for="{{ assign_form.devices.id_for_label }}">{% translate "Przypisz ekrany do grupy" %}</label>{{ assign_form.devices }}<span class="hint">{% translate "Ctrl/Cmd + klik zaznacza kilka." %}</span></div>
+<button class="btn primary" type="submit">{% translate "Przypisz" %}</button>
 </form>
 {% endif %}
 </section>
 </div>
 {% else %}
-<div class="col-main"><section class="card"><div class="empty"><b>Utwórz pierwszą grupę</b>Grupy porządkują ekrany, np. według budynków i miejsc.</div></section></div>
+<div class="col-main"><section class="card"><div class="empty"><b>{% translate "Utwórz pierwszą grupę" %}</b>{% translate "Grupy porządkują ekrany, np. według budynków i miejsc." %}</div></section></div>
 {% endif %}
 </div>
 {% endblock %}

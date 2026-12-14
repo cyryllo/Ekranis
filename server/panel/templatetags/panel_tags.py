@@ -4,10 +4,13 @@ from datetime import timedelta
 
 from django import template
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, ngettext
 
 register = template.Library()
 
-DAY_SHORT = ["pn", "wt", "śr", "czw", "pt", "sb", "nd"]
+DAY_SHORT = [gettext_lazy("pn"), gettext_lazy("wt"), gettext_lazy("śr"), gettext_lazy("czw"), gettext_lazy("pt"),
+             gettext_lazy("sb"), gettext_lazy("nd")]
 
 
 @register.filter
@@ -34,32 +37,35 @@ def duration_text(delta):
     if hours < 24:
         return f"{hours} h {minutes} min" if minutes else f"{hours} h"
     days, hours = divmod(hours, 24)
-    return f"{days} dni {hours} h" if hours else f"{days} dni"
+    days_text = ngettext("%(n)s dzień", "%(n)s dni", days) % {"n": days}
+    return f"{days_text} {hours} h" if hours else days_text
 
 
 @register.filter
 def ago(value):
-    """Czas względny po polsku: „30 s temu”, „2 h 28 min temu”, „wczoraj 18:15”."""
+    """Czas względny: „30 s temu”, „2 h 28 min temu”, „wczoraj 18:15”."""
     if not value:
-        return "nigdy"
+        return _("nigdy")
     now = timezone.now()
     delta = now - value
     if delta < timedelta(0):
-        return "przed chwilą"
+        return _("przed chwilą")
     secs = int(delta.total_seconds())
     if secs < 60:
-        return f"{secs} s temu"
+        return _("%(n)s s temu") % {"n": secs}
     if secs < 3600:
-        return f"{secs // 60} min temu"
+        return _("%(n)s min temu") % {"n": secs // 60}
     if secs < 6 * 3600:
         hours, minutes = divmod(secs // 60, 60)
-        return f"{hours} h {minutes} min temu" if minutes else f"{hours} h temu"
+        if minutes:
+            return _("%(hours)s h %(minutes)s min temu") % {"hours": hours, "minutes": minutes}
+        return _("%(hours)s h temu") % {"hours": hours}
     local = timezone.localtime(value)
     today = timezone.localdate()
     if local.date() == today:
-        return f"dziś {local:%H:%M}"
+        return _("dziś %(time)s") % {"time": f"{local:%H:%M}"}
     if local.date() == today - timedelta(days=1):
-        return f"wczoraj {local:%H:%M}"
+        return _("wczoraj %(time)s") % {"time": f"{local:%H:%M}"}
     return f"{local:%d.%m.%Y %H:%M}"
 
 
@@ -68,7 +74,7 @@ def days_label(days):
     """„01234” → „pn–pt”, „56” → „sb–nd”, „0123456” → „codziennie”."""
     days = "".join(sorted(set(days or "")))
     if days == "0123456":
-        return "codziennie"
+        return _("codziennie")
     if not days:
         return "—"
     nums = [int(d) for d in days]
@@ -76,14 +82,14 @@ def days_label(days):
         return f"{DAY_SHORT[nums[0]]}–{DAY_SHORT[nums[-1]]}"
     if len(nums) == 2 and nums[1] == nums[0] + 1:
         return f"{DAY_SHORT[nums[0]]}–{DAY_SHORT[nums[1]]}"
-    return ", ".join(DAY_SHORT[n] for n in nums)
+    return ", ".join(str(DAY_SHORT[n]) for n in nums)
 
 
 @register.filter
 def hours_label(schedule):
     if schedule.start_time and schedule.end_time:
         return f"{schedule.start_time:%H:%M}–{schedule.end_time:%H:%M}"
-    return "cały dzień"
+    return _("cały dzień")
 
 
 @register.filter

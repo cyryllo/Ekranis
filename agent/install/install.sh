@@ -8,16 +8,20 @@
 #
 # Opcje przekazywane do setup.sh: --user, --nfs, --replace-legacy, --enroll-file
 set -euo pipefail
+# Komunikaty po polsku albo po angielsku: EKRANIS_LANG (pl/en), a gdy pusta: LC_ALL, LC_MESSAGES, LANG (pl* → polski).
+case "${EKRANIS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pl*) EKRANIS_LANG=pl ;; *) EKRANIS_LANG=en ;; esac
+export EKRANIS_LANG
+msg() { if [ "$EKRANIS_LANG" = pl ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
 
 SRC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_DIR=/opt/ekranis-agent
 
-[ "$(id -u)" -eq 0 ] || { echo "Uruchom jako root (sudo)." >&2; exit 1; }
+[ "$(id -u)" -eq 0 ] || { msg "Uruchom jako root (sudo)." "Run as root (sudo)." >&2; exit 1; }
 
 NEED_NFS=no
 for arg in "$@"; do [ "$arg" = "--nfs" ] && NEED_NFS=yes; done
 
-echo "== Pakiety systemowe"
+msg "== Pakiety systemowe" "== System packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 PKGS="python3 mpv v4l-utils"
@@ -25,7 +29,7 @@ PKGS="python3 mpv v4l-utils"
 # shellcheck disable=SC2086
 apt-get install -y -qq $PKGS
 
-echo "== Kod agenta -> $APP_DIR"
+msg "== Kod agenta -> $APP_DIR" "== Agent code -> $APP_DIR"
 rm -rf "$APP_DIR.new"
 mkdir -p "$APP_DIR.new"
 cp -r "$SRC_DIR/ekranis_agent" "$SRC_DIR/systemd" "$SRC_DIR/install" "$APP_DIR.new/"

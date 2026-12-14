@@ -6,6 +6,7 @@ from django.contrib import admin, messages
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.translation import gettext, gettext_lazy as _, ngettext
 
 from .models import Command, Device, EnrollmentToken, Event, Group
 from .services import approve_devices, block_devices, queue_command
@@ -17,7 +18,7 @@ class GroupAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     autocomplete_fields = ("parent",)
 
-    @admin.display(description="urządzeń")
+    @admin.display(description=_("urządzeń"))
     def device_count(self, obj):
         return obj.devices.count()
 
@@ -48,13 +49,13 @@ class DeviceAdmin(admin.ModelAdmin):
     )
     fieldsets = (
         (None, {"fields": ("name", "status", "groups", "rotation", "profile")}),
-        ("Sprzęt", {"fields": ("id", "serial", "mac", "hostname", "model", "os_version", "agent_version")}),
-        ("Stan", {"fields": ("last_ip", "last_seen", "created_at", "approved_at", "manifest_version_reported", "last_status_pretty")}),
+        (_("Sprzęt"), {"fields": ("id", "serial", "mac", "hostname", "model", "os_version", "agent_version")}),
+        (_("Stan"), {"fields": ("last_ip", "last_seen", "created_at", "approved_at", "manifest_version_reported", "last_status_pretty")}),
     )
     inlines = [EventInline]
     actions = ["approve", "block", "cmd_reload", "cmd_sync", "cmd_restart_player", "cmd_reboot"]
 
-    @admin.display(description="status", ordering="status")
+    @admin.display(description=_("status"), ordering="status")
     def status_badge(self, obj):
         colors = {"active": "#1F5A41", "pending": "#7A4F0E", "blocked": "#8E2B1C"}
         return format_html('<b style="color:{}">{}</b>', colors.get(obj.status, "#333"), obj.get_status_display())
@@ -63,42 +64,44 @@ class DeviceAdmin(admin.ModelAdmin):
     def online(self, obj):
         return obj.is_online
 
-    @admin.display(description="grupy")
+    @admin.display(description=_("grupy"))
     def group_list(self, obj):
         return ", ".join(str(g) for g in obj.groups.all())
 
-    @admin.display(description="ostatni raport")
+    @admin.display(description=_("ostatni raport"))
     def last_status_pretty(self, obj):
         return format_html("<pre style='max-height:24em;overflow:auto'>{}</pre>",
                            json.dumps(obj.last_status, indent=2, ensure_ascii=False))
 
-    @admin.action(description="Zaakceptuj wybrane urządzenia")
+    @admin.action(description=_("Zaakceptuj wybrane urządzenia"))
     def approve(self, request, queryset):
         n = approve_devices(list(queryset))
-        self.message_user(request, f"Zaakceptowano: {n}.", messages.SUCCESS)
+        self.message_user(request, gettext("Zaakceptowano: %(n)s.") % {"n": n}, messages.SUCCESS)
 
-    @admin.action(description="Zablokuj wybrane urządzenia (unieważnia sekret)")
+    @admin.action(description=_("Zablokuj wybrane urządzenia (unieważnia sekret)"))
     def block(self, request, queryset):
         n = block_devices(list(queryset))
-        self.message_user(request, f"Zablokowano: {n}.", messages.WARNING)
+        self.message_user(request, gettext("Zablokowano: %(n)s.") % {"n": n}, messages.WARNING)
 
     def _cmd(self, request, queryset, kind):
         n = queue_command(list(queryset), kind, user=request.user)
-        self.message_user(request, f"Polecenie „{Command.Kind(kind).label}” w kolejce dla {n} urządzeń.")
+        self.message_user(request, ngettext("Polecenie „%(command)s” w kolejce dla %(n)s urządzenia.",
+                                            "Polecenie „%(command)s” w kolejce dla %(n)s urządzeń.", n)
+                          % {"command": Command.Kind(kind).label, "n": n})
 
-    @admin.action(description="Polecenie: przeładuj playlistę")
+    @admin.action(description=_("Polecenie: przeładuj playlistę"))
     def cmd_reload(self, request, queryset):
         self._cmd(request, queryset, Command.Kind.RELOAD)
 
-    @admin.action(description="Polecenie: synchronizuj teraz")
+    @admin.action(description=_("Polecenie: synchronizuj teraz"))
     def cmd_sync(self, request, queryset):
         self._cmd(request, queryset, Command.Kind.SYNC)
 
-    @admin.action(description="Polecenie: restart odtwarzacza")
+    @admin.action(description=_("Polecenie: restart odtwarzacza"))
     def cmd_restart_player(self, request, queryset):
         self._cmd(request, queryset, Command.Kind.RESTART_PLAYER)
 
-    @admin.action(description="Polecenie: restart urządzenia")
+    @admin.action(description=_("Polecenie: restart urządzenia"))
     def cmd_reboot(self, request, queryset):
         self._cmd(request, queryset, Command.Kind.REBOOT)
 

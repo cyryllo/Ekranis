@@ -6,6 +6,8 @@ from django import forms
 from django.contrib import admin
 from django.db import transaction
 from django.template.defaultfilters import filesizeformat
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy
 
 from .models import DisplayProfile, Document, Media, Rendition
 from .storage import IMAGE_EXTENSIONS, VIDEO_EXTENSIONS, ingest_upload, kind_for_extension
@@ -13,10 +15,7 @@ from .tasks import process_media
 
 
 class MediaUploadForm(forms.ModelForm):
-    upload = forms.FileField(
-        label="Plik",
-        help_text="Wideo: " + ", ".join(sorted(VIDEO_EXTENSIONS)) + ". Obrazy: " + ", ".join(sorted(IMAGE_EXTENSIONS)) + ".",
-    )
+    upload = forms.FileField(label=gettext_lazy("Plik"))
 
     class Meta:
         model = Media
@@ -25,7 +24,9 @@ class MediaUploadForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["name"].required = False
-        self.fields["name"].help_text = "Puste = nazwa pliku."
+        self.fields["upload"].help_text = gettext("Wideo: %(video)s. Obrazy: %(images)s.") % {
+            "video": ", ".join(sorted(VIDEO_EXTENSIONS)), "images": ", ".join(sorted(IMAGE_EXTENSIONS))}
+        self.fields["name"].help_text = gettext("Puste = nazwa pliku.")
 
     def clean(self):
         cleaned = super().clean()
@@ -35,11 +36,13 @@ class MediaUploadForm(forms.ModelForm):
         ext = Path(upload.name).suffix.lower()
         kind = kind_for_extension(ext)
         if kind is None:
-            raise forms.ValidationError("Nieobsługiwany typ pliku. Prezentacje (PowerPoint, PDF) wgrywa się w panelu: Biblioteka mediów.")
+            raise forms.ValidationError(gettext("Nieobsługiwany typ pliku. Prezentacje (PowerPoint, PDF) wgrywa się "
+                                                "w panelu: Biblioteka mediów."))
         sha, rel, size = ingest_upload(upload, ext)
         existing = Media.objects.filter(sha256=sha).first()
         if existing:
-            raise forms.ValidationError(f"Ten plik już jest w bibliotece jako „{existing.name}”.")
+            raise forms.ValidationError(gettext("Ten plik już jest w bibliotece jako „%(name)s”.")
+                                        % {"name": existing.name})
         self.ingested = {"sha256": sha, "rel_path": rel, "size": size, "kind": kind, "original_name": upload.name}
         return cleaned
 
@@ -89,7 +92,7 @@ class MediaAdmin(admin.ModelAdmin):
         if not change:
             transaction.on_commit(lambda: process_media.delay(obj.pk))
 
-    @admin.display(description="rozmiar", ordering="size")
+    @admin.display(description=gettext_lazy("rozmiar"), ordering="size")
     def human_size(self, obj):
         return filesizeformat(obj.size)
 

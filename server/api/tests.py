@@ -94,6 +94,16 @@ class DeviceFlowTests(TestCase):
         self.assertIsNone(hb.json()["manifest_version"])
         self.assertEqual(client.get("/api/v1/devices/me/manifest").status_code, 403)
 
+    def test_enroll_and_heartbeat_report_server_language(self):
+        # Agent mówi językiem serwera (agent/ekranis_agent/i18n.py), niezależnie od nagłówków żądania.
+        for language in ("en", "pl"):
+            with self.subTest(language=language), override_settings(LANGUAGE_CODE=language):
+                data = self.enroll(serial=f"lang-{language}")
+                self.assertEqual(data["language"], language)
+                hb = self.as_device(data["device_secret"]).post(
+                    "/api/v1/devices/me/heartbeat", {}, format="json", HTTP_ACCEPT_LANGUAGE="de")
+                self.assertEqual(hb.json()["language"], language)
+
     def test_full_flow_manifest_and_download(self):
         data = self.enroll()
         device = Device.objects.get(pk=data["device_id"])

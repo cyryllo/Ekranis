@@ -1,30 +1,30 @@
-{% extends "panel/base.html" %}
-{% block title %}Pomoc{% endblock %}
+{% extends "panel/base.html" %}{% load i18n %}
+{% block title %}{% translate "Pomoc" %}{% endblock %}
 {% block header %}
 <header class="top">
-<div><div class="crumb">Pomoc</div><h1>Jak korzystać z {{ product_name }}</h1></div>
-<form class="search" method="get" role="search">{% include "panel/_icon.html" with name="search" %}<input type="search" name="q" value="{{ query }}" placeholder="Szukaj w pomocy, np. harmonogram" aria-label="Szukaj w pomocy"></form>
+<div><div class="crumb">{% translate "Pomoc" %}</div><h1>{% blocktranslate %}Jak korzystać z {{ product_name }}{% endblocktranslate %}</h1></div>
+<form class="search" method="get" role="search">{% include "panel/_icon.html" with name="search" %}<input type="search" name="q" value="{{ query }}" placeholder="{% translate 'Szukaj w pomocy, np. harmonogram' %}" aria-label="{% translate 'Szukaj w pomocy' %}"></form>
 </header>
 {% endblock %}
 {% block content %}
 {% if query %}
 <section class="card">
-<div class="card-head"><h2>Wyniki dla „{{ query }}”</h2><a class="btn sm" href="?">Wszystkie tematy</a></div>
+<div class="card-head"><h2>{% blocktranslate %}Wyniki dla „{{ query }}”{% endblocktranslate %}</h2><a class="btn sm" href="?">{% translate "Wszystkie tematy" %}</a></div>
 {% if results %}<ul class="help-results">{% for topic, heading, anchor, snippet in results %}
 <li><a href="{% url 'panel:help-topic' topic.slug %}{% if anchor %}#{{ anchor }}{% endif %}"><b>{{ topic.title }}{% if heading != topic.title %} › {{ heading }}{% endif %}</b><span class="muted">{{ snippet }}</span></a></li>{% endfor %}</ul>
-{% else %}<p class="muted" style="margin:0">Nic nie znaleziono. Spróbuj innego słowa albo zajrzyj do tematów poniżej.</p>{% endif %}
+{% else %}<p class="muted" style="margin:0">{% translate "Nic nie znaleziono. Spróbuj innego słowa albo zajrzyj do tematów poniżej." %}</p>{% endif %}
 </section>
 {% endif %}
 
 <section aria-labelledby="h-everyday">
-<h2 id="h-everyday" class="help-group">Na co dzień</h2>
+<h2 id="h-everyday" class="help-group">{% translate "Na co dzień" %}</h2>
 <div class="help-tiles">{% for t in everyday %}{% include "panel/_help_tile.html" %}{% endfor %}</div>
 </section>
 {% if admin_topics %}
 <section aria-labelledby="h-admin">
-<h2 id="h-admin" class="help-group">Administracja <span class="pill info">tylko administratorzy</span></h2>
+<h2 id="h-admin" class="help-group">{% translate "Administracja" %} <span class="pill info">{% translate "tylko administratorzy" %}</span></h2>
 <div class="help-tiles">{% for t in admin_topics %}{% include "panel/_help_tile.html" %}{% endfor %}</div>
 </section>
 {% endif %}
-<p class="muted" style="margin:24px 0 0">Nie ma tu odpowiedzi? Skontaktuj się: <b>{{ support|default:"dział IT" }}</b>.</p>
+{% translate "dział IT" as it_department %}<p class="muted" style="margin:24px 0 0">{% blocktranslate with contact=support|default:it_department %}Nie ma tu odpowiedzi? Skontaktuj się: <b>{{ contact }}</b>.{% endblocktranslate %}</p>
 {% endblock %}

@@ -16,6 +16,7 @@ import subprocess
 import time
 from datetime import datetime
 
+from .i18n import _
 from .scheduler import entry_active
 
 log = logging.getLogger(__name__)
@@ -82,13 +83,14 @@ class Display:
             detail = getattr(exc, "stderr", "") or str(exc)
             self.error = f"{target}: {detail.strip()[:200]}"
             self._next_try = time.monotonic() + self.RETRY_SECONDS
-            log.warning("Nie udało się %s ekranu: %s", "włączyć" if target == "on" else "wygasić", self.error)
+            log.warning(_("Nie udało się włączyć ekranu: %s") if target == "on"
+                        else _("Nie udało się wygasić ekranu: %s"), self.error)
             return current == "on"
         self.error = None
         self.state, self.reason, self.since = target, reason, time.time()
         self._save()
-        log.info("Ekran %s (%s)", "włączony" if target == "on" else "wygaszony",
-                 "ręcznie" if reason == "manual" else "godziny pracy")
+        log.info(_("Ekran %s (%s)"), _("włączony") if target == "on" else _("wygaszony"),
+                 _("ręcznie") if reason == "manual" else _("godziny pracy"))
         return target == "on"
 
     def report(self):

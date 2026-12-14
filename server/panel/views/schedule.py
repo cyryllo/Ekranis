@@ -6,6 +6,8 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from devices.models import Device, Group
@@ -22,9 +24,12 @@ from ..templatetags.panel_tags import days_label, hours_label
 # Pełna doba, żeby było widać też wpisy nocne (np. 22:00–06:00).
 HOUR_START, HOUR_END, PX_PER_HOUR = 0, 24, 24
 COLORS = ["#C9D3E6", "#F3D9C4", "#D6E6DA", "#E6E0F2", "#F6E3A8", "#D4E4EE"]
-DAY_NAMES = ["pn", "wt", "śr", "czw", "pt", "sb", "nd"]
-MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września",
-          "października", "listopada", "grudnia"]
+DAY_NAMES = [gettext_lazy("pn"), gettext_lazy("wt"), gettext_lazy("śr"), gettext_lazy("czw"), gettext_lazy("pt"),
+             gettext_lazy("sb"), gettext_lazy("nd")]
+# Nazwy miesięcy w dopełniaczu (jak w dacie „14 grudnia”).
+MONTHS = [gettext_lazy("stycznia"), gettext_lazy("lutego"), gettext_lazy("marca"), gettext_lazy("kwietnia"),
+          gettext_lazy("maja"), gettext_lazy("czerwca"), gettext_lazy("lipca"), gettext_lazy("sierpnia"),
+          gettext_lazy("września"), gettext_lazy("października"), gettext_lazy("listopada"), gettext_lazy("grudnia")]
 
 
 def color_for(playlist):
@@ -62,9 +67,11 @@ def target_key(kind, obj):
 
 def week_label(monday):
     sunday = monday + timedelta(days=6)
+    values = {"day1": monday.day, "day2": sunday.day, "month1": MONTHS[monday.month - 1],
+              "month2": MONTHS[sunday.month - 1], "year": sunday.year}
     if monday.month == sunday.month:
-        return f"{monday.day}–{sunday.day} {MONTHS[sunday.month - 1]} {sunday.year}"
-    return f"{monday.day} {MONTHS[monday.month - 1]} – {sunday.day} {MONTHS[sunday.month - 1]} {sunday.year}"
+        return _("%(day1)s–%(day2)s %(month2)s %(year)s") % values
+    return _("%(day1)s %(month1)s – %(day2)s %(month2)s %(year)s") % values
 
 
 def segments(schedule, day):
@@ -173,7 +180,9 @@ def schedule(request):
 
 
 def short(schedule):
-    return f"„{schedule.playlist.name}” ({target_label(schedule)}, {days_label(schedule.days)} {hours_label(schedule)})"
+    return _("„%(playlist)s” (%(target)s, %(days)s %(hours)s)") % {
+        "playlist": schedule.playlist.name, "target": target_label(schedule),
+        "days": days_label(schedule.days), "hours": hours_label(schedule)}
 
 
 def conflict_notes(schedule):
@@ -192,13 +201,16 @@ def warn_conflicts(request, schedule):
     p = schedule.priority
     if notes["hidden_by"]:
         others = ", ".join(short(c) for c in notes["hidden_by"])
-        messages.warning(request, f"Ten wpis może nie grać: w części tych godzin na tych samych ekranach obowiązuje "
-                                  f"{others} z tym samym priorytetem {p}, dodany wcześniej, i to on wygrywa. "
-                                  f"Ustaw wyższy priorytet, jeśli ten wpis ma być widoczny.")
+        messages.warning(request, _(
+            "Ten wpis może nie grać: w części tych godzin na tych samych ekranach obowiązuje %(others)s "
+            "z tym samym priorytetem %(priority)s, dodany wcześniej, i to on wygrywa. "
+            "Ustaw wyższy priorytet, jeśli ten wpis ma być widoczny.") % {"others": others, "priority": p})
     if notes["hides"]:
         others = ", ".join(short(c) for c in notes["hides"])
-        messages.warning(request, f"Ten wpis przykrywa {others}: ten sam priorytet {p}, a przy remisie wygrywa wpis "
-                                  f"dodany wcześniej. Zmień priorytet któregoś z nich, jeśli ma grać tamten.")
+        messages.warning(request, _(
+            "Ten wpis przykrywa %(others)s: ten sam priorytet %(priority)s, a przy remisie wygrywa wpis "
+            "dodany wcześniej. Zmień priorytet któregoś z nich, jeśli ma grać tamten.")
+            % {"others": others, "priority": p})
 
 
 def describe(schedule):
@@ -215,7 +227,7 @@ def _back_to_calendar(schedule, fallback_key=""):
 
 
 def _out_of_scope(request):
-    messages.error(request, "Ten wpis dotyczy ekranów spoza Twoich grup. Zmienić go może administrator.")
+    messages.error(request, _("Ten wpis dotyczy ekranów spoza Twoich grup. Zmienić go może administrator."))
     return redirect("panel:schedule")
 
 
@@ -234,7 +246,7 @@ def schedule_new(request):
     if request.method == "POST" and form.is_valid():
         obj = form.save()
         audit(request, "dodanie wpisu", "schedule", obj, details=describe(obj))
-        messages.success(request, "Dodano wpis do harmonogramu. Ekrany dostaną zmianę przy najbliższym raporcie.")
+        messages.success(request, _("Dodano wpis do harmonogramu. Ekrany dostaną zmianę przy najbliższym raporcie."))
         warn_conflicts(request, obj)
         return _back_to_calendar(obj)
     return render(request, "panel/schedule_form.html", {"form": form, "obj": None, "back": target_key(kind, target)})
@@ -250,7 +262,7 @@ def schedule_edit(request, pk):
     if request.method == "POST" and form.is_valid():
         obj = form.save()
         audit(request, "zmiana wpisu", "schedule", obj, details=describe(obj))
-        messages.success(request, "Zapisano wpis harmonogramu.")
+        messages.success(request, _("Zapisano wpis harmonogramu."))
         warn_conflicts(request, obj)
         return _back_to_calendar(obj)
     key = f"g{obj.group_id}" if obj.group_id else f"d{obj.device_id}"
@@ -267,5 +279,5 @@ def schedule_delete(request, pk):
     details, name = describe(obj), str(obj)
     obj.delete()
     audit(request, "usunięcie wpisu", "schedule", object_id=pk, object_repr=name, details=details)
-    messages.success(request, "Usunięto wpis z harmonogramu.")
+    messages.success(request, _("Usunięto wpis z harmonogramu."))
     return redirect(f"{reverse('panel:schedule')}?cel={key}")

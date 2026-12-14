@@ -8,6 +8,8 @@ from django.db import transaction
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from devices.models import Device, Group
@@ -17,16 +19,21 @@ from notifications.mail import MailNotConfigured, send_test_mail
 from notifications.models import MailSettings
 
 from .. import backups
-from ..access import ADMIN_GROUP, OPERATOR_GROUP, is_admin, panel_view, role_name
+from ..access import ADMIN_GROUP, OPERATOR_GROUP, can_use_panel, is_admin, panel_view, role_name
 from ..audit import audit, changes
 from ..forms import DisplayProfileForm, MailSettingsForm, RemoteBackupForm, ScopeForm, TestMailForm, UserCreateForm
 from ..models import UserScope
 from ..scope import scope_description, set_scope
 
-SECTIONS = [("poczta", "Powiadomienia e-mail"), ("bezpieczenstwo", "Bezpieczeństwo"),
-            ("pliki", "Dystrybucja plików"), ("uzytkownicy", "Użytkownicy i role"),
-            ("profile", "Profile wyświetlania"), ("kopie", "Kopie zapasowe")]
-RESTORE_WORD = "PRZYWRÓĆ"
+SECTIONS = [("poczta", gettext_lazy("Powiadomienia e-mail")), ("bezpieczenstwo", gettext_lazy("Bezpieczeństwo")),
+            ("pliki", gettext_lazy("Dystrybucja plików")), ("uzytkownicy", gettext_lazy("Użytkownicy i role")),
+            ("profile", gettext_lazy("Profile wyświetlania")), ("kopie", gettext_lazy("Kopie zapasowe"))]
+RESTORE_WORD = "PRZYWRÓĆ"  # słowo w języku źródłowym; przyjmujemy je zawsze, obok przetłumaczonego
+
+
+def restore_word():
+    """Słowo potwierdzające przywrócenie w języku użytkownika (wielkimi literami)."""
+    return _("PRZYWRÓĆ").upper()
 
 
 @panel_view(admin=True)
@@ -50,8 +57,10 @@ def settings_page(request):
         for u in users:
             scope = scopes.get(u.pk)
             groups = list(scope.groups.all()) if scope else []
+            admin = is_admin(u)
             rows.append({
-                "u": u, "role": role_name(u), "scope": scope, "scope_groups": groups,
+                "u": u, "role": role_name(u), "admin": admin, "content_operator": not admin and can_use_panel(u),
+                "scope": scope, "scope_groups": groups,
                 "scope_form": ScopeForm(prefix=f"u{u.pk}", groups=all_groups,
                                         initial={"limit": bool(scope), "scope_groups": groups}),
             })
@@ -62,7 +71,7 @@ def settings_page(request):
         context["profile_form"] = DisplayProfileForm()
     if section == "kopie":
         context["bk"] = backups.overview()
-        context["restore_word"] = RESTORE_WORD
+        context["restore_word"] = restore_word()
         context["remote_form"] = remote_form(context["bk"])
     return render(request, "panel/settings.html", context)
 
@@ -93,7 +102,7 @@ def backup_remote_save(request):
         details = {"off": "wyłączona", "smb": payload["smb_share"], "ssh": f"{payload['ssh_user']}@{payload['ssh_host']}"}
         audit(request, "zmiana kopii poza serwerem", "settings", object_repr="Kopie zapasowe",
               details=details[payload["mode"]])  # bez hasła
-        messages.success(request, "Zapisano ustawienia NAS. Sprawdź połączenie przyciskiem obok.")
+        messages.success(request, _("Zapisano ustawienia NAS. Sprawdź połączenie przyciskiem obok."))
     return _backups_redirect()
 
 
@@ -105,7 +114,7 @@ def backup_remote_test(request):
     except backups.BackupError as exc:
         messages.error(request, str(exc))
     else:
-        messages.info(request, "Sprawdzam połączenie z NAS. Wynik pojawi się poniżej.")
+        messages.info(request, _("Sprawdzam połączenie z NAS. Wynik pojawi się poniżej."))
     return _backups_redirect()
 
 
@@ -118,7 +127,7 @@ def backup_status(request):
     """Fragment strony odświeżany co kilka sekund, gdy trwa operacja."""
     bk = backups.overview()
     return render(request, "panel/_backup_status.html",
-                  {"bk": bk, "restore_word": RESTORE_WORD, "remote_form": remote_form(bk)})
+                  {"bk": bk, "restore_word": restore_word(), "remote_form": remote_form(bk)})
 
 
 @panel_view(admin=True)
@@ -130,7 +139,7 @@ def backup_create(request):
         messages.error(request, str(exc))
     else:
         audit(request, "zlecenie kopii zapasowej", "settings", object_repr="Kopie zapasowe")
-        messages.success(request, "Zlecono kopię zapasową. Postęp widać poniżej.")
+        messages.success(request, _("Zlecono kopię zapasową. Postęp widać poniżej."))
     return _backups_redirect()
 
 
@@ -138,8 +147,8 @@ def backup_create(request):
 @require_POST
 def backup_restore(request):
     name = request.POST.get("file", "")
-    if request.POST.get("confirm", "").strip().upper() != RESTORE_WORD:
-        messages.error(request, f"Aby przywrócić kopię, wpisz słowo {RESTORE_WORD}.")
+    if request.POST.get("confirm", "").strip().upper() not in (RESTORE_WORD, restore_word()):
+        messages.error(request, _("Aby przywrócić kopię, wpisz słowo %(word)s.") % {"word": restore_word()})
         return _backups_redirect()
     try:
         backups.submit("restore", request.user.get_username(), name)
@@ -148,8 +157,9 @@ def backup_restore(request):
     else:
         # Wpis przepadnie razem z obecną bazą; trwały ślad jest w historii operacji kopii (poza bazą).
         audit(request, "zlecenie przywrócenia kopii", "settings", object_repr="Kopie zapasowe", details=name)
-        messages.warning(request, f"Zlecono przywrócenie {name}. Najpierw powstanie kopia bieżącej bazy. "
-                                  "Panel będzie niedostępny przez ok. pół minuty, potem zaloguj się ponownie.")
+        messages.warning(request, _("Zlecono przywrócenie %(name)s. Najpierw powstanie kopia bieżącej bazy. "
+                                    "Panel będzie niedostępny przez ok. pół minuty, potem zaloguj się ponownie.")
+                         % {"name": name})
     return _backups_redirect()
 
 
@@ -163,7 +173,7 @@ def backup_delete(request):
         messages.error(request, str(exc))
     else:
         audit(request, "zlecenie usunięcia kopii", "settings", object_repr="Kopie zapasowe", details=name)
-        messages.success(request, f"Zlecono usunięcie {name}.")
+        messages.success(request, _("Zlecono usunięcie %(name)s.") % {"name": name})
     return _backups_redirect()
 
 
@@ -174,7 +184,7 @@ def mail_save(request):
     if form.is_valid():
         form.save()
         audit(request, "zmiana ustawień poczty", "settings", object_repr="Powiadomienia e-mail", details=changes(form))
-        messages.success(request, "Zapisano ustawienia poczty.")
+        messages.success(request, _("Zapisano ustawienia poczty."))
     else:
         messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
     return redirect(f"{reverse('panel:settings')}?sekcja=poczta")
@@ -185,16 +195,17 @@ def mail_save(request):
 def mail_test(request):
     form = TestMailForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Podaj poprawny adres testowy.")
+        messages.error(request, _("Podaj poprawny adres testowy."))
     else:
         try:
             send_test_mail(form.cleaned_data["address"])
         except MailNotConfigured as exc:
             messages.error(request, str(exc))
         except Exception as exc:  # noqa: BLE001 - komunikat z serwera SMTP pokazujemy administratorowi
-            messages.error(request, f"Wysyłka nie powiodła się: {exc}")
+            messages.error(request, _("Wysyłka nie powiodła się: %(error)s") % {"error": exc})
         else:
-            messages.success(request, f"Wysłano testową wiadomość na {form.cleaned_data['address']}.")
+            messages.success(request, _("Wysłano testową wiadomość na %(address)s.")
+                             % {"address": form.cleaned_data["address"]})
     return redirect(f"{reverse('panel:settings')}?sekcja=poczta")
 
 
@@ -206,7 +217,7 @@ def user_create(request):
         user = form.save()
         audit(request, "utworzenie konta", "user", user,
               details=f"rola: {role_name(user)}; ekrany: {scope_description(user)}")
-        messages.success(request, f"Dodano użytkownika „{user.username}”.")
+        messages.success(request, _("Dodano użytkownika „%(name)s”.") % {"name": user.username})
     else:
         messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
     return redirect(f"{reverse('panel:settings')}?sekcja=uzytkownicy")
@@ -218,7 +229,7 @@ def user_update(request, pk):
     user = get_object_or_404(get_user_model(), pk=pk)
     action = request.POST.get("action")
     if user == request.user and action in ("deactivate", "operator"):
-        messages.error(request, "Nie możesz odebrać uprawnień ani zablokować własnego konta.")
+        messages.error(request, _("Nie możesz odebrać uprawnień ani zablokować własnego konta."))
     elif action in ("admin", "operator"):
         user.groups.remove(*AuthGroup.objects.filter(name__in=[ADMIN_GROUP, OPERATOR_GROUP]))
         user.groups.add(AuthGroup.objects.get(name=ADMIN_GROUP if action == "admin" else OPERATOR_GROUP))
@@ -227,30 +238,30 @@ def user_update(request, pk):
             set_scope(user, None)  # administrator i tak widzi wszystko; nie zostawiamy uśpionego ograniczenia
             details += "; zdjęto ograniczenie do grup"
         audit(request, "zmiana roli", "user", user, details=details)
-        messages.success(request, f"Zmieniono rolę „{user.username}”.")
+        messages.success(request, _("Zmieniono rolę „%(name)s”.") % {"name": user.username})
     elif action == "scope":
         form = ScopeForm(request.POST, prefix=f"u{user.pk}")
         if is_admin(user):
-            messages.error(request, "Administrator zawsze widzi wszystkie ekrany; ograniczenie dotyczy operatorów.")
+            messages.error(request, _("Administrator zawsze widzi wszystkie ekrany; ograniczenie dotyczy operatorów."))
         elif form.is_valid():
             before = scope_description(user)
             set_scope(user, form.cleaned_data["scope_groups"] if form.cleaned_data["limit"] else None)
             after = scope_description(user)
             if before != after:
                 audit(request, "zmiana zakresu ekranów", "user", user, details=f"{before} → {after}")
-            messages.success(request, f"„{user.username}”: {after}.")
+            messages.success(request, _("„%(name)s”: %(scope)s.") % {"name": user.username, "scope": after})
         else:
             messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
     elif action == "deactivate":
         user.is_active = False
         user.save(update_fields=["is_active"])
         audit(request, "blokada konta", "user", user)
-        messages.success(request, f"Zablokowano konto „{user.username}”.")
+        messages.success(request, _("Zablokowano konto „%(name)s”.") % {"name": user.username})
     elif action == "activate":
         user.is_active = True
         user.save(update_fields=["is_active"])
         audit(request, "odblokowanie konta", "user", user)
-        messages.success(request, f"Odblokowano konto „{user.username}”.")
+        messages.success(request, _("Odblokowano konto „%(name)s”.") % {"name": user.username})
     return redirect(f"{reverse('panel:settings')}?sekcja=uzytkownicy")
 
 
@@ -285,8 +296,9 @@ def profile_create(request):
             profile.make_default()
         audit(request, "utworzenie", "profile", profile)
         transaction.on_commit(lambda: prepare_profile.delay(profile.pk))
-        messages.success(request, f"Dodano profil „{profile.name}”. Filmy większe niż {profile.width}×{profile.height} "
-                                  "serwer zmniejszy w tle; do tego czasu ekrany z tym profilem grają oryginały.")
+        messages.success(request, _("Dodano profil „%(name)s”. Filmy większe niż %(width)s×%(height)s serwer "
+                                    "zmniejszy w tle; do tego czasu ekrany z tym profilem grają oryginały.")
+                         % {"name": profile.name, "width": profile.width, "height": profile.height})
     else:
         messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
     return _back_to_profiles()
@@ -298,7 +310,8 @@ def profile_default(request, pk):
     profile = get_object_or_404(DisplayProfile, pk=pk)
     profile.make_default()
     audit(request, "ustawienie domyślnego", "profile", profile)
-    messages.success(request, f"Profil „{profile.name}” jest teraz domyślny dla ekranów bez wybranego profilu.")
+    messages.success(request, _("Profil „%(name)s” jest teraz domyślny dla ekranów bez wybranego profilu.")
+                     % {"name": profile.name})
     return _back_to_profiles()
 
 
@@ -309,7 +322,7 @@ def profile_retry(request, pk):
     profile = get_object_or_404(DisplayProfile, pk=pk)
     Rendition.objects.filter(profile=profile, status=Media.Status.FAILED).delete()
     transaction.on_commit(lambda: prepare_profile.delay(profile.pk))
-    messages.success(request, f"Ponawiam przygotowanie filmów dla profilu „{profile.name}”.")
+    messages.success(request, _("Ponawiam przygotowanie filmów dla profilu „%(name)s”.") % {"name": profile.name})
     return _back_to_profiles()
 
 
@@ -318,9 +331,12 @@ def profile_retry(request, pk):
 def profile_delete(request, pk):
     profile = get_object_or_404(DisplayProfile, pk=pk)
     if profile.is_default:
-        messages.error(request, "Nie można usunąć profilu domyślnego. Najpierw ustaw jako domyślny inny profil.")
+        messages.error(request, _("Nie można usunąć profilu domyślnego. "
+                                  "Najpierw ustaw jako domyślny inny profil."))
         return _back_to_profiles()
     profile.delete()
     audit(request, "usunięcie", "profile", object_id=pk, object_repr=profile.name)
-    messages.success(request, f"Usunięto profil „{profile.name}”. Ekrany z tym profilem przechodzą na profil domyślny.")
+    messages.success(request, _("Usunięto profil „%(name)s”. "
+                                "Ekrany z tym profilem przechodzą na profil domyślny.")
+                     % {"name": profile.name})
     return _back_to_profiles()

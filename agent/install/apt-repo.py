@@ -10,7 +10,8 @@ Adres serwera i jego CA bierze z tożsamości urządzenia (/etc/ekranis/device.j
 rejestracyjnego. Klucz podpisu repozytorium pobiera z serwera po HTTPS sprawdzanym tym CA. CA trafia do apt tylko
 dla tego jednego serwera (Acquire::https::<host>::CAInfo), bez zmian w systemowym magazynie certyfikatów.
 Gdy serwer nie ma repozytorium (starsza wersja) albo jest nieosiągalny, nic nie zmienia i kończy się sukcesem.
-Tylko biblioteka standardowa Pythona.
+Tylko biblioteka standardowa Pythona. Komunikaty po polsku albo po angielsku: EKRANIS_LANG (pl/en), a gdy pusta,
+LC_ALL / LC_MESSAGES / LANG („pl…” → polski, inaczej angielski), jak w skryptach instalacyjnych.
 """
 
 import json
@@ -31,6 +32,15 @@ IDENTITY = Path("/etc/ekranis/device.json")
 IDENTITY_CA = Path("/etc/ekranis/ca.pem")
 ENROLL_FILES = [Path("/etc/ekranis/ekranis-enroll.json"), Path("/boot/firmware/ekranis-enroll.json"),
                 Path("/boot/ekranis-enroll.json")]
+
+
+def msg(pl, en):
+    """Tekst w języku z EKRANIS_LANG, a gdy pusta: z LC_ALL / LC_MESSAGES / LANG („pl…” → polski)."""
+    for name in ("EKRANIS_LANG", "LC_ALL", "LC_MESSAGES", "LANG"):
+        value = os.environ.get(name, "").strip().lower()
+        if value:
+            return pl if value.startswith("pl") else en
+    return en
 
 
 def write(path, data, mode=0o644):
@@ -59,7 +69,7 @@ def server_and_ca():
 def remove():
     for path in (SOURCES, KEYRING, CA_FILE, APT_CONF):
         path.unlink(missing_ok=True)
-    print("Repozytorium Ekranis usunięte z apt.")
+    print(msg("Repozytorium Ekranis usunięte z apt.", "Ekranis repository removed from apt."))
 
 
 def main(argv):
@@ -68,7 +78,8 @@ def main(argv):
         return 0
     server, ca_pem = server_and_ca()
     if not server:
-        print("Repozytorium Ekranis: brak adresu serwera (urządzenie niezarejestrowane, brak pliku rejestracyjnego).")
+        print(msg("Repozytorium Ekranis: brak adresu serwera (urządzenie niezarejestrowane, brak pliku rejestracyjnego).",
+                  "Ekranis repository: no server address (device not enrolled, no enrollment file)."))
         return 0
     server = server.rstrip("/")
     context = ssl.create_default_context(cadata=ca_pem) if ca_pem else ssl.create_default_context()
@@ -76,13 +87,16 @@ def main(argv):
         with urllib.request.urlopen(f"{server}/apt/ekranis-archive-keyring.gpg", timeout=30, context=context) as resp:
             keyring = resp.read()
     except urllib.error.HTTPError as exc:
-        print(f"Repozytorium Ekranis: serwer go nie udostępnia ({exc.code}); aktualizacje paczką .deb.")
+        print(msg("Repozytorium Ekranis: serwer go nie udostępnia ({}); aktualizacje paczką .deb.",
+                  "Ekranis repository: the server does not provide it ({}); update with a .deb package.").format(exc.code))
         return 0
     except OSError as exc:
-        print(f"Repozytorium Ekranis: serwer nieosiągalny ({exc}); spróbuję przy następnej instalacji.")
+        print(msg("Repozytorium Ekranis: serwer nieosiągalny ({}); spróbuję przy następnej instalacji.",
+                  "Ekranis repository: server unreachable ({}); will try again at the next installation.").format(exc))
         return 0
     if not keyring:
-        print("Repozytorium Ekranis: pusty klucz na serwerze, pomijam.")
+        print(msg("Repozytorium Ekranis: pusty klucz na serwerze, pomijam.",
+                  "Ekranis repository: empty key on the server, skipping."))
         return 0
     write(KEYRING, keyring)
     host = urlparse(server).hostname
@@ -94,12 +108,13 @@ def main(argv):
         CA_FILE.unlink(missing_ok=True)
     write(SOURCES, f"# Ekranis: aktualizacje agenta ekranu z serwera {host}\nTypes: deb\nURIs: {server}/apt/\n"
                    f"Suites: ./\nSigned-By: {KEYRING}\n")
-    print(f"Repozytorium Ekranis: {server}/apt/ (aktualizacja: sudo apt update && sudo apt upgrade)")
+    print(msg("Repozytorium Ekranis: {}/apt/ (aktualizacja: sudo apt update && sudo apt upgrade)",
+              "Ekranis repository: {}/apt/ (to update: sudo apt update && sudo apt upgrade)").format(server))
     return 0
 
 
 if __name__ == "__main__":
     if os.geteuid() != 0:
-        print("Uruchom jako root (sudo).", file=sys.stderr)
+        print(msg("Uruchom jako root (sudo).", "Run as root (sudo)."), file=sys.stderr)
         sys.exit(1)
     sys.exit(main(sys.argv[1:]))

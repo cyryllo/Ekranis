@@ -12,6 +12,10 @@
 #   fb:  usypia wyjście obrazu (DPMS) przez /sys/class/graphics/fb*/blank (monitor „brak sygnału”).
 #   auto: CEC, gdy jest dostępne, a wyjście obrazu usypiane zawsze.
 set -eu
+# Komunikaty po polsku albo po angielsku: EKRANIS_LANG (pl/en), a gdy pusta: LC_ALL, LC_MESSAGES, LANG (pl* → polski).
+case "${EKRANIS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pl*) EKRANIS_LANG=pl ;; *) EKRANIS_LANG=en ;; esac
+export EKRANIS_LANG
+msg() { if [ "$EKRANIS_LANG" = pl ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
 ACTION="${1:-}"
 METHOD=auto
 PLAYER=ekranis-player
@@ -29,7 +33,7 @@ cec_send() {
         [ -e "$dev" ] || continue
         cec-ctl -d "$dev" --playback --to 0 "$1" >/dev/null 2>&1 && sent=yes
     done
-    [ "$sent" = yes ] || echo "CEC: brak odpowiedzi TV" >&2
+    [ "$sent" = yes ] || msg "CEC: brak odpowiedzi TV" "CEC: no response from the TV" >&2
 }
 
 case "$ACTION" in
@@ -44,7 +48,7 @@ case "$ACTION" in
         systemctl start "$PLAYER"
         ;;
     *)
-        echo "Użycie: $0 on|off" >&2
+        msg "Użycie: $0 on|off" "Usage: $0 on|off" >&2
         exit 64
         ;;
 esac

@@ -14,6 +14,10 @@
 
 Zrzuty ekranu leżą w panel/static/panel/help/ i są podpinane jako ![Podpis](../static/panel/help/plik.png),
 więc ten sam plik czyta się też poprawnie w repozytorium (GitHub).
+
+Wersje językowe: panel/help/<język>/<ten sam plik>.md (np. help/en/biblioteka.md, nagłówek może mieć angielskie
+klucze: title, summary, icon, audience: all|admin, order), zrzuty w static/panel/help/<język>/ podpinane jako
+![Caption](../../static/panel/help/en/plik.png). Brak tłumaczenia tematu albo zrzutu: pokazuje się polska wersja.
 """
 
 import re
@@ -23,11 +27,15 @@ from pathlib import Path
 from django.conf import settings
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils.translation import get_language, gettext
 
 from .markdown import plain, render
 
 HELP_DIR = Path(__file__).resolve().parent / "help"
-IMAGE_RE = re.compile(r"^(?:\.\./static/panel/help/)?([a-z0-9][a-z0-9-]*\.(?:png|jpg|webp))$")
+IMAGE_RE = re.compile(r"^(?:(?:\.\./)+static/panel/help/)?((?:[a-z]{2}/)?[a-z0-9][a-z0-9-]*\.(?:png|jpg|webp))$")
+STATIC_HELP_DIR = Path(__file__).resolve().parent / "static" / "panel" / "help"
+SOURCE_LANGUAGE = "pl"
+META_ALIASES = {"title": "tytul", "summary": "opis", "icon": "ikona", "audience": "dla", "order": "kolejnosc"}
 TOPIC_LINK_RE = re.compile(r"^([a-z0-9-]+)\.md(#[a-z0-9-]+)?$")
 
 
@@ -43,7 +51,7 @@ class Topic:
 
     @property
     def steps(self):
-        return len(re.findall(r"^### Krok \d+\.", self.body, flags=re.M))
+        return len(re.findall(r"^### (?:Krok|Step) \d+\.", self.body, flags=re.M))
 
 
 def _parse(path):
@@ -53,15 +61,30 @@ def _parse(path):
         header, _, text = text[3:].partition("\n---")
         for line in header.strip().splitlines():
             key, _, value = line.partition(":")
-            meta[key.strip()] = value.strip()
+            key = key.strip()
+            meta[META_ALIASES.get(key, key)] = value.strip()
         text = text.lstrip("\n")
     return Topic(slug=path.stem, title=meta.get("tytul", path.stem), summary=meta.get("opis", ""),
                  icon=meta.get("ikona", "file"), admin_only=meta.get("dla", "wszyscy") == "admin",
                  order=int(meta.get("kolejnosc", 100)), body=text)
 
 
-def all_topics():
-    return sorted((_parse(p) for p in HELP_DIR.glob("*.md") if p.name != "README.md"), key=lambda t: (t.order, t.slug))
+def _language():
+    return (get_language() or SOURCE_LANGUAGE).split("-")[0]
+
+
+def topic_path(slug, language=None):
+    """Plik tematu w języku panelu; bez tłumaczenia: wersja polska."""
+    language = language or _language()
+    translated = HELP_DIR / language / f"{slug}.md"
+    if language != SOURCE_LANGUAGE and translated.is_file():
+        return translated
+    return HELP_DIR / f"{slug}.md"
+
+
+def all_topics(language=None):
+    paths = (topic_path(p.stem, language) for p in HELP_DIR.glob("*.md") if p.name != "README.md")
+    return sorted((_parse(p) for p in paths), key=lambda t: (t.order, t.slug))
 
 
 def visible_topics(is_admin):
@@ -70,13 +93,18 @@ def visible_topics(is_admin):
 
 def fill_placeholders(text, request):
     panel_url = request.build_absolute_uri(reverse("panel:dashboard"))
-    contact = settings.EKRANIS_SUPPORT_CONTACT or "dział IT"
+    contact = settings.EKRANIS_SUPPORT_CONTACT or gettext("dział IT")
     return text.replace("[ADRES PANELU]", panel_url).replace("[KONTAKT DO IT]", contact)
 
 
 def _image_url(url):
     m = IMAGE_RE.match(url)
-    return static(f"panel/help/{m.group(1)}") if m else "#"
+    if not m:
+        return "#"
+    name = m.group(1)
+    if "/" in name and not (STATIC_HELP_DIR / name).is_file():
+        name = name.split("/", 1)[1]  # zrzutu w tym języku jeszcze nie ma: polski
+    return static(f"panel/help/{name}")
 
 
 def _link_url(url):

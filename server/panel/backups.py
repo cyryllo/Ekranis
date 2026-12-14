@@ -18,6 +18,7 @@ from pathlib import Path
 from django.conf import settings
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
+from django.utils.translation import gettext as _
 
 DUMP_RE = re.compile(r"^ekranis-\d{8}-\d{4}(?:\d{2})?\.dump$")
 ACTIONS = {"backup", "restore", "delete", "configure_remote", "test_remote"}
@@ -45,6 +46,18 @@ def _when(value):
     return timezone.localtime(dt) if dt else None
 
 
+def _label(label):
+    """Rodzaj kopii zapisuje host po polsku; znane etykiety tłumaczymy, resztę pokazujemy bez zmian."""
+    restore_prefix = "przed odtworzeniem "
+    if label == "automatyczna":
+        return _("automatyczna")
+    if label == "ręczna":
+        return _("ręczna")
+    if label.startswith(restore_prefix):
+        return _("przed odtworzeniem %(file)s") % {"file": label[len(restore_prefix):]}
+    return label
+
+
 def pending_requests():
     folder = control_dir() / "requests"
     return sorted(folder.glob("*.json")) if folder.exists() else []
@@ -64,26 +77,29 @@ def overview():
         return data
     for b in state.get("backups", []):
         b["created_at"] = _when(b.get("created"))
+        b["label"] = _label(b.get("label") or "")
         data["backups"].append(b)
     last = _when(state.get("last_backup"))
     data["last_backup_at"] = last
     if last is None:
-        data["warnings"].append("Nie ma jeszcze żadnej kopii zapasowej.")
+        data["warnings"].append(_("Nie ma jeszcze żadnej kopii zapasowej."))
     elif timezone.now() - last > STALE_AFTER:
-        data["warnings"].append(f"Ostatnia kopia ma ponad {int(STALE_AFTER.total_seconds() // 3600)} godziny. "
-                                "Sprawdź usługę ekranis-backup na serwerze.")
+        data["warnings"].append(_("Ostatnia kopia ma ponad %(hours)s godziny. "
+                                  "Sprawdź usługę ekranis-backup na serwerze.")
+                                % {"hours": int(STALE_AFTER.total_seconds() // 3600)})
     data["remote_cfg"] = state.get("remote") or {}
     data["remote_test"] = state.get("remote_test") or {}
     data["remote_test_at"] = _when(data["remote_test"].get("time"))
     remote = state.get("remote_last") or {}
     data["remote_at"] = _when(remote.get("time"))
     if not state.get("remote_target"):
-        data["warnings"].append("Kopie leżą tylko na tym serwerze. Na wypadek awarii dysku ustaw kopię poza "
-                                "serwerem (NAS) poniżej.")
+        data["warnings"].append(_("Kopie leżą tylko na tym serwerze. Na wypadek awarii dysku ustaw kopię poza "
+                                  "serwerem (NAS) poniżej."))
     elif remote and not remote.get("ok"):
-        data["warnings"].append(f"Ostatnia wysyłka kopii poza serwer nie udała się: {remote.get('message', '')}.")
+        data["warnings"].append(_("Ostatnia wysyłka kopii poza serwer nie udała się: %(error)s.")
+                                % {"error": remote.get("message", "")})
     elif data["remote_at"] is None or timezone.now() - data["remote_at"] > STALE_AFTER:
-        data["warnings"].append("Kopia poza serwerem nie była wysyłana od ponad 36 godzin.")
+        data["warnings"].append(_("Kopia poza serwerem nie była wysyłana od ponad 36 godzin."))
     if data["running"]:
         data["running"]["started_at"] = _when(data["running"].get("started"))
     return data
@@ -97,13 +113,13 @@ def busy():
 def submit(action, user, file="", remote=None):
     """Zapisuje zlecenie dla hosta. Zwraca identyfikator zlecenia."""
     if action not in ACTIONS:
-        raise BackupError("Nieznana operacja.")
+        raise BackupError(_("Nieznana operacja."))
     if action in FILE_ACTIONS and not DUMP_RE.match(file or ""):
-        raise BackupError("Nieprawidłowa nazwa kopii.")
+        raise BackupError(_("Nieprawidłowa nazwa kopii."))
     if action in FILE_ACTIONS and file not in {b["file"] for b in _read("state.json", {}).get("backups", [])}:
-        raise BackupError("Nie ma takiej kopii.")
+        raise BackupError(_("Nie ma takiej kopii."))
     if busy():
-        raise BackupError("Trwa inna operacja na kopiach. Poczekaj, aż się skończy.")
+        raise BackupError(_("Trwa inna operacja na kopiach. Poczekaj, aż się skończy."))
     folder = control_dir() / "requests"
     folder.mkdir(parents=True, exist_ok=True)
     request_id = f"{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:8]}"

@@ -1,115 +1,116 @@
-{% extends "panel/base.html" %}{% load panel_tags %}
+{% extends "panel/base.html" %}{% load panel_tags i18n %}
 {% block main_attrs %} data-autorefresh="60"{% endblock %}
 {% block title %}{{ device.name }}{% endblock %}
 {% block header %}
 <header class="top tabbed">
-<div><div class="crumb"><a href="{% url 'panel:devices' %}">Urządzenia</a> / {{ device.name }}</div>
-<h1>{{ device.name }} <span class="pill {{ health.level }}"><span class="dot"></span>{% if device.is_online %}Online · {% endif %}{{ health.label }}</span>{% if device.alerts_muted %} <span class="pill off"><span class="dot"></span>alerty wyciszone do {{ device.alerts_muted_until|date:"d.m H:i" }}</span>{% endif %}</h1>
+<div><div class="crumb"><a href="{% url 'panel:devices' %}">{% translate "Urządzenia" %}</a> / {{ device.name }}</div>
+<h1>{{ device.name }} <span class="pill {{ health.level }}"><span class="dot"></span>{% if device.is_online %}{% translate "Online" %} · {% endif %}{{ health.label }}</span>{% if device.alerts_muted %} <span class="pill off"><span class="dot"></span>{% blocktranslate with until=device.alerts_muted_until|date:"d.m H:i" %}alerty wyciszone do {{ until }}{% endblocktranslate %}</span>{% endif %}</h1>
 {% if device.status == "active" %}<div style="margin-top:8px">{% include "panel/_mute_form.html" with size="xs" %}</div>{% endif %}</div>
 <div class="actions">
 {% if device.status == "pending" %}
-<form method="post" action="{% url 'panel:device-approve' device.pk %}">{% csrf_token %}<button class="btn primary" type="submit">{% include "panel/_icon.html" with name="check" %}Zaakceptuj</button></form>
+<form method="post" action="{% url 'panel:device-approve' device.pk %}">{% csrf_token %}<button class="btn primary" type="submit">{% include "panel/_icon.html" with name="check" %}{% translate "Zaakceptuj" %}</button></form>
 {% elif device.status == "active" %}
 <form method="post" action="{% url 'panel:device-command' device.pk %}" class="actions" style="margin:0">{% csrf_token %}
-<button class="btn" type="submit" name="kind" value="reload">{% include "panel/_icon.html" with name="refresh" %}Przeładuj playlistę</button>
-<button class="btn" type="submit" name="kind" value="sync">{% include "panel/_icon.html" with name="download" %}Synchronizuj</button>
-<button class="btn" type="submit" name="kind" value="restart_player">Restart odtwarzacza</button>
-{% if agent_outdated %}<button class="btn primary" type="submit" name="kind" value="update_agent" title="Ekran pobierze agenta {{ agent_available }} z repozytorium serwera i sam go zainstaluje">{% include "panel/_icon.html" with name="download" %}Aktualizuj agenta do {{ agent_available }}</button>{% endif %}
-{% if display.state == "off" %}<button class="btn" type="submit" name="kind" value="display_on" title="Do najbliższej zmiany według godzin pracy">{% include "panel/_icon.html" with name="power" %}Włącz ekran</button>{% else %}<button class="btn" type="submit" name="kind" value="display_off" title="Do najbliższej zmiany według godzin pracy">{% include "panel/_icon.html" with name="power" %}Wygaś ekran</button>{% endif %}
-<button class="btn danger" type="submit" name="kind" value="reboot" formnovalidate onclick="return confirm('Zrestartować urządzenie {{ device.name|escapejs }}?')">{% include "panel/_icon.html" with name="power" %}Restart urządzenia</button>
+<button class="btn" type="submit" name="kind" value="reload">{% include "panel/_icon.html" with name="refresh" %}{% translate "Przeładuj playlistę" %}</button>
+<button class="btn" type="submit" name="kind" value="sync">{% include "panel/_icon.html" with name="download" %}{% translate "Synchronizuj" %}</button>
+<button class="btn" type="submit" name="kind" value="restart_player">{% translate "Restart odtwarzacza" %}</button>
+{% if agent_outdated %}<button class="btn primary" type="submit" name="kind" value="update_agent" title="{% blocktranslate %}Ekran pobierze agenta {{ agent_available }} z repozytorium serwera i sam go zainstaluje{% endblocktranslate %}">{% include "panel/_icon.html" with name="download" %}{% blocktranslate %}Aktualizuj agenta do {{ agent_available }}{% endblocktranslate %}</button>{% endif %}
+{% translate "Do najbliższej zmiany według godzin pracy" as until_next_change %}
+{% if display.state == "off" %}<button class="btn" type="submit" name="kind" value="display_on" title="{{ until_next_change }}">{% include "panel/_icon.html" with name="power" %}{% translate "Włącz ekran" %}</button>{% else %}<button class="btn" type="submit" name="kind" value="display_off" title="{{ until_next_change }}">{% include "panel/_icon.html" with name="power" %}{% translate "Wygaś ekran" %}</button>{% endif %}
+<button class="btn danger" type="submit" name="kind" value="reboot" formnovalidate onclick="return confirm('{% blocktranslate with name=device.name|escapejs %}Zrestartować urządzenie {{ name }}?{% endblocktranslate %}')">{% include "panel/_icon.html" with name="power" %}{% translate "Restart urządzenia" %}</button>
 </form>
 {% endif %}
 </div>
 </header>
 {% endblock %}
 {% block tabs %}
-<nav class="tabs" aria-label="Sekcje urządzenia">
-<a class="tab{% if tab == 'przeglad' %} on{% endif %}" href="?tab=przeglad">Przegląd</a>
-<a class="tab{% if tab == 'harmonogram' %} on{% endif %}" href="?tab=harmonogram">Harmonogram</a>
-<a class="tab{% if tab == 'zdarzenia' %} on{% endif %}" href="?tab=zdarzenia">Zdarzenia</a>
-<a class="tab{% if tab == 'ustawienia' %} on{% endif %}" href="?tab=ustawienia">Ustawienia</a>
+<nav class="tabs" aria-label="{% translate 'Sekcje urządzenia' %}">
+<a class="tab{% if tab == 'przeglad' %} on{% endif %}" href="?tab=przeglad">{% translate "Przegląd" %}</a>
+<a class="tab{% if tab == 'harmonogram' %} on{% endif %}" href="?tab=harmonogram">{% translate "Harmonogram" %}</a>
+<a class="tab{% if tab == 'zdarzenia' %} on{% endif %}" href="?tab=zdarzenia">{% translate "Zdarzenia" %}</a>
+<a class="tab{% if tab == 'ustawienia' %} on{% endif %}" href="?tab=ustawienia">{% translate "Ustawienia" %}</a>
 </nav>
 {% endblock %}
 {% block content %}
 {% if tab == "harmonogram" %}
 <section class="card" aria-labelledby="harm-h">
-<div class="card-head"><h2 id="harm-h">Co obowiązuje na tym ekranie</h2><a class="btn sm" href="{% url 'panel:schedule' %}?cel=d{{ device.pk }}">Otwórz harmonogram</a></div>
+<div class="card-head"><h2 id="harm-h">{% translate "Co obowiązuje na tym ekranie" %}</h2><a class="btn sm" href="{% url 'panel:schedule' %}?cel=d{{ device.pk }}">{% translate "Otwórz harmonogram" %}</a></div>
 {% if schedules %}
 <div class="scroll"><table>
-<thead><tr><th>Playlista</th><th>Przypisana do</th><th>Dni</th><th>Godziny</th><th>Priorytet</th><th>Stan</th></tr></thead>
+<thead><tr><th>{% translate "Playlista" %}</th><th>{% translate "Przypisana do" %}</th><th>{% translate "Dni" %}</th><th>{% translate "Godziny" %}</th><th>{% translate "Priorytet" %}</th><th>{% translate "Stan" %}</th></tr></thead>
 <tbody>
 {% for row in schedules %}
 <tr><td><a class="strong" href="{% url 'panel:playlist-detail' row.s.playlist_id %}">{{ row.s.playlist.name }}</a></td>
-<td>{% if row.s.device_id %}to urządzenie{% else %}{{ row.s.group }}{% endif %}</td>
+<td>{% if row.s.device_id %}{% translate "to urządzenie" %}{% else %}{{ row.s.group }}{% endif %}</td>
 <td class="nw">{{ row.s.days|days_label }}</td><td class="nw">{{ row.s|hours_label }}</td><td>{{ row.s.priority }}</td>
-<td>{% if not row.s.enabled %}<span class="pill off"><span class="dot"></span>Wyłączony</span>{% elif row.current %}<span class="pill ok"><span class="dot"></span>Gra teraz</span>{% elif row.active %}<span class="pill info"><span class="dot"></span>Obowiązuje, niższy priorytet</span>{% else %}<span class="pill off"><span class="dot"></span>Nieaktywny teraz</span>{% endif %}</td></tr>
+<td>{% if not row.s.enabled %}<span class="pill off"><span class="dot"></span>{% translate "Wyłączony" %}</span>{% elif row.current %}<span class="pill ok"><span class="dot"></span>{% translate "Gra teraz" %}</span>{% elif row.active %}<span class="pill info"><span class="dot"></span>{% translate "Obowiązuje, niższy priorytet" %}</span>{% else %}<span class="pill off"><span class="dot"></span>{% translate "Nieaktywny teraz" %}</span>{% endif %}</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% else %}
-<div class="empty"><b>Brak wpisów w harmonogramie</b>Przypisz playlistę do grupy tego ekranu albo do samego urządzenia.</div>
+<div class="empty"><b>{% translate "Brak wpisów w harmonogramie" %}</b>{% translate "Przypisz playlistę do grupy tego ekranu albo do samego urządzenia." %}</div>
 {% endif %}
 </section>
 
 <section class="card" aria-labelledby="godz-h">
-<div class="card-head"><div><h2 id="godz-h">Godziny pracy ekranu</h2>
-<p class="muted" style="margin:4px 0 0">{% if display_hours.always_on %}Ekran działa całą dobę (brak godzin pracy w jego grupach).{% else %}Obowiązują: {% for w in display_hours.windows %}<b>{{ w.days|days_label }} {{ w.start_time|time:"H:i" }}–{{ w.end_time|time:"H:i" }}</b>{% if not forloop.last %}, {% endif %}{% endfor %} ({% if display_hours.source == "urządzenie" %}ustawione dla tego ekranu{% else %}z grupy: {{ display_hours.source }}{% endif %}).{% endif %}</p></div>
-{% if display.state == "off" %}<span class="pill off"><span class="dot"></span>teraz wygaszony</span>{% else %}<span class="pill ok"><span class="dot"></span>teraz włączony</span>{% endif %}</div>
-{% if display.error %}<div class="msg warning" style="margin-bottom:12px">Ekran nie zmienił stanu: {{ display.error }}</div>{% endif %}
+<div class="card-head"><div><h2 id="godz-h">{% translate "Godziny pracy ekranu" %}</h2>
+<p class="muted" style="margin:4px 0 0">{% if display_hours.always_on %}{% translate "Ekran działa całą dobę (brak godzin pracy w jego grupach)." %}{% else %}{% translate "Obowiązują:" %} {% for w in display_hours.windows %}<b>{{ w.days|days_label }} {{ w.start_time|time:"H:i" }}–{{ w.end_time|time:"H:i" }}</b>{% if not forloop.last %}, {% endif %}{% endfor %} ({% if display_hours.source == "urządzenie" %}{% translate "ustawione dla tego ekranu" %}{% else %}{% blocktranslate with source=display_hours.source %}z grupy: {{ source }}{% endblocktranslate %}{% endif %}).{% endif %}</p></div>
+{% if display.state == "off" %}<span class="pill off"><span class="dot"></span>{% translate "teraz wygaszony" %}</span>{% else %}<span class="pill ok"><span class="dot"></span>{% translate "teraz włączony" %}</span>{% endif %}</div>
+{% if display.error %}<div class="msg warning" style="margin-bottom:12px">{% blocktranslate with error=display.error %}Ekran nie zmienił stanu: {{ error }}{% endblocktranslate %}</div>{% endif %}
 {% if own_hours %}
 <div class="scroll"><table>
-<thead><tr><th>Dni (tylko ten ekran)</th><th>Włącz o</th><th>Wygaś o</th><th></th></tr></thead>
+<thead><tr><th>{% translate "Dni (tylko ten ekran)" %}</th><th>{% translate "Włącz o" %}</th><th>{% translate "Wygaś o" %}</th><th></th></tr></thead>
 <tbody>{% for w in own_hours %}<tr{% if editing_hours.pk == w.pk %} class="hours-editing"{% endif %}><td>{{ w.days|days_label }}</td><td>{{ w.start_time|time:"H:i" }}</td><td>{{ w.end_time|time:"H:i" }}</td>
-<td class="nw"><a class="btn xs" href="?tab=harmonogram&amp;godziny={{ w.pk }}#godz-h">Edytuj</a>
-<form class="inline" method="post" action="{% url 'panel:device-display-delete' device.pk w.pk %}" data-confirm="Usunąć to okno godzin pracy?">{% csrf_token %}<button class="btn xs danger" type="submit">Usuń</button></form></td></tr>{% endfor %}</tbody>
+<td class="nw"><a class="btn xs" href="?tab=harmonogram&amp;godziny={{ w.pk }}#godz-h">{% translate "Edytuj" %}</a>
+<form class="inline" method="post" action="{% url 'panel:device-display-delete' device.pk w.pk %}" data-confirm="{% translate 'Usunąć to okno godzin pracy?' %}">{% csrf_token %}<button class="btn xs danger" type="submit">{% translate "Usuń" %}</button></form></td></tr>{% endfor %}</tbody>
 </table></div>
 {% endif %}
-<p class="hint" style="margin:0 0 8px">Okno dodane tutaj dotyczy tylko tego ekranu i zastępuje godziny z grup.</p>
+<p class="hint" style="margin:0 0 8px">{% translate "Okno dodane tutaj dotyczy tylko tego ekranu i zastępuje godziny z grup." %}</p>
 {% if editing_hours %}{% url 'panel:device-display-edit' device.pk editing_hours.pk as hours_action %}{% else %}{% url 'panel:device-display-add' device.pk as hours_action %}{% endif %}
 {% include "panel/_hours_form.html" with action=hours_action cancel="?tab=harmonogram#godz-h" %}
 </section>
 
 {% elif tab == "zdarzenia" %}
 <section class="card" aria-labelledby="zd-h">
-<div class="card-head"><h2 id="zd-h">Zdarzenia</h2></div>
+<div class="card-head"><h2 id="zd-h">{% translate "Zdarzenia" %}</h2></div>
 {% for e in events %}
 <div class="row"><span class="muted" style="width:150px;flex:none">{{ e.created_at|ago }}</span><div class="rtext"><b>{{ e.kind }}</b><span class="muted">{{ e.message }}</span></div></div>
-{% empty %}<p class="muted" style="margin:0">Brak zdarzeń.</p>{% endfor %}
+{% empty %}<p class="muted" style="margin:0">{% translate "Brak zdarzeń." %}</p>{% endfor %}
 </section>
 <section class="card" aria-labelledby="cmd-h">
-<div class="card-head"><h2 id="cmd-h">Ostatnie polecenia</h2></div>
+<div class="card-head"><h2 id="cmd-h">{% translate "Ostatnie polecenia" %}</h2></div>
 {% if commands %}
-<div class="scroll"><table><thead><tr><th>Czas</th><th>Polecenie</th><th>Stan</th><th>Wynik</th></tr></thead><tbody>
+<div class="scroll"><table><thead><tr><th>{% translate "Czas" %}</th><th>{% translate "Polecenie" %}</th><th>{% translate "Stan" %}</th><th>{% translate "Wynik" %}</th></tr></thead><tbody>
 {% for c in commands %}<tr><td class="nw">{{ c.created_at|ago }}</td><td>{{ c.get_kind_display }}</td><td>{{ c.get_state_display }}</td><td class="muted">{% firstof c.result.error c.result.note %}</td></tr>{% endfor %}
 </tbody></table></div>
-{% else %}<p class="muted" style="margin:0">Nie wysłano jeszcze poleceń.</p>{% endif %}
+{% else %}<p class="muted" style="margin:0">{% translate "Nie wysłano jeszcze poleceń." %}</p>{% endif %}
 </section>
 
 {% elif tab == "ustawienia" %}
 <section class="card" aria-labelledby="ust-h">
-<div class="card-head"><h2 id="ust-h">Ustawienia urządzenia</h2></div>
+<div class="card-head"><h2 id="ust-h">{% translate "Ustawienia urządzenia" %}</h2></div>
 <form method="post">{% csrf_token %}
 <div class="form">
 <div class="field"><label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>{{ form.name }}{{ form.name.errors }}</div>
-<div class="field"><label for="{{ form.profile.id_for_label }}">{{ form.profile.label }}</label>{{ form.profile }}<span class="hint">Największa rozdzielczość filmów dla tego ekranu (większe serwer zmniejsza). Profile: Ustawienia → Profile wyświetlania.</span></div>
-<div class="field"><span class="flabel">{{ form.rotation.label }}</span><div class="seg" role="radiogroup" aria-label="Obrót obrazu">{% for radio in form.rotation %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></div>
+<div class="field"><label for="{{ form.profile.id_for_label }}">{{ form.profile.label }}</label>{{ form.profile }}<span class="hint">{% translate "Największa rozdzielczość filmów dla tego ekranu (większe serwer zmniejsza). Profile: Ustawienia → Profile wyświetlania." %}</span></div>
+<div class="field"><span class="flabel">{{ form.rotation.label }}</span><div class="seg" role="radiogroup" aria-label="{% translate 'Obrót obrazu' %}">{% for radio in form.rotation %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></div>
 <div class="field full"><span class="flabel">{{ form.groups.label }}</span><div class="checks">{% for cb in form.groups %}<label>{{ cb.tag }}{{ cb.choice_label }}</label>{% endfor %}</div></div>
 </div>
-<div class="form-actions"><button class="btn primary" type="submit">Zapisz zmiany</button></div>
+<div class="form-actions"><button class="btn primary" type="submit">{% translate "Zapisz zmiany" %}</button></div>
 </form>
 </section>
 <section class="card" aria-labelledby="wyc-h">
-<div class="card-head"><div><h2 id="wyc-h">Wycofaj ekran</h2><p class="muted" style="margin:4px 0 0">Ekran sam odinstaluje agenta (klucz, pobrane pliki, wpis NFS w /etc/fstab), zgłosi to serwerowi i zniknie z panelu razem ze swoimi wpisami harmonogramu i godzinami pracy. Odtwarzacz mpv zostaje na Pi.</p></div>
-{% if device.status == "active" and not retire_command %}<form method="post" action="{% url 'panel:device-retire' device.pk %}" data-confirm="Wycofać „{{ device.name }}”? Ekran odinstaluje agenta i zniknie z panelu.">{% csrf_token %}<button class="btn danger" type="submit">Wycofaj ekran</button></form>{% endif %}</div>
-{% if retire_command %}<div class="msg warning" style="margin-bottom:12px">Wycofanie czeka na ekran (zlecone {{ retire_command.created_at|ago }}). Jeśli ekran jest wyłączony albo już go nie ma, usuń go z panelu bez czekania.</div>{% endif %}
+<div class="card-head"><div><h2 id="wyc-h">{% translate "Wycofaj ekran" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Ekran sam odinstaluje agenta (klucz, pobrane pliki, wpis NFS w /etc/fstab), zgłosi to serwerowi i zniknie z panelu razem ze swoimi wpisami harmonogramu i godzinami pracy. Odtwarzacz mpv zostaje na Pi." %}</p></div>
+{% if device.status == "active" and not retire_command %}<form method="post" action="{% url 'panel:device-retire' device.pk %}" data-confirm="{% blocktranslate with name=device.name %}Wycofać „{{ name }}”? Ekran odinstaluje agenta i zniknie z panelu.{% endblocktranslate %}">{% csrf_token %}<button class="btn danger" type="submit">{% translate "Wycofaj ekran" %}</button></form>{% endif %}</div>
+{% if retire_command %}<div class="msg warning" style="margin-bottom:12px">{% blocktranslate with when=retire_command.created_at|ago %}Wycofanie czeka na ekran (zlecone {{ when }}). Jeśli ekran jest wyłączony albo już go nie ma, usuń go z panelu bez czekania.{% endblocktranslate %}</div>{% endif %}
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
-<form method="post" action="{% url 'panel:device-remove' device.pk %}" data-confirm="Usunąć „{{ device.name }}” z panelu bez udziału ekranu? Na Pi trzeba będzie odinstalować agenta ręcznie.">{% csrf_token %}<button class="btn sm" type="submit">Usuń z panelu bez czekania</button></form>
-<span class="hint">Gdy Pi jest wyłączone albo zepsute. Na działającym Pi agenta odinstalujesz poleceniem <code>sudo ekranis-uninstall</code>.</span>
+<form method="post" action="{% url 'panel:device-remove' device.pk %}" data-confirm="{% blocktranslate with name=device.name %}Usunąć „{{ name }}” z panelu bez udziału ekranu? Na Pi trzeba będzie odinstalować agenta ręcznie.{% endblocktranslate %}">{% csrf_token %}<button class="btn sm" type="submit">{% translate "Usuń z panelu bez czekania" %}</button></form>
+<span class="hint">{% blocktranslate %}Gdy Pi jest wyłączone albo zepsute. Na działającym Pi agenta odinstalujesz poleceniem <code>sudo ekranis-uninstall</code>.{% endblocktranslate %}</span>
 </div>
 </section>
 {% if device.status != "blocked" %}
 <section class="card">
-<div class="card-head"><div><h2>Zablokuj urządzenie</h2><p class="muted" style="margin:4px 0 0">Unieważnia klucz urządzenia i zamyka mu dostęp do plików. Żeby wróciło, trzeba je dodać od nowa.</p></div>
-<form method="post" action="{% url 'panel:device-block' device.pk %}" data-confirm="Zablokować „{{ device.name }}”?">{% csrf_token %}<button class="btn danger" type="submit">Zablokuj</button></form></div>
+<div class="card-head"><div><h2>{% translate "Zablokuj urządzenie" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Unieważnia klucz urządzenia i zamyka mu dostęp do plików. Żeby wróciło, trzeba je dodać od nowa." %}</p></div>
+<form method="post" action="{% url 'panel:device-block' device.pk %}" data-confirm="{% blocktranslate with name=device.name %}Zablokować „{{ name }}”?{% endblocktranslate %}">{% csrf_token %}<button class="btn danger" type="submit">{% translate "Zablokuj" %}</button></form></div>
 </section>
 {% endif %}
 
@@ -117,63 +118,63 @@
 <div class="cols">
 <div class="col-main">
 <section class="card" aria-labelledby="teraz-h">
-<div class="card-head"><h2 id="teraz-h">Na ekranie teraz</h2>
-<div class="actions"><span class="muted">{% if device.screenshot_at %}zrzut: {{ device.screenshot_at|ago }}{% else %}brak zrzutu{% endif %}</span>
-{% if device.status == "active" %}<form method="post" action="{% url 'panel:device-command' device.pk %}" class="inline">{% csrf_token %}<button class="btn sm" type="submit" name="kind" value="screenshot">Zrób zrzut teraz</button></form>{% endif %}</div></div>
+<div class="card-head"><h2 id="teraz-h">{% translate "Na ekranie teraz" %}</h2>
+<div class="actions"><span class="muted">{% if device.screenshot_at %}{% blocktranslate with when=device.screenshot_at|ago %}zrzut: {{ when }}{% endblocktranslate %}{% else %}{% translate "brak zrzutu" %}{% endif %}</span>
+{% if device.status == "active" %}<form method="post" action="{% url 'panel:device-command' device.pk %}" class="inline">{% csrf_token %}<button class="btn sm" type="submit" name="kind" value="screenshot">{% translate "Zrób zrzut teraz" %}</button></form>{% endif %}</div></div>
 <div class="preview">
-{% if device.screenshot_at %}<a href="{% url 'panel:device-screenshot' device.pk %}?v={{ device.screenshot_at|date:'U' }}" target="_blank" rel="noopener"><img class="shot" src="{% url 'panel:device-screenshot' device.pk %}?v={{ device.screenshot_at|date:'U' }}" alt="Zrzut ekranu {{ device.name }} z {{ device.screenshot_at|date:'d.m H:i' }}"></a>
-{% else %}<div class="screen {% if device.rotation == 90 or device.rotation == 270 %}portrait{% else %}landscape{% endif %}" role="img" aria-label="Co gra: {{ playing|default:'nic' }}">{{ playing|default:"—" }}</div>{% endif %}
+{% if device.screenshot_at %}<a href="{% url 'panel:device-screenshot' device.pk %}?v={{ device.screenshot_at|date:'U' }}" target="_blank" rel="noopener"><img class="shot" src="{% url 'panel:device-screenshot' device.pk %}?v={{ device.screenshot_at|date:'U' }}" alt="{% blocktranslate with name=device.name when=device.screenshot_at|date:'d.m H:i' %}Zrzut ekranu {{ name }} z {{ when }}{% endblocktranslate %}"></a>
+{% else %}{% translate "nic" as nothing %}<div class="screen {% if device.rotation == 90 or device.rotation == 270 %}portrait{% else %}landscape{% endif %}" role="img" aria-label="{% blocktranslate with what=playing|default:nothing %}Co gra: {{ what }}{% endblocktranslate %}">{{ playing|default:"—" }}</div>{% endif %}
 <div class="now">
-<span class="muted">Playlista</span>
+<span class="muted">{% translate "Playlista" %}</span>
 <span class="big">{{ status.playing.playlist|default:"—" }}</span>
 <dl class="kv">
-<dt>Odtwarzacz</dt><dd>{% if playback.state == "playing" %}gra{% elif playback.state == "idle" %}bezczynny{% elif playback.state == "unavailable" %}nie odpowiada{% else %}brak danych{% endif %}</dd>
-<dt>Harmonogram</dt><dd>{% if current %}{{ current.playlist.name }} · priorytet {{ current.priority }} · {{ current|hours_label }}{% else %}nic nie obowiązuje teraz{% endif %}</dd>
-<dt>Co gra</dt><dd>{{ playing|default:"—" }}</dd>
-<dt>Obrót</dt><dd>{{ device.get_rotation_display }}</dd>
-{% if device.screenshot_brightness is not None %}<dt>Jasność zrzutu</dt><dd>{{ device.screenshot_brightness|floatformat:0 }} / 255</dd>{% endif %}
-<dt>Grupy</dt><dd>{% for g in device.groups.all %}<span class="chipg">{{ g }}</span> {% empty %}—{% endfor %}</dd>
+<dt>{% translate "Odtwarzacz" %}</dt><dd>{% if playback.state == "playing" %}{% translate "gra" %}{% elif playback.state == "idle" %}{% translate "bezczynny" %}{% elif playback.state == "unavailable" %}{% translate "nie odpowiada" %}{% else %}{% translate "brak danych" %}{% endif %}</dd>
+<dt>{% translate "Harmonogram" %}</dt><dd>{% if current %}{{ current.playlist.name }} · {% blocktranslate with priority=current.priority %}priorytet {{ priority }}{% endblocktranslate %} · {{ current|hours_label }}{% else %}{% translate "nic nie obowiązuje teraz" %}{% endif %}</dd>
+<dt>{% translate "Co gra" %}</dt><dd>{{ playing|default:"—" }}</dd>
+<dt>{% translate "Obrót" %}</dt><dd>{{ device.get_rotation_display }}</dd>
+{% if device.screenshot_brightness is not None %}<dt>{% translate "Jasność zrzutu" %}</dt><dd>{{ device.screenshot_brightness|floatformat:0 }} / 255</dd>{% endif %}
+<dt>{% translate "Grupy" %}</dt><dd>{% for g in device.groups.all %}<span class="chipg">{{ g }}</span> {% empty %}—{% endfor %}</dd>
 </dl>
 </div>
 </div>
 </section>
 <section class="card" aria-labelledby="stan-h">
-<div class="card-head"><h2 id="stan-h">Stan urządzenia</h2><span class="muted">raport: {{ device.last_seen|ago }}</span></div>
+<div class="card-head"><h2 id="stan-h">{% translate "Stan urządzenia" %}</h2><span class="muted">{% blocktranslate with when=device.last_seen|ago %}raport: {{ when }}{% endblocktranslate %}</span></div>
 <div class="stats">
-<div class="stat"><span class="muted">Temperatura</span><span class="stat-num">{% if system.temp_c is not None %}{{ system.temp_c|floatformat:0 }} °C{% else %}—{% endif %}</span></div>
-<div class="stat"><span class="muted">Obciążenie CPU</span><span class="stat-num">{% if system.load is not None %}{{ system.load|floatformat:2 }}{% else %}—{% endif %}</span><span class="muted">średnia 1 min</span></div>
-<div class="stat"><span class="muted">Pamięć RAM</span><span class="stat-num">{% if system.ram_used_pct is not None %}{{ system.ram_used_pct|floatformat:0 }}%{% else %}—{% endif %}</span><span class="muted">zajęte</span></div>
-<div class="stat"><span class="muted">Wolne miejsce</span><span class="stat-num">{% if system.disk_free_pct is not None %}{{ system.disk_free_pct|floatformat:0 }}%{% else %}—{% endif %}</span></div>
-<div class="stat"><span class="muted">Zasilanie</span><span class="stat-num">{% if system.throttled %}{% if system.throttled.undervoltage_now %}Za niskie{% else %}OK{% endif %}{% else %}—{% endif %}</span><span class="muted">{% if system.throttled.undervoltage_since_boot %}był niedobór od startu{% elif system.throttled %}bez niedoboru napięcia{% else %}brak odczytu{% endif %}</span></div>
-<div class="stat"><span class="muted">Czas pracy</span><span class="stat-num">{% if system.uptime %}{% widthratio system.uptime 86400 1 %} dni{% else %}—{% endif %}</span><span class="muted">od restartu</span></div>
-<div class="stat"><span class="muted">HDMI</span><span class="stat-num">{% if system.hdmi %}{% if "connected" in system.hdmi.values %}Podłączone{% else %}Odłączone{% endif %}{% else %}—{% endif %}</span></div>
-<div class="stat"><span class="muted">Usługa odtwarzacza</span><span class="stat-num">{{ system.services|get_item:"ekranis-player"|default:"—" }}</span></div>
+<div class="stat"><span class="muted">{% translate "Temperatura" %}</span><span class="stat-num">{% if system.temp_c is not None %}{{ system.temp_c|floatformat:0 }} °C{% else %}—{% endif %}</span></div>
+<div class="stat"><span class="muted">{% translate "Obciążenie CPU" %}</span><span class="stat-num">{% if system.load is not None %}{{ system.load|floatformat:2 }}{% else %}—{% endif %}</span><span class="muted">{% translate "średnia 1 min" %}</span></div>
+<div class="stat"><span class="muted">{% translate "Pamięć RAM" %}</span><span class="stat-num">{% if system.ram_used_pct is not None %}{{ system.ram_used_pct|floatformat:0 }}%{% else %}—{% endif %}</span><span class="muted">{% translate "zajęte" %}</span></div>
+<div class="stat"><span class="muted">{% translate "Wolne miejsce" %}</span><span class="stat-num">{% if system.disk_free_pct is not None %}{{ system.disk_free_pct|floatformat:0 }}%{% else %}—{% endif %}</span></div>
+<div class="stat"><span class="muted">{% translate "Zasilanie" %}</span><span class="stat-num">{% if system.throttled %}{% if system.throttled.undervoltage_now %}{% translate "Za niskie" %}{% else %}OK{% endif %}{% else %}—{% endif %}</span><span class="muted">{% if system.throttled.undervoltage_since_boot %}{% translate "był niedobór od startu" %}{% elif system.throttled %}{% translate "bez niedoboru napięcia" %}{% else %}{% translate "brak odczytu" %}{% endif %}</span></div>
+<div class="stat"><span class="muted">{% translate "Czas pracy" %}</span><span class="stat-num">{% if system.uptime %}{% widthratio system.uptime 86400 1 as uptime_days %}{% blocktranslate count n=uptime_days|add:0 %}{{ n }} dzień{% plural %}{{ n }} dni{% endblocktranslate %}{% else %}—{% endif %}</span><span class="muted">{% translate "od restartu" %}</span></div>
+<div class="stat"><span class="muted">HDMI</span><span class="stat-num">{% if system.hdmi %}{% if "connected" in system.hdmi.values %}{% translate "Podłączone" %}{% else %}{% translate "Odłączone" %}{% endif %}{% else %}—{% endif %}</span></div>
+<div class="stat"><span class="muted">{% translate "Usługa odtwarzacza" %}</span><span class="stat-num">{{ system.services|get_item:"ekranis-player"|default:"—" }}</span></div>
 </div>
 </section>
 </div>
 <div class="col-side">
 <section class="card" aria-labelledby="info-h">
-<div class="card-head"><h2 id="info-h">Informacje</h2></div>
+<div class="card-head"><h2 id="info-h">{% translate "Informacje" %}</h2></div>
 <dl class="kv">
-<dt>Numer seryjny</dt><dd class="mono">{{ device.serial }}</dd>
+<dt>{% translate "Numer seryjny" %}</dt><dd class="mono">{{ device.serial }}</dd>
 <dt>MAC</dt><dd class="mono">{{ device.mac|default:"—" }}</dd>
-<dt>Adres IP</dt><dd class="mono">{{ device.last_ip|default:"—" }}</dd>
-<dt>Hostname</dt><dd class="mono">{{ device.hostname|default:"—" }}</dd>
-<dt>Model</dt><dd>{{ device.model|default:"—" }}</dd>
-<dt>System</dt><dd>{{ device.os_version|default:"—" }}</dd>
-<dt>Agent</dt><dd>{{ device.agent_version|default:"—" }}{% if agent_outdated %} <span class="pill warn"><span class="dot"></span>dostępna {{ agent_available }}</span>{% endif %}</dd>
-<dt>Dodano</dt><dd>{{ device.created_at|date:"d.m.Y H:i" }}</dd>
-<dt>Zaakceptowano</dt><dd>{{ device.approved_at|date:"d.m.Y H:i"|default:"—" }}</dd>
+<dt>{% translate "Adres IP" %}</dt><dd class="mono">{{ device.last_ip|default:"—" }}</dd>
+<dt>{% translate "Hostname" %}</dt><dd class="mono">{{ device.hostname|default:"—" }}</dd>
+<dt>{% translate "Model" %}</dt><dd>{{ device.model|default:"—" }}</dd>
+<dt>{% translate "System" %}</dt><dd>{{ device.os_version|default:"—" }}</dd>
+<dt>{% translate "Agent" %}</dt><dd>{{ device.agent_version|default:"—" }}{% if agent_outdated %} <span class="pill warn"><span class="dot"></span>{% blocktranslate %}dostępna {{ agent_available }}{% endblocktranslate %}</span>{% endif %}</dd>
+<dt>{% translate "Dodano" %}</dt><dd>{{ device.created_at|date:"d.m.Y H:i" }}</dd>
+<dt>{% translate "Zaakceptowano" %}</dt><dd>{{ device.approved_at|date:"d.m.Y H:i"|default:"—" }}</dd>
 </dl>
 </section>
 <section class="card" aria-labelledby="sync-h">
-<div class="card-head"><h2 id="sync-h">Synchronizacja</h2>
-{% if sync_ok is True %}<span class="pill ok"><span class="dot"></span>Zgodna</span>{% elif sync_ok is False %}<span class="pill info"><span class="dot"></span>W toku</span>{% endif %}</div>
+<div class="card-head"><h2 id="sync-h">{% translate "Synchronizacja" %}</h2>
+{% if sync_ok is True %}<span class="pill ok"><span class="dot"></span>{% translate "Zgodna" %}</span>{% elif sync_ok is False %}<span class="pill info"><span class="dot"></span>{% translate "W toku" %}</span>{% endif %}</div>
 <dl class="kv">
-<dt>Manifest</dt><dd class="mono">{{ device.manifest_version_reported|default:"—" }}</dd>
-<dt>Ostatnio</dt><dd>{% if sync.complete %}komplet{% elif sync %}brakuje {{ sync.missing }} plików{% else %}—{% endif %}</dd>
-<dt>Źródła</dt><dd>{% for k, v in sync.sources.items %}{{ k|upper }}: {{ v }} {% empty %}—{% endfor %}</dd>
-{% if sync.errors %}<dt>Błędy</dt><dd class="muted">{{ sync.errors|join:"; " }}</dd>{% endif %}
+<dt>{% translate "Manifest" %}</dt><dd class="mono">{{ device.manifest_version_reported|default:"—" }}</dd>
+<dt>{% translate "Ostatnio" %}</dt><dd>{% if sync.complete %}{% translate "komplet" %}{% elif sync %}{% blocktranslate count n=sync.missing|default:0 %}brakuje {{ n }} pliku{% plural %}brakuje {{ n }} plików{% endblocktranslate %}{% else %}—{% endif %}</dd>
+<dt>{% translate "Źródła" %}</dt><dd>{% for k, v in sync.sources.items %}{{ k|upper }}: {{ v }} {% empty %}—{% endfor %}</dd>
+{% if sync.errors %}<dt>{% translate "Błędy" %}</dt><dd class="muted">{{ sync.errors|join:"; " }}</dd>{% endif %}
 </dl>
 </section>
 </div>

@@ -11,9 +11,12 @@ Okna trafiają do manifestu, a o wygaszaniu decyduje agent na ekranie (działa t
 
 from dataclasses import dataclass
 
+from django.utils.translation import gettext as _, gettext_lazy
+
 from .models import DisplayHours
 
-DAY_NAMES = ["pn", "wt", "śr", "czw", "pt", "sb", "nd"]
+DAY_NAMES = [gettext_lazy("pn"), gettext_lazy("wt"), gettext_lazy("śr"), gettext_lazy("czw"), gettext_lazy("pt"),
+             gettext_lazy("sb"), gettext_lazy("nd")]
 
 
 @dataclass
@@ -29,12 +32,12 @@ class Effective:
 def days_label(days):
     days = "".join(sorted(set(days)))
     if days == "0123456":
-        return "codziennie"
+        return _("codziennie")
     if days == "01234":
-        return "pn–pt"
+        return _("pn–pt")
     if days == "56":
-        return "sb–nd"
-    return ", ".join(DAY_NAMES[int(d)] for d in days)
+        return _("sb–nd")
+    return ", ".join(str(DAY_NAMES[int(d)]) for d in days)
 
 
 def window_label(window):

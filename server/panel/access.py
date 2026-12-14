@@ -10,6 +10,7 @@ from functools import wraps
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.utils.translation import gettext as _
 
 ADMIN_GROUP = "Administratorzy"
 OPERATOR_GROUP = "Operatorzy treści"
@@ -27,10 +28,10 @@ def can_use_panel(user):
 
 def role_name(user):
     if is_admin(user):
-        return "Administrator"
+        return _("Administrator")
     if can_use_panel(user):
-        return "Operator treści"
-    return "Brak dostępu"
+        return _("Operator treści")
+    return _("Brak dostępu")
 
 
 def panel_view(admin=False):
@@ -40,9 +41,9 @@ def panel_view(admin=False):
         @wraps(view)
         def wrapper(request, *args, **kwargs):
             if not can_use_panel(request.user):
-                raise PermissionDenied("Brak dostępu do panelu.")
+                raise PermissionDenied(_("Brak dostępu do panelu."))
             if admin and not is_admin(request.user):
-                raise PermissionDenied("Ta część panelu jest tylko dla administratorów.")
+                raise PermissionDenied(_("Ta część panelu jest tylko dla administratorów."))
             return view(request, *args, **kwargs)
 
         return login_required(wrapper, login_url="panel:login")

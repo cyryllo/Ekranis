@@ -1,34 +1,34 @@
-{% extends "panel/base.html" %}{% load panel_tags %}
+{% extends "panel/base.html" %}{% load panel_tags i18n %}
 {% block main_attrs %} data-autorefresh="60"{% endblock %}
-{% block title %}Harmonogram{% endblock %}
+{% block title %}{% translate "Harmonogram" %}{% endblock %}
 {% block header %}
 <header class="top">
-<div><div class="crumb">Treści</div><h1>Harmonogram</h1></div>
-{% if can_add %}<div class="actions"><a class="btn primary" href="{% url 'panel:schedule-new' %}?cel={{ target_key }}">{% include "panel/_icon.html" with name="plus" %}Nowy wpis</a></div>{% endif %}
+<div><div class="crumb">{% translate "Treści" %}</div><h1>{% translate "Harmonogram" %}</h1></div>
+{% if can_add %}<div class="actions"><a class="btn primary" href="{% url 'panel:schedule-new' %}?cel={{ target_key }}">{% include "panel/_icon.html" with name="plus" %}{% translate "Nowy wpis" %}</a></div>{% endif %}
 </header>
 {% endblock %}
 {% block content %}
 <div class="toolbar">
 <form method="get" style="display:flex;align-items:center;gap:8px">
 <input type="hidden" name="tydzien" value="{{ this_week }}">
-<label class="muted" style="display:flex;align-items:center;gap:8px">Pokaż dla
+<label class="muted" style="display:flex;align-items:center;gap:8px">{% translate "Pokaż dla" %}
 <select class="select" name="cel" onchange="this.form.submit()" style="height:38px">
-<optgroup label="Grupy">{% for g in groups %}<option value="g{{ g.pk }}"{% if kind == "group" and target.pk == g.pk %} selected{% endif %}>{{ g }}</option>{% endfor %}</optgroup>
-<optgroup label="Urządzenia">{% for d in devices %}<option value="d{{ d.pk }}"{% if kind == "device" and target.pk == d.pk %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</optgroup>
+<optgroup label="{% translate 'Grupy' %}">{% for g in groups %}<option value="g{{ g.pk }}"{% if kind == "group" and target.pk == g.pk %} selected{% endif %}>{{ g }}</option>{% endfor %}</optgroup>
+<optgroup label="{% translate 'Urządzenia' %}">{% for d in devices %}<option value="d{{ d.pk }}"{% if kind == "device" and target.pk == d.pk %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</optgroup>
 </select></label>
-<noscript><button class="btn sm" type="submit">Pokaż</button></noscript>
+<noscript><button class="btn sm" type="submit">{% translate "Pokaż" %}</button></noscript>
 </form>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-<a class="iconbtn boxed" href="?cel={{ target_key }}&amp;tydzien={{ prev_week }}" aria-label="Poprzedni tydzień">{% include "panel/_icon.html" with name="left" %}</a>
+<a class="iconbtn boxed" href="?cel={{ target_key }}&amp;tydzien={{ prev_week }}" aria-label="{% translate 'Poprzedni tydzień' %}">{% include "panel/_icon.html" with name="left" %}</a>
 <span class="week">{{ week_label }}</span>
-<a class="iconbtn boxed" href="?cel={{ target_key }}&amp;tydzien={{ next_week }}" aria-label="Następny tydzień">{% include "panel/_icon.html" with name="right" %}</a>
-<a class="btn sm" href="?cel={{ target_key }}">Dziś</a>
+<a class="iconbtn boxed" href="?cel={{ target_key }}&amp;tydzien={{ next_week }}" aria-label="{% translate 'Następny tydzień' %}">{% include "panel/_icon.html" with name="right" %}</a>
+<a class="btn sm" href="?cel={{ target_key }}">{% translate "Dziś" %}</a>
 </div>
 </div>
 
 {% if target %}
 <div class="cols">
-<section class="card col-main" aria-label="Kalendarz tygodnia" style="padding:16px">
+<section class="card col-main" aria-label="{% translate 'Kalendarz tygodnia' %}" style="padding:16px">
 <div class="calscroll">
 <div class="calgrid">
 <div class="dayhead"></div>
@@ -36,48 +36,48 @@
 <div class="hours" style="height:{{ grid_height }}px">{% for h in hours %}<span class="hour" style="top:{{ h.top }}px">{{ h.label }}</span>{% endfor %}</div>
 {% for day in days %}
 <div class="day" style="height:{{ grid_height }}px">
-{% for b in day.blocks %}<a class="ev{% if b.sel %} sel{% endif %}" href="?cel={{ target_key }}&amp;tydzien={{ this_week }}&amp;wpis={{ b.s.pk }}" style="top:{{ b.top }}px;height:{{ b.height }}px;left:{{ b.left }}px;background:{{ b.color }}">{{ b.s.playlist.name }}<span>{{ b.s|hours_label }} · prio {{ b.s.priority }}</span></a>{% endfor %}
-{% if day.today and now_top is not None %}<div class="nowline" style="top:{{ now_top }}px" role="img" aria-label="Teraz"></div>{% endif %}
+{% for b in day.blocks %}<a class="ev{% if b.sel %} sel{% endif %}" href="?cel={{ target_key }}&amp;tydzien={{ this_week }}&amp;wpis={{ b.s.pk }}" style="top:{{ b.top }}px;height:{{ b.height }}px;left:{{ b.left }}px;background:{{ b.color }}">{{ b.s.playlist.name }}<span>{{ b.s|hours_label }} · {% blocktranslate with priority=b.s.priority %}prio {{ priority }}{% endblocktranslate %}</span></a>{% endfor %}
+{% if day.today and now_top is not None %}<div class="nowline" style="top:{{ now_top }}px" role="img" aria-label="{% translate 'Teraz' %}"></div>{% endif %}
 </div>
 {% endfor %}
 </div>
 </div>
 <div class="legend">
-{% for l in legend %}<span><i class="sw" style="background:{{ l.color }}"></i>{{ l.name }}</span>{% empty %}<span>Brak wpisów dla {{ target }}.</span>{% endfor %}
-<span style="margin-left:auto">Cała doba. Wyższy priorytet przykrywa niższy.</span>
+{% for l in legend %}<span><i class="sw" style="background:{{ l.color }}"></i>{{ l.name }}</span>{% empty %}<span>{% blocktranslate %}Brak wpisów dla {{ target }}.{% endblocktranslate %}</span>{% endfor %}
+<span style="margin-left:auto">{% translate "Cała doba. Wyższy priorytet przykrywa niższy." %}</span>
 </div>
 </section>
 
 <aside class="col-side">
 {% if selected %}
 <section class="card">
-<div class="muted">Wybrany wpis</div>
+<div class="muted">{% translate "Wybrany wpis" %}</div>
 <h2 style="font-size:19px;margin:4px 0 14px">{{ selected.playlist.name }}</h2>
 <dl class="kv">
-<dt>Playlista</dt><dd><a href="{% url 'panel:playlist-detail' selected.playlist_id %}">{{ selected.playlist.name }}</a></dd>
-<dt>Dla</dt><dd>{% if selected.group %}{{ selected.group }}{% if selected_inherited %} (dziedziczone){% endif %}{% else %}{{ selected.device.name }}{% endif %}</dd>
-<dt>Dni</dt><dd>{{ selected.days|days_label }}</dd>
-<dt>Godziny</dt><dd>{{ selected|hours_label }}</dd>
-<dt>Okres</dt><dd>{% if selected.date_from or selected.date_to %}{{ selected.date_from|date:"d.m.Y"|default:"…" }} – {{ selected.date_to|date:"d.m.Y"|default:"…" }}{% else %}bez końca{% endif %}</dd>
-<dt>Priorytet</dt><dd>{{ selected.priority }}</dd>
-<dt>Stan</dt><dd>{% if not selected.enabled %}<span class="pill off"><span class="dot"></span>Wyłączony</span>{% elif selected_active %}<span class="pill ok"><span class="dot"></span>Obowiązuje teraz</span>{% else %}<span class="pill off"><span class="dot"></span>Nie obowiązuje teraz</span>{% endif %}</dd>
+<dt>{% translate "Playlista" %}</dt><dd><a href="{% url 'panel:playlist-detail' selected.playlist_id %}">{{ selected.playlist.name }}</a></dd>
+<dt>{% translate "Dla" %}</dt><dd>{% if selected.group %}{{ selected.group }}{% if selected_inherited %} {% translate "(dziedziczone)" %}{% endif %}{% else %}{{ selected.device.name }}{% endif %}</dd>
+<dt>{% translate "Dni" %}</dt><dd>{{ selected.days|days_label }}</dd>
+<dt>{% translate "Godziny" %}</dt><dd>{{ selected|hours_label }}</dd>
+<dt>{% translate "Okres" %}</dt><dd>{% if selected.date_from or selected.date_to %}{{ selected.date_from|date:"d.m.Y"|default:"…" }} – {{ selected.date_to|date:"d.m.Y"|default:"…" }}{% else %}{% translate "bez końca" %}{% endif %}</dd>
+<dt>{% translate "Priorytet" %}</dt><dd>{{ selected.priority }}</dd>
+<dt>{% translate "Stan" %}</dt><dd>{% if not selected.enabled %}<span class="pill off"><span class="dot"></span>{% translate "Wyłączony" context "wpis harmonogramu" %}</span>{% elif selected_active %}<span class="pill ok"><span class="dot"></span>{% translate "Obowiązuje teraz" %}</span>{% else %}<span class="pill off"><span class="dot"></span>{% translate "Nie obowiązuje teraz" %}</span>{% endif %}</dd>
 </dl>
-{% if selected_conflicts %}<div class="msg warning" style="margin-top:14px">{% if selected_conflicts.hidden_by %}<b>Może nie grać.</b> Ten sam priorytet {{ selected.priority }} i wcześniej dodany: {% for c in selected_conflicts.hidden_by %}<a href="?cel={{ target_key }}&amp;wpis={{ c.pk }}">{{ c.playlist.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}. Wygrywa wpis dodany wcześniej; ustaw wyższy priorytet, jeśli ten ma być widoczny.{% endif %}{% if selected_conflicts.hides %}{% if selected_conflicts.hidden_by %}<br>{% endif %}<b>Przykrywa</b> wpisy z tym samym priorytetem: {% for c in selected_conflicts.hides %}<a href="?cel={{ target_key }}&amp;wpis={{ c.pk }}">{{ c.playlist.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}</div>{% endif %}
+{% if selected_conflicts %}<div class="msg warning" style="margin-top:14px">{% if selected_conflicts.hidden_by %}<b>{% translate "Może nie grać." %}</b> {% blocktranslate with priority=selected.priority %}Ten sam priorytet {{ priority }} i wcześniej dodany:{% endblocktranslate %} {% for c in selected_conflicts.hidden_by %}<a href="?cel={{ target_key }}&amp;wpis={{ c.pk }}">{{ c.playlist.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}. {% translate "Wygrywa wpis dodany wcześniej; ustaw wyższy priorytet, jeśli ten ma być widoczny." %}{% endif %}{% if selected_conflicts.hides %}{% if selected_conflicts.hidden_by %}<br>{% endif %}{% blocktranslate %}<b>Przykrywa</b> wpisy z tym samym priorytetem:{% endblocktranslate %} {% for c in selected_conflicts.hides %}<a href="?cel={{ target_key }}&amp;wpis={{ c.pk }}">{{ c.playlist.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}</div>{% endif %}
 {% if selected_editable %}<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-<a class="btn sm primary" href="{% url 'panel:schedule-edit' selected.pk %}">{% include "panel/_icon.html" with name="edit" %}Edytuj</a>
-<form method="post" action="{% url 'panel:schedule-delete' selected.pk %}" data-confirm="Usunąć ten wpis z harmonogramu?">{% csrf_token %}<button class="btn sm danger" type="submit">Usuń</button></form>
-</div>{% else %}<p class="hint" style="margin:16px 0 0">Wpis dla grupy spoza Twojego zakresu: możesz go tylko oglądać. Żeby pokazać coś innego, dodaj własny wpis z wyższym priorytetem.</p>{% endif %}
+<a class="btn sm primary" href="{% url 'panel:schedule-edit' selected.pk %}">{% include "panel/_icon.html" with name="edit" %}{% translate "Edytuj" %}</a>
+<form method="post" action="{% url 'panel:schedule-delete' selected.pk %}" data-confirm="{% translate 'Usunąć ten wpis z harmonogramu?' %}">{% csrf_token %}<button class="btn sm danger" type="submit">{% translate "Usuń" %}</button></form>
+</div>{% else %}<p class="hint" style="margin:16px 0 0">{% blocktranslate trimmed %}Wpis dla grupy spoza Twojego zakresu: możesz go tylko oglądać. Żeby pokazać coś innego, dodaj własny wpis z wyższym priorytetem.{% endblocktranslate %}</p>{% endif %}
 </section>
 {% else %}
-<section class="card"><div class="empty" style="padding:12px"><b>Brak wpisów</b>Dodaj playlistę do harmonogramu dla {{ target }}.</div></section>
+<section class="card"><div class="empty" style="padding:12px"><b>{% translate "Brak wpisów" %}</b>{% blocktranslate %}Dodaj playlistę do harmonogramu dla {{ target }}.{% endblocktranslate %}</div></section>
 {% endif %}
 <section class="card">
-<h2 style="font-size:16px;margin-bottom:8px">Jak działa priorytet</h2>
-<p class="muted" style="margin:0;line-height:1.5">Gdy kilka wpisów obowiązuje naraz, gra ten z wyższym priorytetem. Wpis dla urządzenia i wpis dla grupy traktujemy tak samo, liczy się tylko priorytet. Przy równym priorytecie gra wpis dodany wcześniej, a panel ostrzega o takim nakładaniu się. Wpis bez godzin obowiązuje przez cały dzień.</p>
+<h2 style="font-size:16px;margin-bottom:8px">{% translate "Jak działa priorytet" %}</h2>
+<p class="muted" style="margin:0;line-height:1.5">{% blocktranslate trimmed %}Gdy kilka wpisów obowiązuje naraz, gra ten z wyższym priorytetem. Wpis dla urządzenia i wpis dla grupy traktujemy tak samo, liczy się tylko priorytet. Przy równym priorytecie gra wpis dodany wcześniej, a panel ostrzega o takim nakładaniu się. Wpis bez godzin obowiązuje przez cały dzień.{% endblocktranslate %}</p>
 </section>
 </aside>
 </div>
 {% else %}
-<section class="card"><div class="empty"><b>Najpierw dodaj grupę albo urządzenie</b>Harmonogram przypisuje playlisty do grup i ekranów.</div></section>
+<section class="card"><div class="empty"><b>{% translate "Najpierw dodaj grupę albo urządzenie" %}</b>{% translate "Harmonogram przypisuje playlisty do grup i ekranów." %}</div></section>
 {% endif %}
 {% endblock %}

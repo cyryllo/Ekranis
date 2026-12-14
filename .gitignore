@@ -7,6 +7,8 @@ venv/
 server/db.sqlite3
 server/var/
 server/staticfiles/
+# tłumaczenia kompilowane z .po (manage.py update_translations, budowa obrazu)
+server/locale/**/*.mo
 
 # agent
 agent/dev/var/

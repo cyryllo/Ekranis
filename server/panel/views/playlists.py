@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.db.models import Max, Q
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from devices.models import Device
@@ -57,7 +58,8 @@ def editable_playlist(request, pk):
     """Playlista do zmiany; poza zakresem użytkownika (gra też na cudzych ekranach): odmowa."""
     playlist = get_object_or_404(Playlist, pk=pk)
     if not request_scope(request).playlist_ok(playlist):
-        raise PermissionDenied("Ta playlista gra też na ekranach spoza Twoich grup. Zmienić ją może administrator.")
+        raise PermissionDenied(
+            _("Ta playlista gra też na ekranach spoza Twoich grup. Zmienić ją może administrator."))
     return playlist
 
 
@@ -124,7 +126,8 @@ def playlist_create(request):
     if form.is_valid():
         playlist = form.save()
         audit(request, "utworzenie", "playlist", playlist)
-        messages.success(request, f"Utworzono playlistę „{playlist.name}”. Dodaj do niej materiały z biblioteki.")
+        messages.success(request, _("Utworzono playlistę „%(name)s”. Dodaj do niej materiały z biblioteki.")
+                         % {"name": playlist.name})
         return redirect("panel:playlist-detail", pk=playlist.pk)
     messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
     return redirect("panel:playlists")
@@ -138,7 +141,7 @@ def playlist_edit(request, pk):
     if form.is_valid():
         form.save()
         audit(request, "zmiana", "playlist", playlist, details=changes(form))
-        messages.success(request, "Zapisano playlistę.")
+        messages.success(request, _("Zapisano playlistę."))
     else:
         messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
     return redirect("panel:playlist-detail", pk=pk)
@@ -153,7 +156,8 @@ def playlist_delete(request, pk):
     playlist.delete()
     audit(request, "usunięcie", "playlist", object_id=pk, object_repr=name,
           details=f"usunięte wpisy harmonogramu: {schedules}")
-    messages.success(request, f"Usunięto playlistę „{name}” razem z jej wpisami w harmonogramie.")
+    messages.success(request,
+                     _("Usunięto playlistę „%(name)s” razem z jej wpisami w harmonogramie.") % {"name": name})
     return redirect("panel:playlists")
 
 
@@ -214,7 +218,7 @@ def playlist_item_duration(request, pk, item_id):
         item.duration = int(raw)
     else:
         if not is_htmx(request):
-            messages.error(request, "Czas musi być liczbą sekund od 1 do 3600.")
+            messages.error(request, _("Czas musi być liczbą sekund od 1 do 3600."))
         return _editor_response(request, playlist)
     item.save(update_fields=["duration"])
     playlist.save(update_fields=["updated_at"])
