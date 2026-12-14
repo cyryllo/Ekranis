@@ -58,10 +58,30 @@ jobs:
           cache: pip
           cache-dependency-path: server/requirements.txt
       - name: Zależności
-        run: pip install -r server/requirements.txt
+        run: |
+          pip install -r server/requirements.txt
+          pip freeze
+          command -v ffmpeg ffprobe soffice pdftoppm gpg dpkg-deb || true
       - name: Testy serwera
         working-directory: server
-        run: python manage.py test --noinput
+        run: |
+          set -o pipefail
+          python manage.py test --noinput 2>&1 | tee "$RUNNER_TEMP/testy-serwera.log"
+      - name: Błędy testów jako adnotacje
+        if: failure()
+        run: |
+          # Nazwa testu i ostatnie linie śladu jako adnotacja (widoczna na stronie przebiegu i w PR).
+          python - "$RUNNER_TEMP/testy-serwera.log" <<'PY'
+          import re, sys
+          text = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+          for block in re.split(r"\n={50,}\n", text):
+              head = re.match(r"(ERROR|FAIL): (.+)", block)
+              if head:
+                  tail = [line for line in block.splitlines()[1:] if line.strip() and not line.startswith("---") and not set(line.strip()) <= set("^~")][-12:]
+                  message = "%0A".join(line.replace("%", "%25") for line in tail)
+                  title = f"{head.group(1)} {head.group(2)}".replace("%", "%25").replace(":", "%3A").replace(",", "%2C")
+                  print(f"::error title={title}::{message}")
+          PY
       - name: Tłumaczenia kompletne
         working-directory: server
         run: python manage.py update_translations --check
