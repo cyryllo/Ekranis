@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+# Ekranis za reverse proxy (Nginx Proxy Manager, Apache, nginx, Caddy): proxy obsługuje HTTPS i certyfikat,
+# wbudowany nginx słucha tylko HTTP. Włączenie w deploy/.env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml
+# Opis i przykładowe konfiguracje proxy: docs/serwer-instalacja.md (punkt 3). Wymaga Docker Compose 2.24+.
+
+services:
+  nginx:
+    # Port HTTP dla proxy; domyślnie tylko lokalnie (proxy na tej samej maszynie). Proxy na innej maszynie:
+    # EKRANIS_HTTP_BIND=0.0.0.0 i zapora wpuszczająca na ten port tylko proxy.
+    ports: !override
+      - "${EKRANIS_HTTP_BIND:-127.0.0.1}:${EKRANIS_HTTP_PORT:-8080}:80"
+    environment:
+      # Skąd przychodzi proxy (adres albo podsieć); tylko od niego nginx przyjmuje adres klienta z X-Forwarded-For.
+      # Domyślnie sieci Dockera: proxy na tej samej maszynie łączy się przez bramkę Dockera.
+      EKRANIS_TRUSTED_PROXY: ${EKRANIS_TRUSTED_PROXY:-172.16.0.0/12}
+    volumes:
+      - ./nginx/ekranis-proxy.conf.template:/etc/nginx/templates/default.conf.template:ro

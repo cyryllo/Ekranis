@@ -27,6 +27,7 @@ from urllib.parse import urlparse
 SOURCES = Path("/etc/apt/sources.list.d/ekranis.sources")
 KEYRING = Path("/usr/share/keyrings/ekranis-archive-keyring.gpg")
 CA_FILE = Path("/etc/apt/ekranis-ca.crt")
+SYSTEM_BUNDLE = Path("/etc/ssl/certs/ca-certificates.crt")
 APT_CONF = Path("/etc/apt/apt.conf.d/60ekranis")
 IDENTITY = Path("/etc/ekranis/device.json")
 IDENTITY_CA = Path("/etc/ekranis/ca.pem")
@@ -82,7 +83,10 @@ def main(argv):
                   "Ekranis repository: no server address (device not enrolled, no enrollment file)."))
         return 0
     server = server.rstrip("/")
-    context = ssl.create_default_context(cadata=ca_pem) if ca_pem else ssl.create_default_context()
+    # Systemowe urzędy i wewnętrzne CA serwera (jak agent): działa z certyfikatem z make-certs.sh i z reverse proxy.
+    context = ssl.create_default_context()
+    if ca_pem:
+        context.load_verify_locations(cadata=ca_pem)
     try:
         with urllib.request.urlopen(f"{server}/apt/ekranis-archive-keyring.gpg", timeout=30, context=context) as resp:
             keyring = resp.read()
@@ -101,8 +105,11 @@ def main(argv):
     write(KEYRING, keyring)
     host = urlparse(server).hostname
     if ca_pem:
-        write(CA_FILE, ca_pem)
-        write(APT_CONF, f'// Ekranis: CA serwera tylko dla jego repozytorium.\nAcquire::https::{host}::CAInfo "{CA_FILE}";\n')
+        # CAInfo zastępuje systemowe urzędy dla tego serwera, więc plik zawiera oba zestawy (odświeżany przy
+        # każdej aktualizacji agenta, update-agent.sh).
+        system = SYSTEM_BUNDLE.read_text(encoding="utf-8") if SYSTEM_BUNDLE.is_file() else ""
+        write(CA_FILE, (system.rstrip() + "\n" if system else "") + ca_pem)
+        write(APT_CONF, f'// Ekranis: urzędy systemowe i CA serwera dla jego repozytorium.\nAcquire::https::{host}::CAInfo "{CA_FILE}";\n')
     else:
         APT_CONF.unlink(missing_ok=True)
         CA_FILE.unlink(missing_ok=True)

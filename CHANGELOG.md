@@ -6,6 +6,22 @@ Do wersji 1.0 projekt jest w fazie testów.
 
 ## [Nieopublikowane]
 
+### Serwer
+- Tryb za zewnętrznym reverse proxy (Nginx Proxy Manager, Apache, nginx, Caddy), które obsługuje HTTPS i certyfikat:
+  `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml`, wbudowany nginx słucha wtedy tylko HTTP
+  (`EKRANIS_HTTP_BIND`, `EKRANIS_HTTP_PORT`). Adres ekranu (potrzebny do eksportu NFS) przyjmowany z `X-Forwarded-For`
+  tylko od zaufanego proxy (`EKRANIS_TRUSTED_PROXY`).
+- `EKRANIS_NFS_HOST`: adres serwera NFS dla ekranów, gdy nazwa z `EKRANIS_PUBLIC_URL` wskazuje na proxy na innej maszynie.
+
+### Agent ekranu
+- Agent i repozytorium APT na ekranie ufają urzędom systemowym oraz dodatkowo CA z pliku rejestracyjnego (dotąd tylko
+  temu CA). Działa więc certyfikat publiczny (Let's Encrypt) albo firmowy na proxy.
+
+### Dokumentacja
+- Instalacja serwera: certyfikat HTTPS najlepiej przez reverse proxy; kroki dla Nginx Proxy Manager, przykładowe
+  konfiguracje Apache, nginx i Caddy, Let's Encrypt w sieci wewnętrznej (wyzwanie DNS). Wbudowane CA zostaje jako
+  najprostsza droga.
+
 ## [0.9.5] – 2026-12-14
 
 Panel, pomoc, e-maile i agent po angielsku; gotowy obraz serwera w ghcr.io (instalacja bez budowania);

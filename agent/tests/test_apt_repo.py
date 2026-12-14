@@ -75,3 +75,55 @@ class AptRepoScriptTests(unittest.TestCase):
         # Nieosiągalny serwer: też bez błędu (instalacja agenta ma przejść).
         self.mod.IDENTITY.write_text(json.dumps({"server": "http://127.0.0.1:9"}), encoding="utf-8")
         self.assertEqual(self.mod.main([]), 0)
+
+
+def system_ca_pem():
+    """Prawdziwy certyfikat CA z systemowego magazynu (do testów zaufania), albo None."""
+    import ssl
+
+    ders = ssl.create_default_context().get_ca_certs(binary_form=True)
+    return ssl.DER_cert_to_PEM_cert(ders[0]) if ders else None
+
+
+class ServerCaTests(unittest.TestCase):
+    """Wewnętrzne CA z pliku rejestracyjnego dochodzi do systemowych urzędów, a ich nie zastępuje
+    (serwer za reverse proxy z certyfikatem publicznym albo firmowym nie odcina ekranów)."""
+
+    def setUp(self):
+        self.pem = system_ca_pem()
+        if not self.pem:
+            self.skipTest("brak certyfikatów w systemowym magazynie")
+        self.tmp = Path(tempfile.mkdtemp(prefix="ekranis-ca-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def test_apt_bundle_keeps_system_authorities(self):
+        mod = load_script()
+        for name in ("SOURCES", "KEYRING", "CA_FILE", "APT_CONF", "IDENTITY", "IDENTITY_CA"):
+            setattr(mod, name, self.tmp / name.lower())
+        mod.SYSTEM_BUNDLE = self.tmp / "system.crt"
+        mod.SYSTEM_BUNDLE.write_text("# systemowe urzędy\n", encoding="utf-8")
+        httpd = http.server.HTTPServer(("127.0.0.1", 0), _Handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.shutdown)
+        mod.IDENTITY.write_text(json.dumps({"server": f"http://127.0.0.1:{httpd.server_port}"}), encoding="utf-8")
+        mod.IDENTITY_CA.write_text(self.pem, encoding="utf-8")
+        self.assertEqual(mod.main([]), 0)
+        bundle = mod.CA_FILE.read_text(encoding="utf-8")
+        self.assertTrue(bundle.startswith("# systemowe urzędy\n"))
+        self.assertIn(self.pem.strip(), bundle)
+        self.assertIn(f'CAInfo "{mod.CA_FILE}"', mod.APT_CONF.read_text(encoding="utf-8"))
+
+    def test_agent_client_trusts_system_and_server_ca(self):
+        from unittest import mock
+
+        from ekranis_agent import client as client_mod
+
+        ca = self.tmp / "ca.pem"
+        ca.write_text(self.pem, encoding="utf-8")
+        with mock.patch.object(client_mod.ssl, "create_default_context") as factory:
+            client_mod.ApiClient("https://serwer", ca_file=str(ca))
+        factory.assert_called_once_with()
+        factory.return_value.load_verify_locations.assert_called_once_with(cafile=str(ca))
+        with mock.patch.object(client_mod.ssl, "create_default_context") as factory:
+            client_mod.ApiClient("https://serwer", ca_file=str(self.tmp / "brak.pem"))
+        factory.return_value.load_verify_locations.assert_not_called()

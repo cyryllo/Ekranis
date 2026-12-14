@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+# Tryb za reverse proxy (docker-compose.proxy.yml): HTTPS i certyfikat obsługuje zewnętrzne proxy (Nginx Proxy
+# Manager, Apache, nginx, Caddy), a ten nginx dostaje zwykłe HTTP. Zostaje, bo wysyła ekranom pliki
+# (X-Accel-Redirect, wznawianie pobierania) i repozytorium APT bez udziału aplikacji.
+#
+# Adres klienta i protokół przyjmujemy tylko od zaufanego proxy (EKRANIS_TRUSTED_PROXY, adres albo podsieć):
+# po adresie IP ekranu serwer ustawia eksport NFS, więc nikt inny nie może go podać w nagłówku.
+
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+# Protokół od proxy (https); bez nagłówka (np. test z localhost) przyjmujemy http.
+map $http_x_forwarded_proto $ekranis_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    set_real_ip_from ${EKRANIS_TRUSTED_PROXY};
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
+    client_max_body_size 2g;
+
+    location /static/ {
+        alias /srv/ekranis/static/;
+    }
+
+    # Repozytorium APT agenta ekranów (apt update/upgrade na ekranach); podpisane, bez logowania.
+    location /apt/ {
+        alias /srv/ekranis/apt/;
+        autoindex off;
+    }
+
+    # Pliki dla ekranów: Django sprawdza token i odpowiada X-Accel-Redirect,
+    # a plik (ze wznawianiem pobierania) wysyła nginx. Z zewnątrz niedostępne.
+    location /protected/ {
+        internal;
+        alias /srv/ekranis/media/;
+    }
+
+    location / {
+        set $ekranis_app http://app:8000;
+        proxy_pass $ekranis_app;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $ekranis_proto;
+        proxy_read_timeout 300s;
+        proxy_request_buffering off;
+    }
+}

@@ -56,7 +56,138 @@ Z repozytorium potrzebny jest katalog `deploy/` (Compose, nginx, certyfikaty, sk
 przychodzi gotowy. Bez dostępu do GitHuba: na komputerze z kodem `git archive --format=tar.gz -o ekranis.tar.gz HEAD`,
 skopiuj plik na serwer i rozpakuj do `/opt/ekranis`.
 
-## 3. Certyfikaty HTTPS (wewnętrzne CA)
+## 3. Certyfikat HTTPS
+
+Panel i ekrany łączą się z serwerem tylko przez HTTPS. Certyfikat można dostarczyć na dwa sposoby:
+
+- **Reverse proxy (zalecane)**: HTTPS obsługuje proxy, które i tak jest albo łatwo je postawić (Nginx Proxy
+  Manager, Apache, nginx, Caddy, Traefik). Certyfikat może być publiczny (Let's Encrypt, odnawiany automatycznie)
+  albo z firmowego CA, którym komputery już ufają, więc nie trzeba rozsyłać nowego urzędu. Opis: [3a](#3a-za-reverse-proxy).
+- **Wbudowane wewnętrzne CA**: najprostsze, bez dodatkowych usług; nginx Ekranisu sam obsługuje HTTPS na certyfikacie
+  z `make-certs.sh`, a CA trzeba dodać do zaufanych na komputerach IT. Tak instaluje `install-dev-host.sh`. Opis: [3b](#3b-wbudowane-wewnętrzne-ca).
+
+### 3a. Za reverse proxy
+
+Proxy przyjmuje HTTPS i przekazuje ruch do nginx Ekranisu po zwykłym HTTP. Wbudowany nginx zostaje, bo wysyła
+ekranom pliki (ze wznawianiem pobierania) i repozytorium APT bez udziału aplikacji.
+
+W `deploy/.env`:
+
+```
+COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml
+EKRANIS_HTTP_PORT=8080                   # port HTTP, na który proxy przekazuje ruch
+EKRANIS_HTTP_BIND=127.0.0.1              # proxy na tej samej maszynie; na innej: 0.0.0.0 (i zapora, punkt 7)
+EKRANIS_TRUSTED_PROXY=172.16.0.0/12      # skąd przychodzi proxy: sieci Dockera albo adres proxy, np. 10.0.0.5
+EKRANIS_BEHIND_PROXY=1
+EKRANIS_PUBLIC_URL=https://<NAZWA>       # adres na proxy, bez portu 8080
+EKRANIS_CSRF_TRUSTED_ORIGINS=https://<NAZWA>
+EKRANIS_ALLOWED_HOSTS=<NAZWA>
+EKRANIS_CA_PEM_FILE=                      # puste przy certyfikacie publicznym, firmowe CA: patrz niżej
+#EKRANIS_NFS_HOST=<IP>                   # gdy <NAZWA> wskazuje na proxy na innej maszynie
+```
+
+Potem `sudo docker compose up -d` (tryb proxy wymaga Docker Compose 2.24 lub nowszego). Wbudowany nginx słucha
+wtedy tylko HTTP na `EKRANIS_HTTP_BIND:EKRANIS_HTTP_PORT`; port HTTPS Ekranisu nie jest publikowany.
+
+Ważne:
+- **Adres ekranu.** Serwer udostępnia pliki przez NFS na adres IP ekranu, więc musi znać prawdziwy adres, a nie
+  adres proxy. Proxy przekazuje go w nagłówku `X-Forwarded-For`, a Ekranis przyjmuje ten nagłówek tylko od
+  `EKRANIS_TRUSTED_PROXY`. Proxy na tej samej maszynie (także w Dockerze) łączy się z sieci Dockera, więc wystarczy
+  domyślne `172.16.0.0/12`; proxy na innej maszynie: jej adres IP.
+- **NFS.** Ekrany montują NFS z hosta, którego nazwa jest w `EKRANIS_PUBLIC_URL`. Gdy ta nazwa wskazuje na proxy
+  na innej maszynie, podaj adres serwera Ekranis w `EKRANIS_NFS_HOST`.
+- **Zaufanie ekranów.** Certyfikat publiczny (Let's Encrypt): `EKRANIS_CA_PEM_FILE` puste, ekrany ufają mu same.
+  Certyfikat z firmowego CA: zapisz certyfikat tego CA (PEM) jako `deploy/certs/ca.crt` i zostaw
+  `EKRANIS_CA_PEM_FILE=/srv/ekranis/certs/ca.crt`; trafi do plików rejestracyjnych ekranów.
+- **Duże pliki.** Proxy musi przyjąć wgrywanie do 2 GB, nie buforować go w całości i czekać na odpowiedź
+  co najmniej 300 s (konwersja prezentacji, długie pobieranie przez ekrany).
+- **Ekrany zarejestrowane wcześniej** z certyfikatem wbudowanego CA ufają tylko jemu (agent w wersji 0.9.5 i starszych).
+  Przed przełączeniem na proxy zaktualizuj na nich agenta albo zarejestruj je ponownie.
+
+**Nginx Proxy Manager.** Hosts → Proxy Hosts → Add Proxy Host:
+1. *Details*: Domain Names `<NAZWA>`, Scheme `http`, Forward Hostname/IP: adres serwera Ekranis, Forward Port `8080`.
+   Gdy NPM działa w Dockerze na tej samej maszynie, `127.0.0.1` oznacza jego własny kontener: podaj adres IP
+   hosta i ustaw `EKRANIS_HTTP_BIND` na ten adres (albo `0.0.0.0`).
+2. *SSL*: Request a new SSL Certificate (Let's Encrypt) albo własny certyfikat; włącz Force SSL i HTTP/2.
+3. *Advanced*, Custom Nginx Configuration:
+   ```
+   client_max_body_size 2g;
+   proxy_request_buffering off;
+   proxy_read_timeout 300s;
+   ```
+
+NPM sam ustawia nagłówki `Host`, `X-Forwarded-For` i `X-Forwarded-Proto`.
+
+Let's Encrypt w sieci wewnętrznej: wyzwanie HTTP wymaga, żeby serwer był widoczny z internetu, więc w zamkniętej
+sieci użyj wyzwania DNS (NPM: „Use a DNS Challenge”, obsługuje wielu dostawców DNS) z nazwą w domenie, którą
+firma ma u publicznego dostawcy, np. `ekranis.firma.pl` rozwiązywaną wewnętrznie na adres serwera.
+
+**Apache** (moduły: `sudo a2enmod ssl proxy proxy_http headers`):
+
+```apache
+<VirtualHost *:443>
+    ServerName <NAZWA>
+    SSLEngine on
+    SSLCertificateFile    /etc/ssl/ekranis/ekranis.crt
+    SSLCertificateKeyFile /etc/ssl/ekranis/ekranis.key
+
+    ProxyPreserveHost On
+    ProxyPass        / http://127.0.0.1:8080/ timeout=300
+    ProxyPassReverse / http://127.0.0.1:8080/
+    RequestHeader set X-Forwarded-Proto "https"
+    LimitRequestBody 0
+</VirtualHost>
+
+<VirtualHost *:80>
+    ServerName <NAZWA>
+    Redirect permanent / https://<NAZWA>/
+</VirtualHost>
+```
+
+`X-Forwarded-For` Apache dodaje sam. `LimitRequestBody 0` zdejmuje limit Apache (domyślnie 1 GB); rozmiar
+wgrywanych plików ogranicza Ekranis (2 GB).
+
+**nginx**:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name <NAZWA>;
+    ssl_certificate     /etc/ssl/ekranis/ekranis.crt;
+    ssl_certificate_key /etc/ssl/ekranis/ekranis.key;
+
+    client_max_body_size 2g;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 300s;
+        proxy_request_buffering off;
+        proxy_buffering off;
+    }
+}
+
+server {
+    listen 80;
+    server_name <NAZWA>;
+    return 301 https://$host$request_uri;
+}
+```
+
+**Caddy** (certyfikat Let's Encrypt albo `tls internal` z własnym CA Caddy; nagłówki ustawia sam):
+
+```
+<NAZWA> {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+Sprawdzenie: `curl -I https://<NAZWA>/panel/logowanie/` zwraca `200`, a w panelu na stronie ekranu (po jego
+zgłoszeniu) widać adres IP ekranu, nie proxy.
+
+### 3b. Wbudowane wewnętrzne CA
 
 ```
 srv$ cd /opt/ekranis/deploy

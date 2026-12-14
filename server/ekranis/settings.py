@@ -192,6 +192,9 @@ EKRANIS_NFS_EXPORTS_FILE = Path(
 )
 # Ścieżka, pod którą Pi montuje udział (trafia do manifestu).
 EKRANIS_NFS_MOUNT_PATH = os.environ.get("EKRANIS_NFS_MOUNT_PATH", "/mnt/ekranis/media")
+# Adres serwera NFS dla ekranów; puste = host z EKRANIS_PUBLIC_URL. Ustaw, gdy panel jest za reverse proxy
+# na innej maszynie (adres panelu wskazuje wtedy proxy, a pliki leżą na serwerze Ekranis).
+EKRANIS_NFS_HOST = os.environ.get("EKRANIS_NFS_HOST", "").strip()
 
 # Pliki wysyła nginx (X-Accel-Redirect); bez nginxa wysyła je Django (tylko dev).
 EKRANIS_USE_X_ACCEL = env_bool("EKRANIS_USE_X_ACCEL", False)

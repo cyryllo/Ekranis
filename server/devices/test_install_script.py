@@ -30,3 +30,21 @@ class InstallScriptLanguageTests(SimpleTestCase):
             body = build_install_script(PAYLOAD, "10.0.0.10:/srv/ekranis/media")
         result = subprocess.run(["bash", "-n"], input=body, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class NfsSourceTests(SimpleTestCase):
+    """Źródło NFS w skrypcie instalacyjnym: host z adresu panelu albo EKRANIS_NFS_HOST (panel za proxy)."""
+
+    @override_settings(EKRANIS_PUBLIC_URL="https://ekranis.firma.local:8443", EKRANIS_NFS_HOST="",
+                       EKRANIS_NFS_EXPORT_PATH="/srv/ekranis/media")
+    def test_host_from_public_url(self):
+        from panel.views.enroll import _nfs_source
+
+        self.assertEqual(_nfs_source(), "ekranis.firma.local:/srv/ekranis/media")
+
+    @override_settings(EKRANIS_PUBLIC_URL="https://ekranis.firma.pl", EKRANIS_NFS_HOST="10.0.0.10",
+                       EKRANIS_NFS_EXPORT_PATH="/srv/ekranis/media")
+    def test_host_behind_proxy(self):
+        from panel.views.enroll import _nfs_source
+
+        self.assertEqual(_nfs_source(), "10.0.0.10:/srv/ekranis/media")

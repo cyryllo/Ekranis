@@ -42,7 +42,7 @@ def _steps(current):
 
 
 def _nfs_source():
-    host = settings.EKRANIS_PUBLIC_URL.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0]
+    host = settings.EKRANIS_NFS_HOST or settings.EKRANIS_PUBLIC_URL.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0]
     return f"{host}:{settings.EKRANIS_NFS_EXPORT_PATH}"
 
 

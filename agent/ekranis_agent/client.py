@@ -32,8 +32,11 @@ class ApiClient:
         self.server = server.rstrip("/")
         self.token = token
         self.timeout = timeout
-        cafile = ca_file if ca_file and os.path.exists(ca_file) else None
-        self._ctx = ssl.create_default_context(cafile=cafile)
+        # Systemowe urzędy (certyfikat z reverse proxy: publiczny albo firmowy) i dodatkowo wewnętrzne CA z pliku
+        # rejestracyjnego (wbudowany nginx z make-certs.sh). Zmiana certyfikatu serwera nie odcina ekranów.
+        self._ctx = ssl.create_default_context()
+        if ca_file and os.path.exists(ca_file):
+            self._ctx.load_verify_locations(cafile=ca_file)
 
     def _url(self, path):
         return path if path.startswith(("http://", "https://")) else self.server + path

@@ -37,6 +37,8 @@ Lista roboczych pomysłów i zadań. Kolejność w sekcjach to mniej więcej pri
 - [ ] Testowy NAS jako VM z OpenMediaVault (KVM), gdy autor włączy wirtualizację (VT-x) w BIOS-ie serwera testowego.
 - [ ] Powiadomienia e-mail na żywo (dane SMTP).
 - [ ] Reguły zapory dla portów Ekranis w łańcuchu `DOCKER-USER`.
+- [x] Tryb za reverse proxy (`docker-compose.proxy.yml`, `EKRANIS_TRUSTED_PROXY`, `EKRANIS_NFS_HOST`), opis z Nginx Proxy Manager, Apache, nginx i Caddy w `docs/serwer-instalacja.md`.
+- [ ] Tryb proxy sprawdzić na serwerze testowym z zewnętrznym proxy i ekranem (adres ekranu w eksporcie NFS); ewentualnie opcja `--behind-proxy` w `install-dev-host.sh`.
 - [ ] Sprzątanie magazynu plików: usunięcie materiału kasuje tylko wpis w bazie, plik (po sha256), miniatura i zrzuty zostają na dysku. Okresowe zadanie usuwające pliki bez materiału (z zapasem czasu, bo ekrany mogą jeszcze pobierać).
 
 ## Budowanie i dystrybucja
@@ -46,7 +48,7 @@ Lista roboczych pomysłów i zadań. Kolejność w sekcjach to mniej więcej pri
 - [x] Obraz serwera na ghcr.io (`ghcr.io/cyryllo/ekranis-server`, amd64 i arm64): `edge` z `main`, przy tagu `vX.Y.Z` wersja i `latest`.
 - [ ] Przy tagu `vX.Y.Z`: paczka `.deb` agenta i wydanie w GitHub Releases z opisem z CHANGELOG.
 - [x] Instalacja serwera z gotowych obrazów: domyślnie `ghcr.io/cyryllo/ekranis-server:latest`, `docker compose pull`; budowa z kodu w `docker-compose.build.yml` (`docs/rozwoj.md`), CA i czcionki z `deploy/extra-ca|extra-fonts` przy starcie kontenera.
-- [ ] Pierwsze wydanie z tagiem (`latest` w ghcr.io powstaje dopiero z tagu `vX.Y.Z`).
+- [x] Pierwsze wydanie z tagiem (0.9.5; `latest` w ghcr.io powstaje tylko z tagu `vX.Y.Z`). Instalacja z gotowego obrazu sprawdzona na serwerze testowym (2026-12-14, osobna instancja na 9443).
 - [x] **Repozytorium APT agenta na serwerze Ekranis**: serwer publikuje podpisane repozytorium, instalacja agenta
   je dopisuje, aktualizacja przez `apt upgrade` sprawdzona na Test-Pi i Test-Debian (0.9.0 → 0.9.1, 2026-12-02).
   W 0.9.3 także: skrypt instalacyjny z kreatora (bez noszenia `.deb`), przycisk „Aktualizuj agenta” i wersja agenta
