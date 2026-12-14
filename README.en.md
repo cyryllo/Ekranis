@@ -80,6 +80,10 @@ flowchart LR
 | **Screen** | Raspberry Pi with [Armbian](https://www.armbian.com/) (or another computer with Debian), a TV or monitor, wired network |
 | **Network** | server and screens in one internal network; an NTP server (screens and server must have the same time) |
 
+A ready-made server image (amd64, arm64) is published as `ghcr.io/cyryllo/ekranis-server`: set
+`EKRANIS_IMAGE=ghcr.io/cyryllo/ekranis-server:latest` in `deploy/.env`, then `docker compose pull && docker compose up -d`.
+Installation guide: [docs/serwer-instalacja.md](docs/serwer-instalacja.md) (in Polish).
+
 ## License
 
 Copyright (C) 2026 Cyryl Sochacki. Ekranis is free software under the [GNU Affero General Public License](LICENSE) version 3 (AGPL-3.0-only). Licenses of the dependencies: [docs/licencje.md](docs/licencje.md) (in Polish).

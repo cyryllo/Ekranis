@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Serwer ekranis: PostgreSQL, Valkey (kolejka zadań), aplikacja (gunicorn), worker (Celery), nginx.
 # Uruchomienie: cd deploy && cp .env.example .env && (edytuj .env) && docker compose up -d --build
+# Gotowy obraz z GitHuba zamiast budowy: EKRANIS_IMAGE w .env, potem docker compose pull && docker compose up -d
 # Katalogi na hoście: /srv/ekranis/media (eksport NFS), /srv/ekranis/exports, deploy/certs (make-certs.sh).
 # Pełna instrukcja: docs/serwer-instalacja.md
 
@@ -9,8 +10,9 @@
 name: ekranis
 
 x-app: &app
-  # Jeden obraz dla app, worker i beat (budowany raz, nie trzy razy).
-  image: ekranis-server:local
+  # Jeden obraz dla app, worker i beat (budowany raz, nie trzy razy). EKRANIS_IMAGE: gotowy obraz,
+  # np. ghcr.io/cyryllo/ekranis-server:latest (bez --build); puste = budowa z kodu w repozytorium.
+  image: ${EKRANIS_IMAGE:-ekranis-server:local}
   build:
     context: ../server
     # Kod agenta: obraz buduje z niego paczkę dla repozytorium APT ekranów (/apt/).

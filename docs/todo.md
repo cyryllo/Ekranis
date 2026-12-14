@@ -39,9 +39,11 @@ Lista roboczych pomysłów i zadań. Kolejność w sekcjach to mniej więcej pri
 
 ## Budowanie i dystrybucja
 
-- [ ] GitHub Actions: testy przy każdym wypchnięciu (serwer z PostgreSQL, LibreOffice i ffmpeg w obrazie; agent; wykonawca kopii).
-- [ ] Przy tagu `vX.Y.Z`: obraz serwera na ghcr.io (amd64, później arm64), paczka `.deb` agenta, wydanie w GitHub Releases z opisem z CHANGELOG.
-- [ ] Instalacja serwera z gotowych obrazów: paczka z wydania + `install.sh`, aktualizacja przez `docker compose pull` (bez budowania i pip u użytkownika).
+- [x] GitHub Actions (`.github/workflows/obraz-serwera.yml`): testy przy każdym wypchnięciu i PR (serwer na PostgreSQL, agent, wykonawca kopii, tłumaczenia, migracje), potem obraz.
+- [ ] W CI także testy z prawdziwym LibreOffice/ffmpeg (`RealToolsTests`) w zbudowanym obrazie.
+- [x] Obraz serwera na ghcr.io (`ghcr.io/cyryllo/ekranis-server`, amd64 i arm64): `edge` z `main`, przy tagu `vX.Y.Z` wersja i `latest`.
+- [ ] Przy tagu `vX.Y.Z`: paczka `.deb` agenta i wydanie w GitHub Releases z opisem z CHANGELOG.
+- [ ] Instalacja serwera z gotowych obrazów: `EKRANIS_IMAGE` + `docker compose pull` działa; zostało: opcja w `install-dev-host.sh` (bez budowania na serwerze), paczka z wydania.
 - [x] **Repozytorium APT agenta na serwerze Ekranis**: serwer publikuje podpisane repozytorium, instalacja agenta
   je dopisuje, aktualizacja przez `apt upgrade` sprawdzona na Test-Pi i Test-Debian (0.9.0 → 0.9.1, 2026-12-02).
   W 0.9.3 także: skrypt instalacyjny z kreatora (bez noszenia `.deb`), przycisk „Aktualizuj agenta” i wersja agenta

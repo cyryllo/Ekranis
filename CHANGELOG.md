@@ -6,6 +6,12 @@ Do wersji 1.0 projekt jest w fazie testów.
 
 ## [Nieopublikowane]
 
+### Serwer
+- Gotowy obraz serwera w GitHub Container Registry: `ghcr.io/cyryllo/ekranis-server` (amd64 i arm64), budowany
+  przez GitHub Actions po testach (serwer na PostgreSQL, agent, tłumaczenia, migracje). Tagi: wersja z wydania,
+  `latest`, `edge` (gałąź `main`). W `deploy/.env` wystarczy `EKRANIS_IMAGE=...`, potem
+  `docker compose pull && docker compose up -d`; puste `EKRANIS_IMAGE` = budowa z kodu jak dotąd.
+
 ### Panel
 - Panel po angielsku: przełącznik języka (PL/EN) w menu i na stronie logowania, wybór zapisuje się na koncie
   użytkownika. Strona logowania bez wyboru używa języka przeglądarki. Język domyślny serwera (dla nowych

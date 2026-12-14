@@ -129,6 +129,10 @@ sudo docker compose -f /opt/ekranis/deploy/docker-compose.yml exec app python ma
 Panel: `https://<IP_SERWERA>/panel/`. Bez `--no-web-stack` instalator stawia też na hoście Apache, PHP
 i PostgreSQL (dla innych aplikacji), a Ekranis przechodzi na porty 8443/8080.
 
+Gotowy obraz serwera (amd64, arm64) jest w GitHub Container Registry: `ghcr.io/cyryllo/ekranis-server`.
+Żeby go używać zamiast budować, ustaw w `deploy/.env` `EKRANIS_IMAGE=ghcr.io/cyryllo/ekranis-server:latest`
+i uruchom `docker compose pull && docker compose up -d`.
+
 Instalacja krok po kroku, zapora, kopie zapasowe, odtwarzanie i aktualizacje:
 [docs/serwer-instalacja.md](docs/serwer-instalacja.md).
 

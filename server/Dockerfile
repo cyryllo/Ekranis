@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Paczka agenta ekranów (repozytorium APT /apt/, devices/apt_repo.py): budowana z kodu agenta przy budowie obrazu,
 # więc wersja agenta zawsze odpowiada wersji serwera. Kod agenta przychodzi z dodatkowego kontekstu „agent”
-# (docker-compose: build.additional_contexts).
-FROM python:3.12-slim AS agent-deb
+# (docker-compose: build.additional_contexts). Paczka jest niezależna od architektury (all), więc ten etap
+# zawsze działa na platformie budującej (przy obrazie arm64 bez emulacji).
+FROM --platform=$BUILDPLATFORM python:3.12-slim AS agent-deb
 COPY --from=agent . /agent
 RUN bash /agent/install/build-deb.sh && mkdir /agent-dist && cp /agent/dist/*.deb /agent-dist/
 

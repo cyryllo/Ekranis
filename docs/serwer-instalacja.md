@@ -104,6 +104,18 @@ srv$ sudo docker compose exec app python manage.py createsuperuser
 
 Panel: `https://<NAZWA>/panel/` (z innym portem: `https://<NAZWA>:<PORT>/panel/`). Migracje bazy wykonują się same przy każdym starcie kontenera `app`.
 
+Zamiast budować obraz na serwerze, można pobrać gotowy z GitHub Container Registry (amd64 i arm64). W `.env`:
+`EKRANIS_IMAGE=ghcr.io/cyryllo/ekranis-server:latest` (albo konkretna wersja, np. `:0.9.5`; `:edge` to bieżący
+kod z gałęzi `main`), potem:
+
+```
+srv$ sudo docker compose pull
+srv$ sudo docker compose up -d
+```
+
+Gotowy obraz nie zawiera własnych certyfikatów CA (`server/extra-ca/`) ani czcionek (`server/extra-fonts/`); jeśli
+są potrzebne, zostaw `EKRANIS_IMAGE` puste i buduj z kodu (`up -d --build`).
+
 Powiadomienia e-mail: panel → Ustawienia → Powiadomienia e-mail (serwer SMTP, odbiorcy, cisza nocna, „Wyślij test”). Alerty ocenia kontener `beat` co minutę.
 
 Prezentacje (PPTX, PDF) zamienia na filmy lub slajdy kontener `worker` (LibreOffice, poppler, ffmpeg). Obraz ma czcionki zgodne metrycznie z Office (Carlito zamiast Calibri, Caladea zamiast Cambria, Liberation zamiast Arial/Times/Courier). Własne czcionki, np. firmowe, wgraj jako `*.ttf`/`*.otf` do `/opt/ekranis/server/extra-fonts/` i przebuduj obraz: `sudo docker compose up -d --build`. Pliki czcionek nie trafiają do repozytorium.
@@ -249,6 +261,9 @@ srv$ cd /opt/ekranis && sudo git pull
 srv$ cd deploy && sudo docker compose up -d --build
 srv$ sudo docker compose logs --tail 50 app
 ```
+
+Z gotowym obrazem (`EKRANIS_IMAGE`): `sudo git pull` (nowe pliki w `deploy/`), zmiana wersji w `.env`, jeśli jest
+przypięta, potem `sudo docker compose pull && sudo docker compose up -d`.
 
 Przed aktualizacją: `sudo systemctl start ekranis-backup.service`.
 
