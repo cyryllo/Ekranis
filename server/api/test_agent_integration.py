@@ -230,10 +230,15 @@ class AgentIntegrationTests(LiveServerTestCase):
         approve_devices([device])
         agent.heartbeat()
 
+        # Mock subprocess.run działa na cały moduł subprocess, więc odczyty stanu systemu w raporcie
+        # (np. systemctl is-active tam, gdzie systemctl jest) dostałyby MagicMock zamiast tekstu.
+        def no_system_probes():
+            return mock.patch("ekranis_agent.sysinfo._run", return_value=None)
+
         # „Wycofaj ekran”: agent zleca odinstalowanie osobnej jednostce systemd i melduje wykonanie.
         queue_command([device], Command.Kind.RETIRE)
         command = device.commands.get(kind="retire")
-        with mock.patch("ekranis_agent.main.subprocess.run") as run:
+        with mock.patch("ekranis_agent.main.subprocess.run") as run, no_system_probes():
             agent.heartbeat()
         run.assert_called_once_with(["sudo", "-n", *RETIRE_COMMAND], check=True, timeout=60)
         command.refresh_from_db()
@@ -241,7 +246,7 @@ class AgentIntegrationTests(LiveServerTestCase):
 
         # „Aktualizuj agenta”: też osobna jednostka systemd (aktualizacja paczki restartuje agenta).
         queue_command([device], Command.Kind.UPDATE_AGENT)
-        with mock.patch("ekranis_agent.main.subprocess.run") as run:
+        with mock.patch("ekranis_agent.main.subprocess.run") as run, no_system_probes():
             agent.heartbeat()
         run.assert_called_once_with(["sudo", "-n", *UPDATE_COMMAND], check=True, timeout=60)
         self.assertEqual(device.commands.get(kind="update_agent").state, Command.State.DONE)
