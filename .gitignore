@@ -10,6 +10,9 @@ server/staticfiles/
 # tłumaczenia kompilowane z .po (manage.py update_translations, budowa obrazu)
 server/locale/**/*.mo
 
+# strona projektu (tools/make_site.py, publikuje GitHub Actions)
+_site/
+
 # agent
 agent/dev/var/
 agent/dist/

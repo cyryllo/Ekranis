@@ -1,4 +1,4 @@
-[Polski](README.md) | **English**
+[Polski](README.md) | **English** | [Website (Polish)](https://cyryllo.github.io/Ekranis/)
 
 <img src="docs/ekranis-logo.svg" alt="Ekranis" height="64">
 
@@ -8,7 +8,7 @@ Ekranis is a free digital signage system for a company, school or office. From o
 
 Everything runs in your own network: no cloud, no subscription, no accounts in external services.
 
-> **Project status:** version 0.9.4, before the first 1.0 release. Ekranis runs on a Debian test server, a test screen and a Raspberry Pi 5 with Armbian; the final tests are in progress. The panel and the documentation are in Polish for now: installation, quick start and development are described in the [Polish README](README.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+> **Project status:** version 0.9.4, before the first 1.0 release. Ekranis runs on a Debian test server, a test screen and a Raspberry Pi 5 with Armbian; the final tests are in progress. The panel and its built-in help are available in Polish and English; the installation guides and the [website](https://cyryllo.github.io/Ekranis/) are in Polish for now (quick start and development: [Polish README](README.md)). Changes: [CHANGELOG.md](CHANGELOG.md).
 >
 > Need just **one** screen today? See its little brother **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: a one-screen kiosk with a web panel on the device, touch interfaces in HTML, ready as a `.deb` package.
 

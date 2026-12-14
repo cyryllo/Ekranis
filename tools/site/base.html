@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Cyryl Sochacki -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{% block description %}Ekranis: darmowy system do zarządzania ekranami informacyjnymi (digital signage) na Raspberry Pi. Panel WWW, playlisty, harmonogram, monitoring.{% endblock %}">
+<link rel="icon" href="{{ root }}assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{ root }}assets/brand/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ root }}assets/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="{{ root }}assets/site.css">
+</head>
+<body>
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="site-top">
+<div class="wrap site-bar">
+<a class="site-logo" href="{{ root }}index.html"><img src="{{ root }}assets/brand/ekranis-logo.svg" alt="Ekranis" height="34"></a>
+<nav class="site-nav" aria-label="Menu">
+<a href="{{ root }}index.html"{% if section == "start" %} aria-current="page"{% endif %}>Start</a>
+<a href="{{ root }}instrukcja/index.html"{% if section == "instrukcja" %} aria-current="page"{% endif %}>Instrukcja</a>
+<a href="{{ root }}administracja/instalacja-serwera.html"{% if section == "administracja" %} aria-current="page"{% endif %}>Instalacja</a>
+<a class="site-gh" href="{{ repo_url }}">GitHub</a>
+</nav>
+</div>
+</header>
+<main id="tresc">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-foot">
+<div class="wrap site-foot-in">
+<div><img src="{{ root }}assets/brand/ekranis-logo-dark.svg" alt="Ekranis" height="26"><p>Darmowy system do zarządzania ekranami informacyjnymi.</p></div>
+<nav aria-label="Stopka">
+<a href="{{ root }}instrukcja/index.html">Instrukcja użytkownika</a>
+{% for src, slug, doc_title, summary, icon in admin_docs %}<a href="{{ root }}administracja/{{ slug }}.html">{{ doc_title }}</a>{% endfor %}
+<a href="{{ repo_url }}">Kod źródłowy (GitHub)</a>
+<a href="{{ repo_url }}/blob/main/CHANGELOG.md">Dziennik zmian</a>
+</nav>
+<p class="site-legal"><a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a> · © 2026 <a href="https://cyryllo.pl">Cyryl Sochacki</a></p>
+</div>
+</footer>
+</body>
+</html>

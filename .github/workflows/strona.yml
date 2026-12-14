@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Strona projektu na GitHub Pages (https://cyryllo.github.io/Ekranis/): opis z README, instrukcja użytkownika
+# z pomocy panelu, instalacja z docs/. Buduje ją tools/make_site.py. Wymaga jednorazowo w ustawieniach
+# repozytorium: Settings → Pages → Build and deployment → Source: GitHub Actions.
+name: Strona
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "docs/**"
+      - "server/panel/help/**"
+      - "server/panel/static/panel/help/**"
+      - "server/panel/static/panel/brand/**"
+      - "server/panel/static/panel/panel.css"
+      - "server/panel/templates/panel/_icon.html"
+      - "server/panel/markdown.py"
+      - "server/panel/help_topics.py"
+      - "tools/make_site.py"
+      - "tools/site/**"
+      - ".github/workflows/strona.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  budowa:
+    name: Budowa
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: server/requirements.txt
+      - name: Zależności
+        run: pip install -r server/requirements.txt
+      - name: Strona
+        run: python tools/make_site.py --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publikacja:
+    name: Publikacja
+    needs: budowa
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

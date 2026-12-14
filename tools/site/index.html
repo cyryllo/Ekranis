@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+<div class="wrap hero-in">
+<div class="hero-text">
+<h1>Ekrany informacyjne pod jedną kontrolą</h1>
+<p class="hero-lead">Ekranis to darmowy system do zarządzania ekranami informacyjnymi (digital signage) w firmie, szkole
+czy urzędzie. Z jednego panelu w przeglądarce wgrywasz filmy, obrazy i prezentacje, układasz je w playlisty,
+planujesz, co i kiedy ma grać na których ekranach, i widzisz, czy każdy ekran działa.</p>
+<p class="hero-lead">Ekranami są tanie komputery Raspberry Pi podłączone do telewizorów albo monitorów. Całość działa
+w Twojej sieci, bez chmury, abonamentu i kont w zewnętrznych usługach.</p>
+<div class="hero-cta">
+<a class="site-btn primary" href="instrukcja/index.html">Instrukcja użytkownika</a>
+<a class="site-btn" href="administracja/instalacja-serwera.html">Instalacja serwera</a>
+<a class="site-btn" href="{{ repo_url }}">Kod na GitHubie</a>
+</div>
+<p class="hero-note">Wolne oprogramowanie na licencji AGPL-3.0 · panel po polsku i po angielsku · wersja przed wydaniem 1.0</p>
+</div>
+<figure class="hero-shot"><img src="assets/zrzuty/pulpit.png" alt="Pulpit: stan wszystkich ekranów ze zrzutem tego, co pokazują" width="1440" height="900"></figure>
+</div>
+</section>
+
+<section class="wrap block">
+<h2>Co potrafi</h2>
+<div class="help-body features">{{ features|safe }}</div>
+</section>
+
+<section class="wrap block">
+<h2>Jak wygląda</h2>
+<div class="gallery">
+{% for file, caption in gallery %}<figure><a href="assets/zrzuty/{{ file }}"><img src="assets/zrzuty/{{ file }}" alt="{{ caption }}" loading="lazy" width="1440" height="900"></a><figcaption>{{ caption }}</figcaption></figure>
+{% endfor %}</div>
+</section>
+
+<section class="wrap block">
+<h2>Jak to działa</h2>
+<div class="flow" aria-label="Schemat: panel, serwer, ekran">
+<div class="flow-box"><b>Przeglądarka</b><span>panel WWW</span></div>
+<div class="flow-arrow">HTTPS</div>
+<div class="flow-box"><b>Serwer</b><span>Linux + Docker: panel i API, konwersje, PostgreSQL</span></div>
+<div class="flow-arrow">HTTPS, NFS</div>
+<div class="flow-box"><b>Ekran</b><span>Raspberry Pi: agent, lokalna kopia plików, mpv</span></div>
+<div class="flow-arrow">HDMI</div>
+<div class="flow-box"><b>Telewizor</b><span>albo monitor</span></div>
+</div>
+<div class="help-body">{{ how|safe }}</div>
+</section>
+
+<section class="wrap block">
+<h2>Instrukcja użytkownika</h2>
+<p class="muted">Te same instrukcje są w panelu pod „Pomoc”. Krok po kroku, ze zrzutami ekranu.</p>
+<div class="help-tiles">
+{% for t in topics %}{% include "tile.html" with prefix="instrukcja/" %}{% endfor %}
+</div>
+<p><a class="site-btn" href="instrukcja/index.html">Wszystkie tematy</a></p>
+</section>
+
+<section class="wrap block">
+<h2>Wymagania</h2>
+<div class="help-body">{{ requirements|safe }}</div>
+<div class="cards2">
+{% for src, slug, doc_title, summary, icon in admin_docs %}<a class="help-tile" href="administracja/{{ slug }}.html"><span class="help-ico" aria-hidden="true">{% include "panel/_icon.html" with name=icon %}</span><span class="help-tile-title">{{ doc_title }}</span><span class="help-tile-text">{{ summary }}</span></a>
+{% endfor %}</div>
+</section>
+{% endblock %}

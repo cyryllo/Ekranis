@@ -1,4 +1,4 @@
-**Polski** | [English](README.en.md)
+**Polski** | [English](README.en.md) | [Strona i instrukcja](https://cyryllo.github.io/Ekranis/)
 
 <img src="server/panel/static/panel/brand/ekranis-logo.svg" alt="Ekranis" height="64">
 
@@ -14,7 +14,7 @@ Całość działa w Twojej sieci, bez chmury, abonamentu i kont w zewnętrznych 
 ![Pulpit: stan wszystkich ekranów ze zrzutem tego, co pokazują](docs/zrzuty/pulpit.png)
 
 > **Stan projektu:** wersja 0.9.4, przed pierwszym wydaniem 1.0. Serwer i agent działają na serwerze testowym
-> z Debianem, na ekranie testowym i na Raspberry Pi 5 z Armbianem (testy w toku). Interfejs jest po polsku.
+> z Debianem, na ekranie testowym i na Raspberry Pi 5 z Armbianem (testy w toku). Panel jest po polsku i po angielsku.
 > Zmiany w kolejnych wersjach: [CHANGELOG.md](CHANGELOG.md).
 >
 > Potrzebujesz tylko **jednego** ekranu? Zobacz młodszego brata, **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**:
@@ -162,7 +162,7 @@ Aktualizacja ekranów po aktualizacji serwera: przycisk **Aktualizuj agenta** w 
 
 | Dla kogo | Gdzie |
 | --- | --- |
-| Użytkownicy panelu | instrukcje w panelu (**Pomoc**, lewy dolny róg); te same teksty w [server/panel/help/](server/panel/help/README.md) |
+| Użytkownicy panelu | instrukcje w panelu (**Pomoc**, lewy dolny róg) i na stronie [cyryllo.github.io/Ekranis](https://cyryllo.github.io/Ekranis/instrukcja/); źródła: [server/panel/help/](server/panel/help/README.md) |
 | Administrator serwera | [docs/serwer-instalacja.md](docs/serwer-instalacja.md) |
 | Instalacja ekranu | [docs/test-na-pi.md](docs/test-na-pi.md) |
 | Architektura | [docs/koncepcja-ekranis.md](docs/koncepcja-ekranis.md) |

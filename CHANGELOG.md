@@ -6,6 +6,11 @@ Do wersji 1.0 projekt jest w fazie testów.
 
 ## [Nieopublikowane]
 
+### Dokumentacja
+- Strona projektu [cyryllo.github.io/Ekranis](https://cyryllo.github.io/Ekranis/): opis, zrzuty, instrukcja użytkownika
+  (te same tematy co pomoc w panelu, z wyszukiwarką), instalacja serwera i ekranu. Buduje ją
+  `tools/make_site.py` z plików pomocy, README i `docs/`; publikuje GitHub Actions (`strona.yml`).
+
 ### Serwer
 - Gotowy obraz serwera w GitHub Container Registry: `ghcr.io/cyryllo/ekranis-server` (amd64 i arm64), budowany
   przez GitHub Actions po testach (serwer na PostgreSQL, agent, tłumaczenia, migracje). Tagi: wersja z wydania,

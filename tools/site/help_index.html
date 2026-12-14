@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block description %}Instrukcja użytkownika Ekranis: biblioteka mediów, prezentacje, playlisty, harmonogram, ekrany, grupy, alerty, kopie zapasowe.{% endblock %}
+{% block content %}
+<div class="wrap page-head">
+<div><div class="crumb"><a href="../index.html">Start</a> / Instrukcja</div><h1>Instrukcja użytkownika</h1>
+<p class="muted">Te same teksty są w panelu pod „Pomoc” (lewy dolny róg). Zrzuty ekranu pochodzą z panelu z przykładowymi danymi.</p></div>
+<form class="site-search" role="search" onsubmit="return false"><input id="szukaj" type="search" placeholder="Szukaj w instrukcji, np. harmonogram" aria-label="Szukaj w instrukcji" autocomplete="off"></form>
+</div>
+<div class="wrap">
+<section id="wyniki" hidden><h2 class="help-group">Wyniki</h2><ul class="help-results" id="lista"></ul><p class="muted" id="brak" hidden>Nic nie znaleziono.</p></section>
+<div id="tematy">
+<section><h2 class="help-group">Codzienna praca</h2><div class="help-tiles">
+{% for t in everyday %}{% include "tile.html" with prefix="" %}{% endfor %}
+</div></section>
+<section><h2 class="help-group">Administracja <span class="pill">dla administratorów</span></h2><div class="help-tiles">
+{% for t in admin %}{% include "tile.html" with prefix="" %}{% endfor %}
+</div></section>
+<section><h2 class="help-group">Instalacja</h2><div class="help-tiles">
+{% for src, slug, doc_title, summary, icon in admin_docs %}<a class="help-tile" href="../administracja/{{ slug }}.html"><span class="help-ico" aria-hidden="true">{% include "panel/_icon.html" with name=icon %}</span><span class="help-tile-title">{{ doc_title }}</span><span class="help-tile-text">{{ summary }}</span></a>
+{% endfor %}</div></section>
+</div>
+</div>
+{{ search_index|json_script:"indeks" }}
+<script>
+(function () {
+  var index = JSON.parse(document.getElementById("indeks").textContent);
+  var input = document.getElementById("szukaj"), results = document.getElementById("wyniki"),
+      list = document.getElementById("lista"), none = document.getElementById("brak"),
+      topics = document.getElementById("tematy");
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+  function run() {
+    var words = input.value.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
+    results.hidden = !words.length; topics.hidden = !!words.length;
+    if (!words.length) return;
+    var html = "", count = 0;
+    index.forEach(function (e) {
+      var hay = (e.h + " " + e.x).toLowerCase();
+      if (count >= 30 || !words.every(function (w) { return hay.indexOf(w) >= 0; })) return;
+      var pos = Math.max(e.x.toLowerCase().indexOf(words[0]), 0), start = Math.max(pos - 80, 0);
+      var snippet = (start ? "…" : "") + e.x.slice(start, start + 220) + (start + 220 < e.x.length ? "…" : "");
+      html += '<li><a href="' + e.u + '"><b>' + esc(e.h) + '</b>' + (e.t !== e.h ? '<span class="muted">' + esc(e.t) + "</span>" : "") + "<span>" + esc(snippet) + "</span></a></li>";
+      count++;
+    });
+    list.innerHTML = html; none.hidden = count > 0;
+  }
+  input.addEventListener("input", run);
+  var q = new URLSearchParams(location.search).get("q");
+  if (q) { input.value = q; run(); }
+})();
+</script>
+{% endblock %}

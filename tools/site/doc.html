@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block description %}{{ summary }}{% endblock %}
+{% block content %}
+<div class="wrap page-head">
+<div><div class="crumb"><a href="../index.html">Start</a> / Instalacja</div><h1>{{ title }}</h1></div>
+<nav class="doc-switch" aria-label="Dokumenty">{% for src, slug, doc_title, doc_summary, icon in admin_docs %}<a class="chip{% if doc_title == title %} on{% endif %}" href="{{ slug }}.html">{{ doc_title }}</a>{% endfor %}</nav>
+</div>
+<article class="help-article site-card">
+{% if toc|length > 1 %}<nav class="help-toc" aria-label="Spis treści"><b>Spis treści:</b>{% for anchor, label in toc %}<a class="chip" href="#{{ anchor }}">{{ label }}</a>{% endfor %}</nav>{% endif %}
+<div class="help-body">{{ body|safe }}</div>
+<p class="muted doc-source">Źródło: <a href="{{ source }}">{{ source }}</a></p>
+</article>
+{% endblock %}

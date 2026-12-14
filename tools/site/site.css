@@ -1,0 +1,94 @@
+/* SPDX-FileCopyrightText: 2026 Cyryl Sochacki */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Strona projektu (tools/make_site.py): układ, nagłówek, strona główna. Style pomocy dochodzą z panel.css. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg)}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;color:var(--ink);line-height:1.2}
+a{color:var(--accent)}
+a:hover{color:var(--accent-dark)}
+img{max-width:100%}
+.muted{color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;border-radius:8px;z-index:10}
+.skip:focus{left:8px}
+
+/* Nagłówek */
+.site-top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.site-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.site-logo{display:flex;align-items:center}
+.site-nav{display:flex;gap:4px;flex-wrap:wrap}
+.site-nav a{padding:8px 12px;border-radius:8px;color:var(--muted2);text-decoration:none;font-weight:600;font-size:14px}
+.site-nav a:hover{background:var(--line2);color:var(--ink)}
+.site-nav a[aria-current="page"]{color:var(--ink);background:var(--accent-soft)}
+.site-nav .site-gh{border:1px solid var(--field)}
+
+/* Przyciski, chipy, etykiety (odpowiedniki z panelu) */
+.site-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:8px;font:600 14px 'Inter',sans-serif;border:1px solid var(--field);background:#fff;color:var(--text);text-decoration:none}
+.site-btn:hover{border-color:#B9B3A6;color:var(--text)}
+.site-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.site-btn.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
+.chip{display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--field);background:#fff;font:600 13px 'Inter',sans-serif;color:var(--muted2);text-decoration:none}
+.chip:hover{color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill{display:inline-flex;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#E8EEF8;color:#2A4A80;vertical-align:middle}
+
+/* Strona główna */
+.hero{background:var(--ink);color:#E6EBF5}
+.hero-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:center;padding-top:56px;padding-bottom:56px}
+.hero h1{color:#fff;font-size:44px;margin:0 0 18px}
+.hero-lead{font-size:17px;line-height:1.6;margin:0 0 12px;color:#C9D3E6}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 14px}
+.hero-cta .site-btn:not(.primary){background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.hero-cta .site-btn:not(.primary):hover{border-color:#fff}
+.hero-note{font-size:13px;color:#9FB0CF;margin:0}
+.hero-shot{margin:0}
+.hero-shot img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.block{padding-top:48px;padding-bottom:8px}
+.block > h2{font-size:30px;margin:0 0 16px}
+.features{columns:2 380px;column-gap:40px}
+.features p{break-after:avoid;margin:18px 0 6px}
+.features p:first-child{margin-top:0}
+.features ul{break-inside:avoid}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.gallery figure{margin:0}
+.gallery img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(20,33,61,.07)}
+.gallery figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.flow-box{flex:1 1 170px;display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.flow-box b{font-family:'Space Grotesk',sans-serif;color:var(--ink);font-size:16px}
+.flow-box span{font-size:13px;color:var(--muted2)}
+.flow-arrow{align-self:center;font-size:12px;font-weight:600;color:var(--accent-dark);white-space:nowrap}
+.flow-arrow::after{content:" →"}
+.cards2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin:8px 0 24px}
+
+/* Strony instrukcji i dokumentów */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:28px;padding-bottom:20px}
+.page-head h1{font-size:32px;margin:4px 0 6px}
+.page-head p{margin:0}
+.crumb{font-size:13px;color:var(--muted)}
+.crumb a{color:var(--muted)}
+.site-search input{width:320px;max-width:100%;height:42px;padding:0 14px;border:1px solid var(--field);border-radius:10px;font:14px 'Inter',sans-serif;background:#fff}
+.site-search input:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.site-card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:40px}
+.help-results a > span{font-size:14px}
+.doc-switch{display:flex;gap:8px;flex-wrap:wrap}
+.doc-source{font-size:13px;margin-top:32px;word-break:break-all}
+#tematy section{margin-bottom:28px}
+.help-body h2,.help-body h3{scroll-margin-top:84px}
+
+/* Stopka */
+.site-foot{background:var(--ink);color:#C9D3E6;margin-top:56px}
+.site-foot-in{display:flex;justify-content:space-between;gap:24px 48px;flex-wrap:wrap;padding-top:32px;padding-bottom:32px}
+.site-foot p{margin:8px 0 0;font-size:14px}
+.site-foot nav{display:flex;flex-direction:column;gap:6px}
+.site-foot a{color:#fff;text-decoration:none;font-size:14px}
+.site-foot a:hover{text-decoration:underline;color:#fff}
+.site-legal{flex-basis:100%;border-top:1px solid rgba(255,255,255,.12);padding-top:16px;color:#9FB0CF}
+
+@media (max-width:900px){
+  .hero-in{grid-template-columns:1fr;gap:28px;padding-top:36px;padding-bottom:36px}
+  .hero h1{font-size:34px}
+  .gallery{grid-template-columns:1fr}
+  .site-bar{height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+}

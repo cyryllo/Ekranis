@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block description %}{{ topic.summary }}{% endblock %}
+{% block content %}
+<div class="wrap page-head">
+<div><div class="crumb"><a href="../index.html">Start</a> / <a href="index.html">Instrukcja</a> / {{ topic.title }}</div><h1>{{ topic.title }}</h1></div>
+<form class="site-search" role="search" action="index.html"><input type="search" name="q" placeholder="Szukaj w instrukcji" aria-label="Szukaj w instrukcji"></form>
+</div>
+<article class="help-article site-card">
+<p class="help-lead">{{ topic.summary }}{% if topic.admin_only %} <span class="pill">dla administratorów</span>{% endif %}</p>
+{% if toc|length > 1 %}<nav class="help-toc" aria-label="W tym temacie"><b>W tym temacie:</b>{% for anchor, label in toc %}<a class="chip" href="#{{ anchor }}">{{ label }}</a>{% endfor %}</nav>{% endif %}
+<div class="help-body">{{ body|safe }}</div>
+<nav class="help-pager" aria-label="Inne tematy">
+{% if prev %}<a class="site-btn" href="{{ prev.slug }}.html">← {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+<a class="site-btn" href="index.html">Wszystkie tematy</a>
+{% if next %}<a class="site-btn" href="{{ next.slug }}.html">{{ next.title }} →</a>{% else %}<span></span>{% endif %}
+</nav>
+</article>
+{% endblock %}

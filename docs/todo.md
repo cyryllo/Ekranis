@@ -9,6 +9,8 @@ Lista roboczych pomysłów i zadań. Kolejność w sekcjach to mniej więcej pri
 - [x] **Pomoc w panelu**: „Pomoc” w lewym dolnym rogu, instrukcja z `server/panel/help/` (jedna wersja tekstu), spis treści, wyszukiwarka, uzupełniony adres panelu i kontakt do IT (`EKRANIS_SUPPORT_CONTACT`).
 - [x] Pomoc przebudowana: kafle tematów, 12 tematów krok po kroku (także dla administratorów), zrzuty ekranu z ramkami generowane skryptem, wyszukiwarka po rozdziałach.
 - [ ] Pomoc, ciąg dalszy: podpowiedzi „?” przy trudniejszych polach (harmonogram, priorytety, prezentacje) prowadzące do właściwego rozdziału.
+- [x] **Strona projektu** (GitHub Pages, `tools/make_site.py`, `.github/workflows/strona.yml`): opis z README, instrukcja użytkownika z pomocy panelu, instalacja z `docs/`. Na razie po polsku.
+- [ ] Strona po angielsku (`/en/`: pomoc `help/en/`, zrzuty `en/`; dokumenty `docs/` trzeba najpierw przetłumaczyć).
 - [x] **Przydziały użytkowników do grup ekranów**: na koncie operatora opcja „Ogranicz do grup” (Ustawienia → Użytkownicy); widzi tylko ekrany swoich grup z podgrupami, planuje tylko na nich, zmienia playlisty i materiały grające wyłącznie na jego ekranach. Bez opcji: dostęp do wszystkich ekranów.
 - [ ] Ewentualnie „administrator oddziału”: ograniczenie do grup także dla urządzeń, grup i godzin pracy (dziś te części ma tylko pełny administrator).
 - [x] Ponowna konwersja gotowej prezentacji z innymi ustawieniami (czas slajdu, film/slajdy) bez ponownego wgrywania: karta „Prezentacja źródłowa” na stronie materiału, nowy wynik zastępuje stary w playlistach.
