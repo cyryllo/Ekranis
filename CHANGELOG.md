@@ -6,6 +6,11 @@ Do wersji 1.0 projekt jest w fazie testów.
 
 ## [Nieopublikowane]
 
+## [0.9.5] – 2026-12-14
+
+Panel, pomoc, e-maile i agent po angielsku; gotowy obraz serwera w ghcr.io (instalacja bez budowania);
+strona projektu z instrukcją użytkownika.
+
 ### Dokumentacja
 - Strona projektu [cyryllo.github.io/Ekranis](https://cyryllo.github.io/Ekranis/): opis, zrzuty, instrukcja użytkownika
   (te same tematy co pomoc w panelu, z wyszukiwarką), instalacja serwera i ekranu. Buduje ją

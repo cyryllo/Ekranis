@@ -13,7 +13,7 @@ Całość działa w Twojej sieci, bez chmury, abonamentu i kont w zewnętrznych 
 
 ![Pulpit: stan wszystkich ekranów ze zrzutem tego, co pokazują](docs/zrzuty/pulpit.png)
 
-> **Stan projektu:** wersja 0.9.4, przed pierwszym wydaniem 1.0. Serwer i agent działają na serwerze testowym
+> **Stan projektu:** wersja 0.9.5, przed pierwszym wydaniem 1.0. Serwer i agent działają na serwerze testowym
 > z Debianem, na ekranie testowym i na Raspberry Pi 5 z Armbianem (testy w toku). Panel jest po polsku i po angielsku.
 > Zmiany w kolejnych wersjach: [CHANGELOG.md](CHANGELOG.md).
 >
