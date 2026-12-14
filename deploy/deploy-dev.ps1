@@ -15,7 +15,7 @@
 .EXAMPLE
   PS> .\deploy\deploy-dev.ps1                 # wysyłka + instalacja/aktualizacja
   PS> .\deploy\deploy-dev.ps1 -NoWebStack     # bez Apache/PHP/PostgreSQL na hoście, Ekranis na 80/443
-  PS> .\deploy\deploy-dev.ps1 -CodeOnly       # tylko wysyłka kodu i przebudowa kontenerów
+  PS> .\deploy\deploy-dev.ps1 -CodeOnly       # tylko wysyłka kodu i przebudowa obrazu z kodu
 #>
 param(
     [switch]$NoWebStack,
@@ -58,7 +58,8 @@ Write-Host "== Wysyłka na $target"
 scp @scpArgs $archive "${target}:ekranis-src.tar.gz"
 if ($LASTEXITCODE -ne 0) { throw "scp nie powiódł się" }
 
-$installArgs = "--ip $hostAddr"
+# Wdrożenie lokalnego kodu: obraz serwera budowany z kodu, nie pobierany z ghcr.io.
+$installArgs = "--ip $hostAddr --build-from-source"
 if ($cfg['DEV_DNS_NAME']) { $installArgs += " --dns $($cfg['DEV_DNS_NAME'])" }
 if ($cfg['DEV_PROXY']) { $installArgs += " --proxy $($cfg['DEV_PROXY'])" }
 if ($cfg['DEV_HTTP_PORT']) { $installArgs += " --http-port $($cfg['DEV_HTTP_PORT'])" }
@@ -68,7 +69,8 @@ if ($NoWebStack) { $installArgs += " --no-web-stack" }
 # sync-code.sh: pliki usunięte w repozytorium znikają też z serwera, a sekrety i certyfikaty zostają.
 $remote = "set -e; T=`$(mktemp -d); tar xzf ~/ekranis-src.tar.gz -C `$T; sudo bash `$T/deploy/host/sync-code.sh ~/ekranis-src.tar.gz $deployRoot; rm -r `$T; rm -f ~/ekranis-src.tar.gz; "
 if ($CodeOnly) {
-    $remote += "cd $deployRoot/deploy && sudo docker compose up -d --build && sudo docker compose ps"
+    # Obraz z kodu: COMPOSE_FILE z docker-compose.build.yml w .env (dopisywany, jeśli go brak).
+    $remote += "cd $deployRoot/deploy && (sudo grep -q '^COMPOSE_FILE=' .env || echo 'COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml' | sudo tee -a .env >/dev/null) && sudo docker compose up -d --build && sudo docker compose ps"
 } else {
     $remote += "sudo bash $deployRoot/deploy/host/install-dev-host.sh --deploy-root $deployRoot $installArgs"
 }

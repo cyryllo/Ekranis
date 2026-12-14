@@ -8,7 +8,7 @@
 #
 # Co trafia do kopii:
 #   db/ekranis-<data>.dump        baza PostgreSQL (pg_dump, format custom), sprawdzona pg_restore --list
-#   config/config-<data>.tar.gz   deploy/.env, deploy/certs, deploy/ca (klucz CA!), deploy/apt-key
+#   config/config-<data>.tar.gz   deploy/.env, deploy/certs, deploy/ca (klucz CA!), deploy/apt-key, deploy/extra-ca, deploy/extra-fonts
 #   media/                        magazyn plików (rsync; pliki są niezmienne, więc kopia przyrostowa)
 #   documents/                    oryginały prezentacji PPTX/PDF (do ponownej konwersji)
 #
@@ -150,7 +150,7 @@ echo "   $DUMP ($(du -h "$DUMP" | cut -f1))"
 
 echo "== Konfiguracja (.env, certyfikaty, CA, klucz repozytorium APT)"
 items=()
-for item in .env certs ca apt-key; do [ -e "$DEPLOY_DIR/$item" ] && items+=("$item"); done
+for item in .env certs ca apt-key extra-ca extra-fonts; do [ -e "$DEPLOY_DIR/$item" ] && items+=("$item"); done
 tar czf "$BACKUP_DIR/config/config-$STAMP.tar.gz" -C "$DEPLOY_DIR" "${items[@]}"
 echo "   $BACKUP_DIR/config/config-$STAMP.tar.gz"
 

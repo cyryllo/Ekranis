@@ -22,6 +22,8 @@
 #   --https-port N        port HTTPS Ekranis (domyślnie 8443; 443 z --no-web-stack)
 #   --no-web-stack        bez Apache/PHP/PostgreSQL na hoście (sam serwer Ekranis na 80/443)
 #   --no-start            tylko przygotuj system, bez uruchamiania kontenerów
+#   --build-from-source   obraz serwera budowany z kodu (docker-compose.build.yml, COMPOSE_FILE w .env)
+#                         zamiast gotowego z ghcr.io; dla programistów i testów niewydanego kodu
 # Porty zapisują się w deploy/.env przy pierwszej instalacji; później rządzi .env.
 set -euo pipefail
 
@@ -36,6 +38,7 @@ WEB_STACK=yes
 HTTP_PORT=""
 HTTPS_PORT=""
 START=yes
+BUILD=no
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -47,6 +50,7 @@ while [ $# -gt 0 ]; do
         --https-port) HTTPS_PORT="$2"; shift 2 ;;
         --no-web-stack) WEB_STACK=no; shift ;;
         --no-start) START=no; shift ;;
+        --build-from-source) BUILD=yes; shift ;;
         --deploy-root) DEPLOY_ROOT="$2"; shift 2 ;;
         *) echo "Nieznana opcja: $1" >&2; exit 64 ;;
     esac
@@ -271,28 +275,40 @@ systemctl enable --now nfs-server ekranis-exports.path ekranis-backup.timer ekra
 /usr/local/sbin/ekranis-backup-control --refresh || true   # stan kopii dla panelu
 echo "   NFS, obserwacja eksportów, codzienna kopia (02:30) i zlecenia kopii z panelu włączone"
 
-# --- dodatkowe CA dla obrazu -------------------------------------------------
-# Certyfikaty CA zaufane przez hosta (np. firmowa inspekcja TLS) trafiają do obrazu aplikacji,
-# żeby pip przy budowie i aplikacja (SMTP, HTTPS) ufały tym samym urzędom co system.
+# --- dodatkowe CA dla kontenerów --------------------------------------------
+# Certyfikaty CA zaufane przez hosta (np. firmowa inspekcja TLS, wewnętrzny SMTP): deploy/extra-ca/ dla
+# działających kontenerów (dokłada je skrypt startowy obrazu) i server/extra-ca/ dla budowy z kodu (pip).
 step "Dodatkowe CA dla kontenerów"
-CA_DIR="$DEPLOY_ROOT/server/extra-ca"
-install -d -m 0755 "$CA_DIR"
-rm -f "$CA_DIR"/*.crt
+CA_DIR="$DEPLOY_ROOT/deploy/extra-ca"
+BUILD_CA_DIR="$DEPLOY_ROOT/server/extra-ca"
+install -d -m 0755 "$CA_DIR" "$BUILD_CA_DIR" "$DEPLOY_ROOT/deploy/extra-fonts"
+rm -f "$CA_DIR"/*.crt "$BUILD_CA_DIR"/*.crt
 n=0
 while IFS= read -r -d '' crt; do
     if openssl x509 -in "$crt" -noout 2>/dev/null; then
         install -m 0644 "$crt" "$CA_DIR/$(basename "$crt")"
+        install -m 0644 "$crt" "$BUILD_CA_DIR/$(basename "$crt")"
         echo "   $(basename "$crt"): $(openssl x509 -in "$crt" -noout -subject | sed 's/^subject=//')"
         n=$((n + 1))
     fi
 done < <(find /usr/local/share/ca-certificates -type f -name '*.crt' -print0 2>/dev/null)
-[ "$n" -gt 0 ] || echo "   brak (obraz użyje tylko standardowych CA)"
+[ "$n" -gt 0 ] || echo "   brak (kontenery użyją tylko standardowych CA)"
 
 # --- start -------------------------------------------------------------------
 if [ "$START" = "yes" ]; then
-    step "Budowa i start kontenerów (pierwszy raz kilka minut)"
     cd "$DEPLOY_DIR"
-    docker compose up -d --build
+    if [ "$BUILD" = "yes" ] && ! grep -q '^COMPOSE_FILE=' "$ENV_FILE"; then
+        printf '\n# Obraz serwera budowany z kodu (install-dev-host.sh --build-from-source)\n' >> "$ENV_FILE"
+        echo 'COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml' >> "$ENV_FILE"
+    fi
+    if grep -q '^COMPOSE_FILE=.*docker-compose.build.yml' "$ENV_FILE"; then
+        step "Budowa obrazu z kodu i start kontenerów (pierwszy raz kilka minut)"
+        docker compose up -d --build
+    else
+        step "Pobranie obrazów i start kontenerów"
+        docker compose pull
+        docker compose up -d
+    fi
     echo "   czekam na aplikację..."
     ok=no
     for _ in $(seq 1 60); do

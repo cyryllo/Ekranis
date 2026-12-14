@@ -80,9 +80,10 @@ flowchart LR
 | **Screen** | Raspberry Pi with [Armbian](https://www.armbian.com/) (or another computer with Debian), a TV or monitor, wired network |
 | **Network** | server and screens in one internal network; an NTP server (screens and server must have the same time) |
 
-A ready-made server image (amd64, arm64) is published as `ghcr.io/cyryllo/ekranis-server`: set
-`EKRANIS_IMAGE=ghcr.io/cyryllo/ekranis-server:latest` in `deploy/.env`, then `docker compose pull && docker compose up -d`.
-Installation guide: [docs/serwer-instalacja.md](docs/serwer-instalacja.md) (in Polish).
+The server runs in Docker from a ready-made image, `ghcr.io/cyryllo/ekranis-server` (amd64, arm64): clone the
+repository, then `deploy/host/install-dev-host.sh` sets up the host and pulls the images; updates are
+`docker compose pull && docker compose up -d`. Installation guide: [docs/serwer-instalacja.md](docs/serwer-instalacja.md);
+building from source and development: [docs/rozwoj.md](docs/rozwoj.md) (both in Polish).
 
 ## License
 

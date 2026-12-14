@@ -14,8 +14,15 @@ Do wersji 1.0 projekt jest w fazie testów.
 ### Serwer
 - Gotowy obraz serwera w GitHub Container Registry: `ghcr.io/cyryllo/ekranis-server` (amd64 i arm64), budowany
   przez GitHub Actions po testach (serwer na PostgreSQL, agent, tłumaczenia, migracje). Tagi: wersja z wydania,
-  `latest`, `edge` (gałąź `main`). W `deploy/.env` wystarczy `EKRANIS_IMAGE=...`, potem
-  `docker compose pull && docker compose up -d`; puste `EKRANIS_IMAGE` = budowa z kodu jak dotąd.
+  `latest`, `edge` (gałąź `main`).
+- **Instalacja i aktualizacja tylko z gotowego obrazu**: `docker compose pull && docker compose up -d`, bez budowania
+  na serwerze. Wersję można przypiąć w `deploy/.env` (`EKRANIS_IMAGE=ghcr.io/cyryllo/ekranis-server:X.Y.Z`).
+  Budowa z kodu przeszła do `deploy/docker-compose.build.yml` (`COMPOSE_FILE` w `.env`,
+  `install-dev-host.sh --build-from-source`), opis dla programistów w `docs/rozwoj.md`.
+- Własne certyfikaty CA i czcionki bez przebudowy obrazu: pliki w `deploy/extra-ca/` i `deploy/extra-fonts/`,
+  kontenery dokładają je przy starcie; są też w kopii zapasowej konfiguracji. **Przy aktualizacji** serwera
+  budowanego dotąd z kodu: certyfikaty z `server/extra-ca/` i czcionki z `server/extra-fonts/` przenieś do
+  `deploy/extra-ca/` i `deploy/extra-fonts/` (`install-dev-host.sh` robi to sam dla CA hosta).
 
 ### Panel
 - Panel po angielsku: przełącznik języka (PL/EN) w menu i na stronie logowania, wybór zapisuje się na koncie

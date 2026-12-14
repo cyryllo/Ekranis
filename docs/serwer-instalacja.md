@@ -2,6 +2,10 @@
 
 Dla: administratora IT, który stawia serwer na maszynie z Linuksem (Debian/Ubuntu) z Dockerem.
 
+Serwer działa w kontenerach z gotowego obrazu `ghcr.io/cyryllo/ekranis-server` (GitHub Container Registry, amd64
+i arm64); na serwerze nic się nie kompiluje ani nie buduje. Budowa obrazu z kodu (dla programistów):
+[rozwoj.md](rozwoj.md).
+
 Oznaczenia: `<NAZWA>` to nazwa DNS serwera (np. `ekranis.firma.local`), `<IP>` to jego adres, `<PODSIEĆ_EKRANÓW>` to podsieć Raspberry Pi (np. `192.168.50.0/24`). Polecenia `srv$` wykonujesz na serwerze.
 
 ## Szybka instalacja (czysty Debian)
@@ -10,20 +14,17 @@ Kroki 1–8 poniżej wykonuje automatycznie `deploy/host/install-dev-host.sh`:
 - pakiety systemowe: git, rsync, openssl, NFS, chrony (NTP), automatyczne aktualizacje bezpieczeństwa, htop, jq;
 - na hoście, do testów innych aplikacji: Apache2 (HTTPS na certyfikacie z wewnętrznego CA), PHP z typowymi rozszerzeniami i composerem, PostgreSQL (tylko `127.0.0.1:5432`);
 - Docker z oficjalnego repozytorium download.docker.com (pakiety Dockera z Debiana usuwa);
-- katalogi danych, `.env` z losowymi hasłami, certyfikaty, NFS, kopie zapasowe i start kontenerów.
+- katalogi danych, `.env` z losowymi hasłami, certyfikaty, NFS, kopie zapasowe, pobranie obrazów i start kontenerów.
 
-Porty 80/443 zajmuje Apache, więc Ekranis działa na własnych: **8443** (HTTPS) i **8080** (przekierowanie na 8443). Panel: `https://<IP>:8443/panel/`. Ekrany łączą się pod `EKRANIS_PUBLIC_URL` z pliku rejestracyjnego, a ten adres zawiera już port. Inne porty: opcje `--http-port`/`--https-port` albo `DEV_HTTP_PORT`/`DEV_HTTPS_PORT` w `dev-host.env`. Liczą się tylko przy pierwszej instalacji; potem obowiązuje `deploy/.env` (`EKRANIS_HTTP_PORT`, `EKRANIS_HTTPS_PORT`, a także port w `EKRANIS_PUBLIC_URL` i `EKRANIS_CSRF_TRUSTED_ORIGINS`).
+```
+srv$ sudo git clone https://github.com/cyryllo/Ekranis.git /opt/ekranis
+srv$ sudo bash /opt/ekranis/deploy/host/install-dev-host.sh --ip <IP>                  # z Apache/PHP na 80/443
+srv$ sudo bash /opt/ekranis/deploy/host/install-dev-host.sh --ip <IP> --no-web-stack   # sam Ekranis na 80/443
+```
+
+Z Apache porty 80/443 są zajęte, więc Ekranis działa na własnych: **8443** (HTTPS) i **8080** (przekierowanie na 8443). Panel: `https://<IP>:8443/panel/`. Ekrany łączą się pod `EKRANIS_PUBLIC_URL` z pliku rejestracyjnego, a ten adres zawiera już port. Inne porty: opcje `--http-port`/`--https-port`. Liczą się tylko przy pierwszej instalacji; potem obowiązuje `deploy/.env` (`EKRANIS_HTTP_PORT`, `EKRANIS_HTTPS_PORT`, a także port w `EKRANIS_PUBLIC_URL` i `EKRANIS_CSRF_TRUSTED_ORIGINS`).
 
 Baza Ekranis to osobny PostgreSQL w kontenerze, bez wystawionego portu. Systemowy PostgreSQL służy innym aplikacjom; Ekranis go nie używa. Skrypt nie włącza zapory, żeby nie odciąć SSH (zasady w punkcie 7).
-
-Z Windows, po uzupełnieniu `deploy/dev-host.env` i zacommitowaniu zmian:
-
-```
-PS> cd <katalog repozytorium Ekranis>
-PS> .\deploy\deploy-dev.ps1                  # pierwszy raz i przy każdej aktualizacji
-PS> .\deploy\deploy-dev.ps1 -CodeOnly        # sama aktualizacja kodu i przebudowa kontenerów
-PS> .\deploy\deploy-dev.ps1 -NoWebStack      # serwer tylko dla Ekranis: bez Apache/PHP/PostgreSQL, Ekranis na 80/443
-```
 
 Potem jednorazowo konto administratora:
 
@@ -38,6 +39,8 @@ Opis poszczególnych kroków, odtwarzanie i aktualizacje: dalej w tym dokumencie
 - Linux (Debian 12 lub Ubuntu 24.04), 4–8 vCPU, 8 GB RAM.
 - Dysk na media: około 2× rozmiar biblioteki, na start 200–500 GB. Na kopie zapasowe najlepiej osobny dysk albo zasób sieciowy.
 - Docker Engine z pluginem `compose` (instalacja według docs.docker.com dla danej dystrybucji).
+- Dostęp do `ghcr.io` (pobranie obrazu serwera) i Docker Hub (PostgreSQL, Valkey, nginx) przy instalacji
+  i aktualizacji; potem serwer działa bez internetu.
 - Pakiety: `git`, `rsync`, `openssl`, `nfs-kernel-server`.
 - Stały adres IP i wpis DNS `<NAZWA>` → `<IP>`.
 - Serwer NTP w sieci (ekrany i serwer muszą mieć ten sam czas).
@@ -49,7 +52,9 @@ srv$ sudo git clone https://github.com/cyryllo/Ekranis.git /opt/ekranis
 srv$ sudo mkdir -p /srv/ekranis/media /srv/ekranis/incoming /srv/ekranis/exports /srv/ekranis/screenshots /srv/ekranis/thumbs /srv/ekranis-backup
 ```
 
-Bez zdalnego repozytorium: na komputerze z kodem `git archive --format=tar.gz -o ekranis.tar.gz HEAD`, skopiuj plik na serwer i rozpakuj do `/opt/ekranis`.
+Z repozytorium potrzebny jest katalog `deploy/` (Compose, nginx, certyfikaty, skrypty hosta); obraz serwera
+przychodzi gotowy. Bez dostępu do GitHuba: na komputerze z kodem `git archive --format=tar.gz -o ekranis.tar.gz HEAD`,
+skopiuj plik na serwer i rozpakuj do `/opt/ekranis`.
 
 ## 3. Certyfikaty HTTPS (wewnętrzne CA)
 
@@ -92,33 +97,30 @@ W `.env` uzupełnij co najmniej:
 | `EKRANIS_PUBLIC_URL` | `https://<NAZWA>` (ten adres trafi do plików rejestracyjnych) |
 | `EKRANIS_HTTP_PORT`, `EKRANIS_HTTPS_PORT` | domyślnie 80/443; inne, gdy porty zajmuje np. Apache (wtedy port także w dwóch wierszach powyżej, np. `https://<NAZWA>:8443`) |
 | `EKRANIS_CA_PEM_FILE` | `/srv/ekranis/certs/ca.crt` (zostaw z przykładu) |
+| `EKRANIS_IMAGE` | puste = najnowsze wydanie (`ghcr.io/cyryllo/ekranis-server:latest`); przypięta wersja, np. `ghcr.io/cyryllo/ekranis-server:0.9.5`, jeśli aktualizacje mają być tylko świadome |
 
 ## 5. Start
 
 ```
 srv$ cd /opt/ekranis/deploy
-srv$ sudo docker compose up -d --build
+srv$ sudo docker compose pull                   # obrazy: serwer Ekranis, PostgreSQL, Valkey, nginx
+srv$ sudo docker compose up -d
 srv$ sudo docker compose ps                     # wszystkie usługi: running / healthy
 srv$ sudo docker compose exec app python manage.py createsuperuser
 ```
 
 Panel: `https://<NAZWA>/panel/` (z innym portem: `https://<NAZWA>:<PORT>/panel/`). Migracje bazy wykonują się same przy każdym starcie kontenera `app`.
 
-Zamiast budować obraz na serwerze, można pobrać gotowy z GitHub Container Registry (amd64 i arm64). W `.env`:
-`EKRANIS_IMAGE=ghcr.io/cyryllo/ekranis-server:latest` (albo konkretna wersja, np. `:0.9.5`; `:edge` to bieżący
-kod z gałęzi `main`), potem:
+Tagi obrazu: `latest` (najnowsze wydanie), `X.Y.Z` i `X.Y` (konkretna wersja), `edge` (bieżący kod z gałęzi
+`main`, przed wydaniem; tylko do testów).
 
-```
-srv$ sudo docker compose pull
-srv$ sudo docker compose up -d
-```
-
-Gotowy obraz nie zawiera własnych certyfikatów CA (`server/extra-ca/`) ani czcionek (`server/extra-fonts/`); jeśli
-są potrzebne, zostaw `EKRANIS_IMAGE` puste i buduj z kodu (`up -d --build`).
+Własne certyfikaty CA, np. gdy serwer SMTP albo proxy ma certyfikat z wewnętrznego urzędu: pliki `*.crt` (PEM)
+w `/opt/ekranis/deploy/extra-ca/`, potem `sudo docker compose up -d --force-recreate`. Kontenery dokładają je przy
+starcie do zaufanych; `install-dev-host.sh` kopiuje tam CA zaufane przez hosta.
 
 Powiadomienia e-mail: panel → Ustawienia → Powiadomienia e-mail (serwer SMTP, odbiorcy, cisza nocna, „Wyślij test”). Alerty ocenia kontener `beat` co minutę.
 
-Prezentacje (PPTX, PDF) zamienia na filmy lub slajdy kontener `worker` (LibreOffice, poppler, ffmpeg). Obraz ma czcionki zgodne metrycznie z Office (Carlito zamiast Calibri, Caladea zamiast Cambria, Liberation zamiast Arial/Times/Courier). Własne czcionki, np. firmowe, wgraj jako `*.ttf`/`*.otf` do `/opt/ekranis/server/extra-fonts/` i przebuduj obraz: `sudo docker compose up -d --build`. Pliki czcionek nie trafiają do repozytorium.
+Prezentacje (PPTX, PDF) zamienia na filmy lub slajdy kontener `worker` (LibreOffice, poppler, ffmpeg). Obraz ma czcionki zgodne metrycznie z Office (Carlito zamiast Calibri, Caladea zamiast Cambria, Liberation zamiast Arial/Times/Courier). Własne czcionki, np. firmowe, wgraj jako `*.ttf`/`*.otf` do `/opt/ekranis/deploy/extra-fonts/` i uruchom ponownie konwersje: `sudo docker compose up -d --force-recreate worker`. Pliki czcionek nie trafiają do repozytorium.
 
 Import plików z obecnych ekranów (katalog skopiowany z Pi, np. `/home/admin/mp4`):
 
@@ -175,7 +177,7 @@ Co jest w kopii:
 | Katalog | Zawartość | Jak często |
 | --- | --- | --- |
 | `db/` | baza (pg_dump), sprawdzana odczytem przed zapisaniem | codziennie, trzymane `KEEP_DAYS` dni |
-| `config/` | `.env`, `certs/`, `ca/` (klucz CA), `apt-key/` (podpis repozytorium agenta) | codziennie, trzymane `KEEP_DAYS` dni |
+| `config/` | `.env`, `certs/`, `ca/` (klucz CA), `apt-key/` (podpis repozytorium agenta), `extra-ca/`, `extra-fonts/` | codziennie, trzymane `KEEP_DAYS` dni |
 | `media/` | magazyn plików | codziennie, przyrostowo; usunięte z biblioteki zostają w kopii |
 | `documents/` | oryginały prezentacji PPTX/PDF (do ponownej konwersji) | codziennie, przyrostowo |
 
@@ -243,7 +245,7 @@ srv$ sudo rsync -a /ścieżka/kopii/documents/ /srv/ekranis/incoming/documents/
 
 ```
 srv$ sudo install -m 755 /opt/ekranis/deploy/host/restore-db.sh /usr/local/sbin/ekranis-restore-db
-srv$ cd /opt/ekranis/deploy && sudo docker compose build
+srv$ cd /opt/ekranis/deploy && sudo docker compose pull
 srv$ sudo ekranis-restore-db /ścieżka/kopii/db/ekranis-<DATA>.dump
 ```
 
@@ -257,13 +259,16 @@ Raz na kwartał warto zrobić próbne odtworzenie na maszynie testowej.
 ## 10. Aktualizacja
 
 ```
-srv$ cd /opt/ekranis && sudo git pull
-srv$ cd deploy && sudo docker compose up -d --build
+srv$ cd /opt/ekranis && sudo git pull           # nowe pliki w deploy/ (Compose, nginx, skrypty hosta)
+srv$ cd deploy && sudo docker compose pull
+srv$ sudo docker compose up -d
 srv$ sudo docker compose logs --tail 50 app
+srv$ sudo docker image prune -f                # stare obrazy
 ```
 
-Z gotowym obrazem (`EKRANIS_IMAGE`): `sudo git pull` (nowe pliki w `deploy/`), zmiana wersji w `.env`, jeśli jest
-przypięta, potem `sudo docker compose pull && sudo docker compose up -d`.
+Z przypiętą wersją (`EKRANIS_IMAGE=...:X.Y.Z`) najpierw zmień numer w `.env`. Repozytorium warto ustawić na tę
+samą wersję (`sudo git checkout vX.Y.Z`), żeby pliki w `deploy/` pasowały do obrazu. Zmiany w kolejnych wersjach:
+[CHANGELOG.md](../CHANGELOG.md).
 
 Przed aktualizacją: `sudo systemctl start ekranis-backup.service`.
 

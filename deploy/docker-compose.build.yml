@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
+# SPDX-License-Identifier: AGPL-3.0-only
+# Budowa obrazu serwera z kodu w repozytorium zamiast gotowego obrazu z ghcr.io (dla programistów i testów
+# niewydanego kodu). Włączenie: w deploy/.env
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml
+# potem: docker compose up -d --build. Opis: docs/rozwoj.md.
+
+x-build: &build
+  image: ekranis-server:local
+  build:
+    context: ../server
+    # Kod agenta: obraz buduje z niego paczkę dla repozytorium APT ekranów (/apt/).
+    additional_contexts:
+      agent: ../agent
+
+services:
+  # Ten sam obraz dla trzech usług: Compose buduje go raz.
+  app: *build
+  worker: *build
+  beat: *build

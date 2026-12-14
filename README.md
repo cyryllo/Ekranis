@@ -116,9 +116,9 @@ w tym trybie jej nie sprawdzisz; zadziała na serwerze w Dockerze.
 
 ### 2. Postaw serwer
 
-Na czystym Debianie skopiuj repozytorium do `/opt/ekranis` i uruchom instalator. Zainstaluje Dockera,
-NFS, NTP, wygeneruje hasła i certyfikaty HTTPS (wewnętrzny urząd certyfikacji), ustawi kopie zapasowe
-i uruchomi kontenery:
+Serwer działa w Dockerze z gotowego obrazu `ghcr.io/cyryllo/ekranis-server` (amd64 i arm64). Na czystym Debianie
+skopiuj repozytorium do `/opt/ekranis` i uruchom instalator. Zainstaluje Dockera, NFS, NTP, wygeneruje hasła
+i certyfikaty HTTPS (wewnętrzny urząd certyfikacji), ustawi kopie zapasowe, pobierze obrazy i uruchomi kontenery:
 
 ```bash
 sudo git clone https://github.com/cyryllo/Ekranis.git /opt/ekranis
@@ -129,10 +129,7 @@ sudo docker compose -f /opt/ekranis/deploy/docker-compose.yml exec app python ma
 Panel: `https://<IP_SERWERA>/panel/`. Bez `--no-web-stack` instalator stawia też na hoście Apache, PHP
 i PostgreSQL (dla innych aplikacji), a Ekranis przechodzi na porty 8443/8080.
 
-Gotowy obraz serwera (amd64, arm64) jest w GitHub Container Registry: `ghcr.io/cyryllo/ekranis-server`.
-Żeby go używać zamiast budować, ustaw w `deploy/.env` `EKRANIS_IMAGE=ghcr.io/cyryllo/ekranis-server:latest`
-i uruchom `docker compose pull && docker compose up -d`.
-
+Aktualizacja: `sudo git pull` w `/opt/ekranis`, potem w `deploy/`: `sudo docker compose pull && sudo docker compose up -d`.
 Instalacja krok po kroku, zapora, kopie zapasowe, odtwarzanie i aktualizacje:
 [docs/serwer-instalacja.md](docs/serwer-instalacja.md).
 
@@ -165,30 +162,14 @@ Aktualizacja ekranów po aktualizacji serwera: przycisk **Aktualizuj agenta** w 
 | Użytkownicy panelu | instrukcje w panelu (**Pomoc**, lewy dolny róg) i na stronie [cyryllo.github.io/Ekranis](https://cyryllo.github.io/Ekranis/instrukcja/); źródła: [server/panel/help/](server/panel/help/README.md) |
 | Administrator serwera | [docs/serwer-instalacja.md](docs/serwer-instalacja.md) |
 | Instalacja ekranu | [docs/test-na-pi.md](docs/test-na-pi.md) |
+| Programiści (budowa obrazu z kodu, testy, tłumaczenia, wydania) | [docs/rozwoj.md](docs/rozwoj.md) |
 | Architektura | [docs/koncepcja-ekranis.md](docs/koncepcja-ekranis.md) |
 | Plany | [docs/todo.md](docs/todo.md) |
 
 ## Rozwój
 
-| Katalog | Zawartość |
-| --- | --- |
-| `server/` | Django 5.2 + Django REST Framework, Celery + Valkey (zgodny z Redisem), PostgreSQL (lokalnie SQLite); panel na szablonach i [HTMX](https://htmx.org/), bez zależności od internetu |
-| `agent/` | agent ekranu (tylko biblioteka standardowa Pythona), usługi systemd, instalator i paczka `.deb` |
-| `deploy/` | Docker Compose (db, Valkey jako `redis`, app, worker, beat, nginx), certyfikaty, skrypty hosta: NFS, kopie zapasowe, odtwarzanie |
-| `tools/` | zrzuty ekranu do pomocy i README, logo i ikony |
-
-```bash
-# testy serwera (z katalogu server/)
-.venv/bin/python manage.py test
-# testy agenta (z katalogu głównego)
-server/.venv/bin/python -m unittest discover -s agent/tests -t agent
-# agent bez Raspberry Pi i bez mpv: jeden cykl wobec lokalnego serwera
-cd server && .venv/bin/python manage.py enroll_file --name Dev-TV --out ../agent/dev/var/ekranis-enroll.json
-cd ../agent && python -m ekranis_agent --config dev/agent.dev.json --once
-```
-
-Testy konwersji z prawdziwym LibreOffice i ffmpeg uruchamiają się tylko tam, gdzie są te programy, np. w kontenerze:
-`docker compose run --rm app python manage.py test` (z katalogu `deploy/`).
+Budowa obrazu serwera z kodu, testy (także na PostgreSQL i z LibreOffice/ffmpeg w kontenerze), agent bez
+Raspberry Pi, tłumaczenia, zrzuty ekranu, strona projektu i wydania: [docs/rozwoj.md](docs/rozwoj.md).
 
 Zgłoszenia błędów i propozycje zmian są mile widziane. Zależności muszą mieć licencję zgodną z AGPL; programy na
 licencji GPL (mpv, ffmpeg, LibreOffice) są uruchamiane jako osobne procesy.

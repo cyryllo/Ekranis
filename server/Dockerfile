@@ -10,8 +10,8 @@ RUN bash /agent/install/build-deb.sh && mkdir /agent-dist && cp /agent/dist/*.de
 
 FROM python:3.12-slim
 
-# Dodatkowe zaufane CA (np. firmowa inspekcja TLS, wewnętrzny serwer SMTP). install-dev-host.sh
-# kopiuje tu certyfikaty zaufane przez hosta; pusty katalog niczego nie zmienia.
+# Dodatkowe zaufane CA przy budowie z kodu (np. firmowa inspekcja TLS dla pip). Pusty katalog niczego
+# nie zmienia. W działającym kontenerze CA z hosta dokłada docker-entrypoint.sh (deploy/extra-ca/).
 COPY extra-ca/ /usr/local/share/ca-certificates/extra/
 RUN update-ca-certificates
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
@@ -26,7 +26,8 @@ RUN apt-get update \
        fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea fonts-dejavu-core fonts-noto-core \
     && rm -rf /var/lib/apt/lists/*
 
-# Dodatkowe czcionki (np. firmowe) z katalogu extra-fonts/: *.ttf, *.otf.
+# Dodatkowe czcionki przy budowie z kodu (extra-fonts/: *.ttf, *.otf). W gotowym obrazie czcionki z hosta
+# (deploy/extra-fonts/) dokłada docker-entrypoint.sh przy starcie kontenera.
 COPY extra-fonts/ /usr/local/share/fonts/extra/
 RUN fc-cache -f >/dev/null
 
@@ -48,6 +49,10 @@ COPY --from=agent-deb /agent/install/install-screen.sh /agent/install/apt-repo.p
 ENV DJANGO_SETTINGS_MODULE=ekranis.settings \
     PYTHONUNBUFFERED=1 \
     EKRANIS_STATIC_ROOT=/srv/ekranis/static
+
+# Start: własne CA i czcionki z hosta, potem właściwe polecenie (gunicorn, celery, manage.py).
+COPY --chmod=0755 docker-entrypoint.sh /usr/local/bin/ekranis-entrypoint
+ENTRYPOINT ["ekranis-entrypoint"]
 
 EXPOSE 8000
 CMD ["gunicorn", "ekranis.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "300"]

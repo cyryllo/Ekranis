@@ -33,6 +33,8 @@ ADMIN_DOCS = [
     ("test-na-pi.md", "instalacja-ekranu", "Instalacja ekranu (Raspberry Pi)",
      "Armbian na Raspberry Pi, skrypt instalacyjny z panelu, lista kontrolna, aktualizacja i wycofanie ekranu.",
      "monitor"),
+    ("rozwoj.md", "dla-programistow", "Dla programistów",
+     "Budowa obrazu z kodu, testy, tłumaczenia, zrzuty ekranu, strona projektu i wydania.", "layers"),
 ]
 GALLERY = [
     ("biblioteka.png", "Biblioteka mediów: wgrywanie plików i prezentacji"),

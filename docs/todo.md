@@ -45,7 +45,8 @@ Lista roboczych pomysłów i zadań. Kolejność w sekcjach to mniej więcej pri
 - [ ] W CI także testy z prawdziwym LibreOffice/ffmpeg (`RealToolsTests`) w zbudowanym obrazie.
 - [x] Obraz serwera na ghcr.io (`ghcr.io/cyryllo/ekranis-server`, amd64 i arm64): `edge` z `main`, przy tagu `vX.Y.Z` wersja i `latest`.
 - [ ] Przy tagu `vX.Y.Z`: paczka `.deb` agenta i wydanie w GitHub Releases z opisem z CHANGELOG.
-- [ ] Instalacja serwera z gotowych obrazów: `EKRANIS_IMAGE` + `docker compose pull` działa; zostało: opcja w `install-dev-host.sh` (bez budowania na serwerze), paczka z wydania.
+- [x] Instalacja serwera z gotowych obrazów: domyślnie `ghcr.io/cyryllo/ekranis-server:latest`, `docker compose pull`; budowa z kodu w `docker-compose.build.yml` (`docs/rozwoj.md`), CA i czcionki z `deploy/extra-ca|extra-fonts` przy starcie kontenera.
+- [ ] Pierwsze wydanie z tagiem (`latest` w ghcr.io powstaje dopiero z tagu `vX.Y.Z`).
 - [x] **Repozytorium APT agenta na serwerze Ekranis**: serwer publikuje podpisane repozytorium, instalacja agenta
   je dopisuje, aktualizacja przez `apt upgrade` sprawdzona na Test-Pi i Test-Debian (0.9.0 → 0.9.1, 2026-12-02).
   W 0.9.3 także: skrypt instalacyjny z kreatora (bez noszenia `.deb`), przycisk „Aktualizuj agenta” i wersja agenta

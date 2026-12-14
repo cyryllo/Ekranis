@@ -15,6 +15,8 @@ args=(-a --delete --itemize-changes
       --exclude '/deploy/.env' --exclude '/deploy/certs/' --exclude '/deploy/ca/' --exclude '/deploy/apt-key/'
       --exclude '/deploy/test-nas/.env' --exclude '/deploy/test-nas/authorized_keys'
       --exclude '/server/extra-ca/*.crt' --exclude '/server/extra-fonts/*.ttf' --exclude '/server/extra-fonts/*.otf'
+      --exclude '/deploy/extra-ca/*.crt' --exclude '/deploy/extra-fonts/*.ttf' --exclude '/deploy/extra-fonts/*.otf'
+      --exclude '/deploy/extra-fonts/*.TTF' --exclude '/deploy/extra-fonts/*.OTF'
       --exclude '/agent/dist/' --exclude '__pycache__/')
 [ "$DRY" = "--dry-run" ] && args+=(--dry-run)
 mkdir -p "$TARGET"

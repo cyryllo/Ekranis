@@ -24,6 +24,11 @@ deploy/pi-host.env
 deploy/certs/
 deploy/ca/
 deploy/apt-key/
+deploy/extra-ca/*.crt
+deploy/extra-fonts/*.ttf
+deploy/extra-fonts/*.otf
+deploy/extra-fonts/*.TTF
+deploy/extra-fonts/*.OTF
 
 # stary panel
 panel/secrets.json
