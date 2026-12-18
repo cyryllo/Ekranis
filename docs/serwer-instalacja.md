@@ -228,7 +228,7 @@ W `.env` uzupełnij co najmniej:
 | `EKRANIS_PUBLIC_URL` | `https://<NAZWA>` (ten adres trafi do plików rejestracyjnych) |
 | `EKRANIS_HTTP_PORT`, `EKRANIS_HTTPS_PORT` | domyślnie 80/443; inne, gdy porty zajmuje np. Apache (wtedy port także w dwóch wierszach powyżej, np. `https://<NAZWA>:8443`) |
 | `EKRANIS_CA_PEM_FILE` | `/srv/ekranis/certs/ca.crt` (zostaw z przykładu) |
-| `EKRANIS_IMAGE` | puste = najnowsze wydanie (`ghcr.io/cyryllo/ekranis-server:latest`); przypięta wersja, np. `ghcr.io/cyryllo/ekranis-server:0.9.5`, jeśli aktualizacje mają być tylko świadome |
+| `EKRANIS_IMAGE` | puste = najnowsze wydanie (`ghcr.io/cyryllo/ekranis-server:latest`); przypięta wersja, np. `ghcr.io/cyryllo/ekranis-server:0.9.6`, jeśli aktualizacje mają być tylko świadome |
 
 Pliki usuniętych materiałów (oryginał, miniatura, wersje pod profile wyświetlania, źródło prezentacji) worker kasuje
 sam: sprawdza co 6 godzin i usuwa pliki, których od co najmniej `EKRANIS_ORPHAN_GRACE_HOURS` godzin (domyślnie 48)

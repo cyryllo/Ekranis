@@ -228,7 +228,7 @@ In `.env` fill in at least:
 | `EKRANIS_PUBLIC_URL` | `https://<NAME>` (this address goes into the enrollment files) |
 | `EKRANIS_HTTP_PORT`, `EKRANIS_HTTPS_PORT` | 80/443 by default; different ones when the ports are taken, e.g. by Apache (then also the port in the two rows above, e.g. `https://<NAME>:8443`) |
 | `EKRANIS_CA_PEM_FILE` | `/srv/ekranis/certs/ca.crt` (keep the value from the example) |
-| `EKRANIS_IMAGE` | empty = latest release (`ghcr.io/cyryllo/ekranis-server:latest`); a pinned version, e.g. `ghcr.io/cyryllo/ekranis-server:0.9.5`, if updates should only be deliberate |
+| `EKRANIS_IMAGE` | empty = latest release (`ghcr.io/cyryllo/ekranis-server:latest`); a pinned version, e.g. `ghcr.io/cyryllo/ekranis-server:0.9.6`, if updates should only be deliberate |
 
 The worker deletes the files of deleted media items by itself (original, thumbnail, versions for display profiles,
 presentation source): every 6 hours it removes files that no database entry has used for at least

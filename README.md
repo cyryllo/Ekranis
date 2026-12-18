@@ -13,7 +13,7 @@ Całość działa w Twojej sieci, bez chmury, abonamentu i kont w zewnętrznych 
 
 ![Pulpit: stan wszystkich ekranów ze zrzutem tego, co pokazują](docs/zrzuty/pulpit.png)
 
-> **Stan projektu:** wersja 0.9.5, przed wydaniem 1.0 (testy na Raspberry Pi w toku). Panel, pomoc i dokumentacja
+> **Stan projektu:** wersja 0.9.6, przed wydaniem 1.0 (testy na Raspberry Pi w toku). Panel, pomoc i dokumentacja
 > po polsku i po angielsku. Zmiany: [CHANGELOG.md](CHANGELOG.md).
 >
 > Potrzebujesz tylko **jednego** ekranu? Zobacz **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**:

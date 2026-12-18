@@ -12,7 +12,7 @@ Everything runs in your own network: no cloud, no subscription, no accounts in e
 
 ![Dashboard: the state of all screens with a screenshot of what they show](docs/zrzuty/en/pulpit.png)
 
-> **Project status:** version 0.9.5, before the 1.0 release (tests on Raspberry Pi in progress). The panel, help and
+> **Project status:** version 0.9.6, before the 1.0 release (tests on Raspberry Pi in progress). The panel, help and
 > documentation are in English and Polish. Changes: [CHANGELOG.md](CHANGELOG.md).
 >
 > Need just **one** screen? See **[Ekranis Solo](https://github.com/cyryllo/Ekranis-solo)**: a one-screen kiosk

@@ -6,6 +6,11 @@ Do wersji 1.0 projekt jest w fazie testów.
 
 ## [Nieopublikowane]
 
+## [0.9.6] – 2026-12-18
+
+Tryb za reverse proxy, strona projektu i dokumentacja po angielsku, zmiana hasła w panelu („Moje konto”),
+sprzątanie magazynu plików, wydania w GitHub Releases z paczką agenta.
+
 ### Serwer
 - Tryb za zewnętrznym reverse proxy (Nginx Proxy Manager, Apache, nginx, Caddy), które obsługuje HTTPS i certyfikat:
   `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml`, wbudowany nginx słucha wtedy tylko HTTP
