@@ -230,6 +230,11 @@ W `.env` uzupełnij co najmniej:
 | `EKRANIS_CA_PEM_FILE` | `/srv/ekranis/certs/ca.crt` (zostaw z przykładu) |
 | `EKRANIS_IMAGE` | puste = najnowsze wydanie (`ghcr.io/cyryllo/ekranis-server:latest`); przypięta wersja, np. `ghcr.io/cyryllo/ekranis-server:0.9.5`, jeśli aktualizacje mają być tylko świadome |
 
+Pliki usuniętych materiałów (oryginał, miniatura, wersje pod profile wyświetlania, źródło prezentacji) worker kasuje
+sam: sprawdza co 6 godzin i usuwa pliki, których od co najmniej `EKRANIS_ORPHAN_GRACE_HOURS` godzin (domyślnie 48)
+nie używa żaden wpis w bazie. Zapas daje ekranom czas na odświeżenie listy plików. Podgląd bez zmian:
+`docker compose exec app python manage.py cleanup_storage --dry-run`.
+
 ## 5. Start
 
 ```

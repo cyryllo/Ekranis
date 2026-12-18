@@ -80,3 +80,12 @@ def convert_document(document_id):
     if doc is None:
         return None
     return convert(doc).status
+
+
+@shared_task
+def cleanup_storage():
+    """Okresowe sprzątanie plików bez wpisu w bazie (po zapasie czasu, patrz library/cleanup.py)."""
+    from .cleanup import cleanup_storage as run
+
+    result = run()
+    return {"deleted": len(result.deleted), "bytes": result.deleted_bytes, "orphans": len(result.orphans)}

@@ -206,6 +206,8 @@ EKRANIS_ENROLL_TOKEN_TTL_DAYS = int(os.environ.get("EKRANIS_ENROLL_TOKEN_TTL_DAY
 EKRANIS_AUTO_APPROVE = env_bool("EKRANIS_AUTO_APPROVE", False)
 EKRANIS_DEFAULT_IMAGE_DURATION = int(os.environ.get("EKRANIS_DEFAULT_IMAGE_DURATION", "10"))
 EKRANIS_HEARTBEAT_RETENTION_DAYS = int(os.environ.get("EKRANIS_HEARTBEAT_RETENTION_DAYS", "30"))
+# Pliki bez wpisu w bazie (usunięte materiały, ich miniatury i wersje filmów) kasujemy po tylu godzinach od wykrycia.
+EKRANIS_ORPHAN_GRACE_HOURS = int(os.environ.get("EKRANIS_ORPHAN_GRACE_HOURS", "48"))
 # Certyfikat wewnętrznego CA (PEM) dołączany do pliku enroll, żeby Pi ufało serwerowi.
 EKRANIS_CA_PEM_FILE = os.environ.get("EKRANIS_CA_PEM_FILE", "")
 
@@ -220,6 +222,7 @@ CELERY_BEAT_SCHEDULE = {
     "cleanup-heartbeats": {"task": "devices.tasks.cleanup_heartbeats", "schedule": 6 * 3600},
     "refresh-nfs-exports": {"task": "devices.tasks.refresh_nfs_exports", "schedule": 600},
     "evaluate-alerts": {"task": "notifications.tasks.evaluate_alerts", "schedule": 60},
+    "cleanup-storage": {"task": "library.tasks.cleanup_storage", "schedule": 6 * 3600},
 }
 
 # Poczta: ustawienia SMTP są w panelu (Ustawienia → Powiadomienia e-mail). Tu tylko silnik

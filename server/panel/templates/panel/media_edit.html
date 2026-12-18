@@ -59,8 +59,11 @@
 </section>
 {% endif %}
 <section class="card">
-<h2 style="margin-bottom:10px">{% translate "W playlistach" %}</h2>
-{% for pi in playlists %}<div class="where"><a class="strong" href="{% url 'panel:playlist-detail' pi.playlist_id %}">{{ pi.playlist.name }}</a></div>{% empty %}<p class="muted" style="margin:0">{% translate "Nie jest używany." %}</p>{% endfor %}
+<h2 style="margin-bottom:10px">{% translate "Gdzie jest używany" %}</h2>
+{% for pl in playlists %}<div class="where"><a class="strong" href="{% url 'panel:playlist-detail' pl.pk %}">{% blocktranslate with name=pl.name %}Playlista „{{ name }}”{% endblocktranslate %}</a>
+{% for s in pl.schedules.all %}<a class="muted" href="{% url 'panel:schedule-edit' s.pk %}">{% if s.device %}{{ s.device.name }}{% else %}{{ s.group }}{% endif %} · {{ s.days|days_label }}, {{ s|hours_label }}{% if not s.enabled %} ({% translate "wyłączony" %}){% endif %}</a>{% empty %}<span class="muted">{% translate "nie ma jej w harmonogramie" %}</span>{% endfor %}</div>
+{% empty %}<p class="muted" style="margin:0">{% translate "Nie jest używany." %}</p>{% endfor %}
+{% if playlists %}<div class="msg warning" style="margin-top:12px">{% translate "Żeby usunąć ten materiał, najpierw usuń go z powyższych playlist (na stronie playlisty). Samo usunięcie wpisu w harmonogramie nie wystarczy: materiał zostaje w playliście." %}</div>{% endif %}
 <form method="post" action="{% url 'panel:media-delete' item.m.pk %}" data-confirm="{% blocktranslate with name=item.m.name %}Usunąć „{{ name }}” z biblioteki?{% endblocktranslate %}" style="margin-top:16px">{% csrf_token %}<button class="btn danger sm" type="submit"{% if playlists %} disabled title="{% translate 'Najpierw usuń z playlist' %}"{% endif %}>{% translate "Usuń materiał" %}</button></form>
 </section>
 </div>

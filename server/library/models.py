@@ -159,3 +159,17 @@ class Document(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class OrphanFile(models.Model):
+    """Plik na dysku bez wpisu w bazie, z chwilą pierwszego wykrycia (sprzątanie magazynu, library/cleanup.py)."""
+
+    path = models.CharField(max_length=500, unique=True)
+    first_seen = models.DateTimeField()
+
+    class Meta:
+        verbose_name = _("plik do usunięcia")
+        verbose_name_plural = _("pliki do usunięcia")
+
+    def __str__(self):
+        return self.path

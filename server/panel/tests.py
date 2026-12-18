@@ -292,8 +292,18 @@ class PanelTests(TestCase):
         self.assertContains(page, 'hx-trigger="every 3s"')
 
     def test_media_in_playlist_cannot_be_deleted(self):
-        self.client.post(self.url("media-delete", self.image.pk))
+        response = self.client.post(self.url("media-delete", self.image.pk), follow=True)
         self.assertTrue(Media.objects.filter(pk=self.image.pk).exists())
+        self.assertContains(response, "jest w playlistach „Dzienna”")
+        # strona materiału: gdzie gra (playlista i jej wpis w harmonogramie) i co zrobić przed usunięciem
+        page = self.client.get(self.url("media-edit", self.image.pk))
+        self.assertContains(page, "Playlista „Dzienna”")
+        self.assertContains(page, self.url("schedule-edit", self.schedule.pk))
+        self.assertContains(page, "07:00–18:00")
+        self.assertContains(page, "Samo usunięcie wpisu w harmonogramie nie wystarczy")
+        unscheduled = Playlist.objects.create(name="Zapas")
+        PlaylistItem.objects.create(playlist=unscheduled, media=self.image, position=1)
+        self.assertContains(self.client.get(self.url("media-edit", self.image.pk)), "nie ma jej w harmonogramie")
 
     # --- grupy i ustawienia ----------------------------------------------------
 

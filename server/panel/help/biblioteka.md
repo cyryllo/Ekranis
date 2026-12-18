@@ -65,6 +65,10 @@ Kliknij nazwę materiału w bibliotece albo **Edytuj** w oknie podglądu.
 
 ## Usuwanie materiału
 
-Na stronie materiału kliknij **Usuń materiał**. Przycisk jest nieaktywny, dopóki materiał jest w jakiejś playliście: najpierw usuń go z playlist (lista „W playlistach” pokazuje, z których).
+Na stronie materiału kliknij **Usuń materiał**. Przycisk jest nieaktywny, dopóki materiał jest w jakiejś playliście. Sekcja **Gdzie jest używany** pokazuje te playlisty, a pod każdą jej wpisy w harmonogramie (ekran albo grupa, dni i godziny); kliknięcie prowadzi do playlisty albo wpisu.
+
+Najpierw usuń materiał z tych playlist (na stronie playlisty). Samo usunięcie wpisu w harmonogramie nie wystarczy: materiał zostaje w playliście, a playlistę można zaplanować ponownie.
+
+Plik usuniętego materiału serwer kasuje z dysku sam po dwóch dniach, gdy ekrany na pewno już go nie potrzebują.
 
 > **Uwaga:** Usunięcie z biblioteki nie usuwa pliku z kopii zapasowych, więc pomyłkę da się odwrócić z pomocą administratora.

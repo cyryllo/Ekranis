@@ -11,6 +11,10 @@ Do wersji 1.0 projekt jest w fazie testów.
   `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml`, wbudowany nginx słucha wtedy tylko HTTP
   (`EKRANIS_HTTP_BIND`, `EKRANIS_HTTP_PORT`). Adres ekranu (potrzebny do eksportu NFS) przyjmowany z `X-Forwarded-For`
   tylko od zaufanego proxy (`EKRANIS_TRUSTED_PROXY`).
+- Sprzątanie magazynu: pliki usuniętych materiałów (oryginał, miniatura, wersje pod profile wyświetlania, źródło
+  prezentacji) oraz pozostałości przerwanego wgrywania worker kasuje sam co 6 godzin, po
+  `EKRANIS_ORPHAN_GRACE_HOURS` (domyślnie 48) godzinach bez użycia. Podgląd: `manage.py cleanup_storage --dry-run`.
+  Przy pustej bibliotece i pełnym magazynie (np. zła baza po odtworzeniu) niczego nie usuwa.
 - `EKRANIS_NFS_HOST`: adres serwera NFS dla ekranów, gdy nazwa z `EKRANIS_PUBLIC_URL` wskazuje na proxy na innej maszynie.
 
 - Polecenia `manage.py` (`enroll_file`, `import_media`, `make_thumbnails`, `prepare_renditions`, `check_alerts`,
@@ -23,6 +27,9 @@ Do wersji 1.0 projekt jest w fazie testów.
 - Strona **Moje konto** (kliknięcie loginu w lewym dolnym rogu): zmiana własnego hasła po podaniu obecnego. Administrator
   ustawia nowe hasło innym użytkownikom w **Ustawienia → Użytkownicy i role** („Ustaw hasło”). Obie zmiany trafiają do
   dziennika zmian.
+- Strona materiału: sekcja **Gdzie jest używany** z playlistami i ich wpisami w harmonogramie (ekran albo grupa, dni,
+  godziny) oraz wyjaśnieniem, że przed usunięciem trzeba usunąć materiał z playlist; komunikat przy próbie usunięcia
+  wymienia te playlisty.
 - Komunikaty kopii zapasowych z hosta (stan, dziennik ostatniej kopii, test kopii poza serwerem) wyświetlane w języku
   użytkownika.
 - Dziennik zdarzeń: wpis o wyrejestrowaniu ekranu (ekran sam odinstalował agenta) ma tłumaczenie.
@@ -31,6 +38,10 @@ Do wersji 1.0 projekt jest w fazie testów.
 - Agent i repozytorium APT na ekranie ufają urzędom systemowym oraz dodatkowo CA z pliku rejestracyjnego (dotąd tylko
   temu CA). Działa więc certyfikat publiczny (Let's Encrypt) albo firmowy na proxy.
 - `install-screen.sh --help` i `uninstall.sh --help` po angielsku, gdy system ekranu nie jest polski.
+
+### Budowanie i dystrybucja
+- Tag `vX.Y.Z` zakłada wydanie w GitHub Releases: paczka agenta `.deb` z sumą SHA-256 i opis z CHANGELOG
+  (`tools/release_notes.py`); tag niezgodny z numerem w kodzie zatrzymuje wydanie.
 
 ### Dokumentacja
 - Strona projektu także po angielsku ([cyryllo.github.io/Ekranis/en/](https://cyryllo.github.io/Ekranis/en/)): instrukcja

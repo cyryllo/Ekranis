@@ -666,6 +666,46 @@ msgstr "%(step)s: exit code %(code)s. %(output)s"
 msgid "nieobsługiwany typ pliku"
 msgstr "unsupported file type"
 
+#: library/management/commands/cleanup_storage.py:14
+msgid "Usuwa pliki bez wpisu w bazie (usunięte materiały, ich miniatury, wersje filmów i źródła prezentacji), osierocone dłużej niż EKRANIS_ORPHAN_GRACE_HOURS. Worker robi to sam co 6 godzin."
+msgstr "Deletes files without a database entry (deleted media, their thumbnails, video versions and presentation sources) that have been orphaned longer than EKRANIS_ORPHAN_GRACE_HOURS. The worker does this by itself every 6 hours."
+
+#: library/management/commands/cleanup_storage.py:37
+#, python-format
+msgid "Nieużywane pliki: %(count)s (%(size)s), do usunięcia teraz: %(deleted)s (%(deleted_size)s); zapas %(hours)s h. Nic nie zmieniono."
+msgstr "Unused files: %(count)s (%(size)s), to delete now: %(deleted)s (%(deleted_size)s); grace period %(hours)s h. Nothing was changed."
+
+#: library/management/commands/cleanup_storage.py:40
+#, python-format
+msgid "Nieużywane pliki: %(count)s (%(size)s), usunięto: %(deleted)s (%(deleted_size)s); zapas %(hours)s h."
+msgstr "Unused files: %(count)s (%(size)s), deleted: %(deleted)s (%(deleted_size)s); grace period %(hours)s h."
+
+#: library/management/commands/cleanup_storage.py:20
+msgid "Tylko pokaż, co zostałoby usunięte; niczego nie zmieniaj"
+msgstr "Only show what would be deleted; change nothing"
+
+#: library/management/commands/cleanup_storage.py:22
+msgid "Zapas czasu w godzinach (domyślnie z ustawień)"
+msgstr "Grace period in hours (default from the settings)"
+
+#: library/management/commands/cleanup_storage.py:27
+#, python-format
+msgid "Pominięto: %(reason)s"
+msgstr "Skipped: %(reason)s"
+
+#: library/management/commands/cleanup_storage.py:32
+msgid "do usunięcia"
+msgstr "to delete"
+
+#: library/management/commands/cleanup_storage.py:32
+msgid "usunięto"
+msgstr "deleted"
+
+#: library/management/commands/cleanup_storage.py:34 notifications/engine.py:109
+#, python-format
+msgid "od %(since)s"
+msgstr "since %(since)s"
+
 #: library/management/commands/import_media.py:15
 msgid "Importuje pliki z katalogu do biblioteki (np. skopiowany /home/admin/mp4 ze starego ekranu). Opcjonalnie tworzy z nich playlistę w tej samej kolejności i wpis harmonogramu na cały dzień."
 msgstr "Imports files from a directory into the library (e.g. /home/admin/mp4 copied from an old screen). Optionally creates a playlist from them in the same order and an all-day schedule entry."
@@ -862,6 +902,14 @@ msgstr "presentation"
 msgid "prezentacje"
 msgstr "presentations"
 
+#: library/models.py:171
+msgid "plik do usunięcia"
+msgstr "file to delete"
+
+#: library/models.py:172
+msgid "pliki do usunięcia"
+msgstr "files to delete"
+
 #: library/models.py:17
 msgid "np. 1080p albo 4K"
 msgstr "e.g. 1080p or 4K"
@@ -874,7 +922,7 @@ msgstr "Codec of downscaled videos."
 msgid "Dla ekranów bez wybranego profilu. Domyślny jest dokładnie jeden."
 msgstr "For screens without a selected profile. There is exactly one default."
 
-#: library/models.py:59 panel/views/media.py:32
+#: library/models.py:59 panel/views/media.py:33
 msgid "Wideo"
 msgstr "Video"
 
@@ -1072,11 +1120,6 @@ msgstr "resolved: %(n)s"
 #: notifications/engine.py:104 panel/views/alerts.py:23
 msgid "informacja"
 msgstr "info"
-
-#: notifications/engine.py:109
-#, python-format
-msgid "od %(since)s"
-msgstr "since %(since)s"
 
 #: notifications/engine.py:115
 #, python-format
@@ -2539,111 +2582,116 @@ msgstr "The group has subgroups. Delete or move the subgroups first."
 msgid "Przypisano ekrany: %(n)s."
 msgstr "Screens assigned: %(n)s."
 
-#: panel/views/media.py:209
+#: panel/views/media.py:210
 #, python-format
 msgid "Prezentacja „%(name)s” jest konwertowana ponownie (%(mode)s, slajd %(seconds)s s). Do końca konwersji ekrany grają poprzednią wersję, potem nowa zastąpi ją w playlistach."
 msgstr "Presentation “%(name)s” is being converted again (%(mode)s, slide %(seconds)s s). Until the conversion finishes, screens play the previous version; then the new one will replace it in playlists."
 
-#: panel/views/media.py:32 panel/templates/panel/audit.html:14
+#: panel/views/media.py:33 panel/templates/panel/audit.html:14
 msgid "Wszystko"
 msgstr "All"
 
-#: panel/views/media.py:32
+#: panel/views/media.py:33
 msgid "Obrazy"
 msgstr "Images"
 
-#: panel/views/media.py:149
+#: panel/views/media.py:150
 msgid "Prezentacje"
 msgstr "Presentations"
 
-#: panel/views/media.py:165
+#: panel/views/media.py:166
 #, python-format
 msgid "Prezentacja „%(name)s” jest zamieniana na film MP4 (slajd %(seconds)s s). Wynik pojawi się w bibliotece."
 msgstr "Presentation “%(name)s” is being converted to an MP4 video (slide %(seconds)s s). The result will appear in the library."
 
-#: panel/views/media.py:168
+#: panel/views/media.py:169
 #, python-format
 msgid "Prezentacja „%(name)s” jest zamieniana na osobne slajdy (slajd %(seconds)s s). Wynik pojawi się w bibliotece."
 msgstr "Presentation “%(name)s” is being converted to separate slides (slide %(seconds)s s). The result will appear in the library."
 
-#: panel/views/media.py:113
+#: panel/views/media.py:114
 msgid "Nie wybrano plików."
 msgstr "No files selected."
 
-#: panel/views/media.py:182
+#: panel/views/media.py:183
 #, python-format
 msgid "Ponawiam konwersję „%(name)s”."
 msgstr "Retrying the conversion of “%(name)s”."
 
-#: panel/views/media.py:200
+#: panel/views/media.py:201
 msgid "Ta prezentacja gra też na ekranach spoza Twoich grup. Zmienić ją może administrator."
 msgstr "This presentation also plays on screens outside your groups. Only an administrator can change it."
 
-#: panel/views/media.py:221
+#: panel/views/media.py:222
 msgid "Usunąć możesz tylko prezentacje wgrane przez siebie."
 msgstr "You can only delete presentations you uploaded yourself."
 
-#: panel/views/media.py:229
+#: panel/views/media.py:230
 #, python-format
 msgid "Usunięto prezentację „%(name)s” (gotowe materiały zostają w bibliotece)."
 msgstr "Presentation “%(name)s” deleted (converted items stay in the library)."
 
-#: panel/views/media.py:240
+#: panel/views/media.py:248
 msgid "Ten materiał gra też na ekranach spoza Twoich grup. Zmienić go może administrator."
 msgstr "This item also plays on screens outside your groups. Only an administrator can change it."
 
-#: panel/views/media.py:245
+#: panel/views/media.py:253
 msgid "Zapisano materiał."
 msgstr "Item saved."
 
-#: panel/views/media.py:265
+#: panel/views/media.py:273
 msgid "Ten materiał gra też na ekranach spoza Twoich grup."
 msgstr "This item also plays on screens outside your groups."
 
-#: panel/views/media.py:273
+#: panel/views/media.py:283
 #, python-format
 msgid "Usunięto „%(name)s”."
 msgstr "Deleted “%(name)s”."
 
-#: panel/views/media.py:115
+#: panel/views/media.py:116
 #, python-format
 msgid "Wgrano plików: %(count)s. Przygotowanie pod ekrany trwa chwilę."
 msgstr "Files uploaded: %(count)s. Preparing them for screens takes a moment."
 
-#: panel/views/media.py:118
+#: panel/views/media.py:119
 #, python-format
 msgid "Pominięto %(name)s: %(reason)s."
 msgstr "Skipped %(name)s: %(reason)s."
 
-#: panel/views/media.py:122
+#: panel/views/media.py:123
 #, python-format
 msgid "Utworzono playlistę „%(name)s” (pozycji: %(count)s)."
 msgstr "Created playlist “%(name)s” (items: %(count)s)."
 
-#: panel/views/media.py:193
+#: panel/views/media.py:194
 #, python-format
 msgid "„%(name)s” jest właśnie konwertowana."
 msgstr "“%(name)s” is being converted right now."
 
-#: panel/views/media.py:196
+#: panel/views/media.py:197
 #, python-format
 msgid "Brak pliku źródłowego „%(name)s”. Wgraj prezentację ponownie."
 msgstr "The source file “%(name)s” is missing. Upload the presentation again."
 
-#: panel/views/media.py:223
+#: panel/views/media.py:224
 #, python-format
 msgid "„%(name)s” jest właśnie konwertowana. Spróbuj za chwilę."
 msgstr "“%(name)s” is being converted right now. Try again in a moment."
 
-#: panel/views/media.py:269
+#: panel/views/media.py:278
 #, python-format
-msgid "„%(name)s” jest w playlistach. Usuń go najpierw z playlist."
-msgstr "“%(name)s” is in playlists. Remove it from the playlists first."
+msgid "Nie można usunąć „%(name)s”: jest w playlistach %(playlists)s. Usuń go najpierw z tych playlist (samo usunięcie wpisu w harmonogramie nie wystarczy)."
+msgstr "Cannot delete \"%(name)s\": it is in the playlists %(playlists)s. Remove it from these playlists first (deleting the schedule entry alone is not enough)."
 
-#: panel/views/media.py:109
+#: panel/views/media.py:110
 #, python-format
 msgid "„%(file)s” już jest w bibliotece jako „%(name)s”."
 msgstr "“%(file)s” is already in the library as “%(name)s”."
+
+#: panel/views/media.py:277
+#, python-format
+msgid "„%(name)s”"
+msgstr "\"%(name)s\""
 
 #: panel/views/playlists.py:62
 msgid "Ta playlista gra też na ekranach spoza Twoich grup. Zmienić ją może administrator."
@@ -4509,7 +4557,7 @@ msgstr "Add entry"
 msgid "Skąd"
 msgstr "Source"
 
-#: panel/templates/panel/groups.html:55
+#: panel/templates/panel/groups.html:55 panel/templates/panel/media_edit.html:64
 msgid "wyłączony"
 msgstr "disabled"
 
@@ -4885,23 +4933,36 @@ msgid "Prezentacja gra też na ekranach spoza Twoich grup, więc ustawienia zmie
 msgstr "The presentation also plays on screens outside your groups, so only an administrator can change its settings."
 
 #: panel/templates/panel/media_edit.html:62
-msgid "W playlistach"
-msgstr "In playlists"
+msgid "Gdzie jest używany"
+msgstr "Where it is used"
 
 #: panel/templates/panel/media_edit.html:63
+#, python-format
+msgid "Playlista „%(name)s”"
+msgstr "Playlist \"%(name)s\""
+
+#: panel/templates/panel/media_edit.html:64
+msgid "nie ma jej w harmonogramie"
+msgstr "not in the schedule"
+
+#: panel/templates/panel/media_edit.html:65
 msgid "Nie jest używany."
 msgstr "Not used."
 
-#: panel/templates/panel/media_edit.html:64
+#: panel/templates/panel/media_edit.html:66
+msgid "Żeby usunąć ten materiał, najpierw usuń go z powyższych playlist (na stronie playlisty). Samo usunięcie wpisu w harmonogramie nie wystarczy: materiał zostaje w playliście."
+msgstr "To delete this media item, first remove it from the playlists above (on the playlist page). Deleting the schedule entry alone is not enough: the item stays in the playlist."
+
+#: panel/templates/panel/media_edit.html:67
 #, python-format
 msgid "Usunąć „%(name)s” z biblioteki?"
 msgstr "Delete “%(name)s” from the library?"
 
-#: panel/templates/panel/media_edit.html:64
+#: panel/templates/panel/media_edit.html:67
 msgid "Najpierw usuń z playlist"
 msgstr "Remove it from playlists first"
 
-#: panel/templates/panel/media_edit.html:64
+#: panel/templates/panel/media_edit.html:67
 msgid "Usuń materiał"
 msgstr "Delete item"
 

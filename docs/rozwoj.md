@@ -156,7 +156,10 @@ publikuje ją `strona.yml` po każdej zmianie tych plików. Podgląd: `python -m
 - Jeden numer dla serwera i agenta: `server/ekranis/__init__.py` i `agent/ekranis_agent/__init__.py` (test pilnuje
   zgodności); zmiany opisuje `CHANGELOG.md` w sekcji `## [Nieopublikowane]`.
 - Wydanie: podbicie numeru, sekcja `## [X.Y.Z]` w CHANGELOG, tag `vX.Y.Z`. Po wypchnięciu tagu GitHub Actions
-  publikuje obraz z tagami `X.Y.Z`, `X.Y` i `latest`; każde wypchnięcie na `main` aktualizuje `edge`.
+  publikuje obraz z tagami `X.Y.Z`, `X.Y` i `latest`; każde wypchnięcie na `main` aktualizuje `edge`. Potem zakłada
+  wydanie w GitHub Releases: paczka `ekranis-agent_X.Y.Z_all.deb` z `SHA256SUMS` i opis z sekcji wersji w CHANGELOG
+  (`tools/release_notes.py X.Y.Z` pokazuje go lokalnie). Tag niezgodny z numerem w kodzie albo brak sekcji
+  w CHANGELOG zatrzymuje wydanie (obraz jest już wtedy opublikowany).
 
 ## Licencje
 

@@ -21,7 +21,7 @@ To zwykle godziny pracy ekranów: poza nimi ekran jest celowo wygaszony, a na pu
 
 ## Nie mogę usunąć materiału
 
-Jest używany w playliście. Na stronie materiału lista **W playlistach** pokazuje, z których najpierw go usunąć. Szczegóły: [Biblioteka mediów](biblioteka.md#usuwanie-materialu).
+Jest używany w playliście. Na stronie materiału sekcja **Gdzie jest używany** pokazuje, z których playlist najpierw go usunąć i gdzie te playlisty grają według harmonogramu. Szczegóły: [Biblioteka mediów](biblioteka.md#usuwanie-materialu).
 
 ## Film się zacina
 

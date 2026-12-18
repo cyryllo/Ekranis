@@ -65,6 +65,10 @@ Click the name of the media item in the library or **Edit** in the preview windo
 
 ## Deleting a media item
 
-On the media item page, click **Delete item**. The button is disabled as long as the media item is in any playlist: first remove it from the playlists (the **In playlists** list shows which ones).
+On the media item page, click **Delete item**. The button is disabled as long as the media item is in any playlist. The **Where it is used** section shows these playlists and, under each one, its schedule entries (screen or group, days and hours); clicking leads to the playlist or the entry.
+
+First remove the media item from these playlists (on the playlist page). Deleting the schedule entry alone is not enough: the item stays in the playlist, and the playlist can be scheduled again.
+
+The server deletes the file of a deleted media item from the disk by itself after two days, when the screens certainly no longer need it.
 
 > **Note:** Deleting from the library does not delete the file from backups, so an administrator can help you undo a mistake.

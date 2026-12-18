@@ -21,12 +21,10 @@ priorytet.
 - [ ] Tryb proxy z prawdziwym ekranem: rejestracja, eksport NFS na adres ekranu, pobieranie przez HTTPS (X-Accel); ewentualnie opcja `--behind-proxy` w `install-dev-host.sh`.
 - [ ] Podłączyć prawdziwy NAS autora i sprawdzić wysyłkę.
 - [ ] Reguły zapory dla portów Ekranis w łańcuchu `DOCKER-USER`.
-- [ ] Sprzątanie magazynu plików: usunięcie materiału kasuje tylko wpis w bazie, plik (po sha256), miniatura i zrzuty zostają na dysku. Okresowe zadanie usuwające pliki bez materiału (z zapasem czasu, bo ekrany mogą jeszcze pobierać).
 - [ ] Testowy NAS jako VM z OpenMediaVault (KVM), gdy autor włączy wirtualizację (VT-x) w BIOS-ie serwera testowego.
 
 ## Budowanie i dystrybucja
 
-- [ ] Przy tagu `vX.Y.Z`: paczka `.deb` agenta i wydanie w GitHub Releases z opisem z CHANGELOG.
 - [ ] W CI także testy z prawdziwym LibreOffice/ffmpeg (`RealToolsTests`) w zbudowanym obrazie.
 
 ## Publikacja

@@ -21,7 +21,7 @@ This is usually the screens' display hours: outside them the screen is turned of
 
 ## I can't delete a media item
 
-It is used in a playlist. On the media item's page, the **In playlists** list shows which playlists to remove it from first. Details: [Media library](biblioteka.md#deleting-a-media-item).
+It is used in a playlist. On the media item's page, the **Where it is used** section shows which playlists to remove it from first and where these playlists play according to the schedule. Details: [Media library](biblioteka.md#deleting-a-media-item).
 
 ## The video stutters
 

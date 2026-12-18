@@ -7,7 +7,7 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Count, ProtectedError, Q, Sum
+from django.db.models import Count, Prefetch, ProtectedError, Q, Sum
 from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -21,6 +21,7 @@ from library.models import Document, Media
 from library.storage import IMAGE_EXTENSIONS, VIDEO_EXTENSIONS, abs_path
 from library.tasks import convert_document
 from library.thumbnails import has_thumb, thumb_path
+from playlists.models import Playlist, Schedule
 
 from ..access import panel_view
 from ..audit import audit, changes
@@ -231,6 +232,13 @@ def document_delete(request, pk):
     return redirect("panel:media")
 
 
+def media_usage(media):
+    """Playlisty z materiałem (bez powtórzeń) i ich wpisy w harmonogramie: gdzie i kiedy gra."""
+    return (Playlist.objects.filter(items__media=media).distinct().order_by("name")
+            .prefetch_related(Prefetch("schedules", queryset=Schedule.objects.select_related("device", "group")
+                                       .order_by("-priority", "pk"))))
+
+
 @panel_view()
 def media_edit(request, pk):
     media = get_object_or_404(Media, pk=pk)
@@ -244,7 +252,7 @@ def media_edit(request, pk):
         audit(request, "zmiana", "media", media, details=changes(form))
         messages.success(request, gettext("Zapisano materiał."))
         return redirect("panel:media")
-    playlists = media.playlistitem_set.select_related("playlist")
+    playlists = media_usage(media)
     document = media.source_documents.first()
     return render(request, "panel/media_edit.html", {
         "form": form, "item": decorate(media), "playlists": playlists, "editable": editable,
@@ -266,8 +274,10 @@ def media_delete(request, pk):
     try:
         media.delete()
     except ProtectedError:
-        messages.error(request, gettext("„%(name)s” jest w playlistach. Usuń go najpierw z playlist.")
-                       % {"name": media.name})
+        names = ", ".join(gettext("„%(name)s”") % {"name": p.name} for p in media_usage(media))
+        messages.error(request, gettext("Nie można usunąć „%(name)s”: jest w playlistach %(playlists)s. Usuń go najpierw "
+                                        "z tych playlist (samo usunięcie wpisu w harmonogramie nie wystarczy).")
+                       % {"name": media.name, "playlists": names})
         return redirect("panel:media-edit", pk=pk)
     audit(request, "usunięcie", "media", object_id=pk, object_repr=media.name)
     messages.success(request, gettext("Usunięto „%(name)s”.") % {"name": media.name})

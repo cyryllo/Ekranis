@@ -230,6 +230,11 @@ In `.env` fill in at least:
 | `EKRANIS_CA_PEM_FILE` | `/srv/ekranis/certs/ca.crt` (keep the value from the example) |
 | `EKRANIS_IMAGE` | empty = latest release (`ghcr.io/cyryllo/ekranis-server:latest`); a pinned version, e.g. `ghcr.io/cyryllo/ekranis-server:0.9.5`, if updates should only be deliberate |
 
+The worker deletes the files of deleted media items by itself (original, thumbnail, versions for display profiles,
+presentation source): every 6 hours it removes files that no database entry has used for at least
+`EKRANIS_ORPHAN_GRACE_HOURS` hours (48 by default). The grace period gives screens time to refresh their file list.
+Preview without changes: `docker compose exec app python manage.py cleanup_storage --dry-run`.
+
 ## 5. Start
 
 ```

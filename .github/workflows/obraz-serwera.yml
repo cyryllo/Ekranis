@@ -7,6 +7,8 @@
 #   - gałąź main: edge (bieżący stan, przed wydaniem),
 #   - każdy przebieg: sha-<skrót commita>.
 # Pull request: tylko testy i próbna budowa, bez publikacji.
+# Tag vX.Y.Z: dodatkowo wydanie w GitHub Releases z paczką agenta (.deb) i opisem z CHANGELOG.md
+# (tools/release_notes.py); numer w tagu musi się zgadzać z numerem w kodzie.
 name: Obraz serwera
 
 on:
@@ -139,3 +141,37 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  wydanie:
+    name: Wydanie
+    # Tylko tag vX.Y.Z: paczka agenta i opis z CHANGELOG w GitHub Releases (po opublikowaniu obrazu).
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: obraz
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Wersja z tagu zgodna z kodem
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          server=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' server/ekranis/__init__.py)
+          agent=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' agent/ekranis_agent/__init__.py)
+          echo "tag $version, serwer $server, agent $agent"
+          [ "$version" = "$server" ] && [ "$version" = "$agent" ]
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Opis z CHANGELOG
+        run: python tools/release_notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
+      - name: Paczka agenta
+        run: |
+          EKRANIS_LANG=en agent/install/build-deb.sh
+          cd agent/dist && sha256sum ekranis-agent_*_all.deb > SHA256SUMS && cat SHA256SUMS
+      - name: Wydanie w GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" agent/dist/ekranis-agent_*_all.deb agent/dist/SHA256SUMS \
+            --title "Ekranis $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

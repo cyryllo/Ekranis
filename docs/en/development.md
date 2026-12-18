@@ -161,6 +161,9 @@ Screenshots are taken on a temporary demo instance (`seed_demo`). The project si
   section.
 - Release: bump the number, add a `## [X.Y.Z]` section to the CHANGELOG, tag `vX.Y.Z`. After the tag is pushed,
   GitHub Actions publishes the image with the tags `X.Y.Z`, `X.Y` and `latest`; every push to `main` updates `edge`.
+  It then creates a GitHub Release: the `ekranis-agent_X.Y.Z_all.deb` package with `SHA256SUMS` and the description
+  from the version's CHANGELOG section (`tools/release_notes.py X.Y.Z` shows it locally). A tag that does not match the
+  version in the code, or a missing CHANGELOG section, stops the release (the image is already published by then).
 
 ## Licenses
 
