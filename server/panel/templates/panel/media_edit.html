@@ -22,7 +22,7 @@
 <div class="form">
 {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
 </div>
-<p class="hint" style="margin:12px 0 0">{% translate "Daty ważności: poza tym okresem materiał nie gra, nawet jeśli jest w playliście." %}</p>
+<p class="hint" style="margin:12px 0 0">{% translate "Daty ważności: poza tym okresem materiał nie gra, nawet jeśli jest w playliście." %} {% help_link "biblioteka" "daty-waznosci-i-opis" %}</p>
 </fieldset>
 <div class="form-actions"><a class="btn" href="{% url 'panel:media' %}">{% if editable %}{% translate "Anuluj" %}{% else %}{% translate "Wróć" %}{% endif %}</a>{% if editable %}<button class="btn primary" type="submit">{% translate "Zapisz" %}</button>{% endif %}</div>
 </form>
@@ -43,7 +43,7 @@
 </section>
 {% if document %}
 <section class="card" aria-labelledby="src-h">
-<h2 id="src-h" style="margin-bottom:6px">{% translate "Prezentacja źródłowa" %}</h2>
+<h2 id="src-h" style="margin-bottom:6px">{% translate "Prezentacja źródłowa" %} {% help_link "prezentacje" "zmiana-czasu-slajdu-albo-film-zamiast-slajdow" %}</h2>
 <p class="muted" style="margin:0 0 12px">{{ document.original_name }}{% if document.pages %} · {% blocktranslate with pages=document.pages %}stron: {{ pages }}{% endblocktranslate %}{% endif %}<br>{% blocktranslate with mode=document.get_mode_display seconds=document.slide_seconds %}Teraz: <b>{{ mode }}</b>, slajd <b>{{ seconds }} s</b>{% endblocktranslate %}{% if document_results > 1 %} ({% blocktranslate count n=document_results %}{{ n }} materiał{% plural %}{{ n }} materiały{% endblocktranslate %}){% endif %}</p>
 {% if document_busy %}<span class="pill info"><span class="dot"></span>{% translate "Trwa konwersja…" %}</span>
 {% elif not document_source_ok %}<p class="hint" style="margin:0">{% translate "Pliku źródłowego już nie ma na serwerze (prezentację usunięto z listy konwersji). Żeby zmienić ustawienia, wgraj ją ponownie." %}</p>
@@ -59,7 +59,7 @@
 </section>
 {% endif %}
 <section class="card">
-<h2 style="margin-bottom:10px">{% translate "Gdzie jest używany" %}</h2>
+<h2 style="margin-bottom:10px">{% translate "Gdzie jest używany" %} {% help_link "biblioteka" "usuwanie-materialu" %}</h2>
 {% for pl in playlists %}<div class="where"><a class="strong" href="{% url 'panel:playlist-detail' pl.pk %}">{% blocktranslate with name=pl.name %}Playlista „{{ name }}”{% endblocktranslate %}</a>
 {% for s in pl.schedules.all %}<a class="muted" href="{% url 'panel:schedule-edit' s.pk %}">{% if s.device %}{{ s.device.name }}{% else %}{{ s.group }}{% endif %} · {{ s.days|days_label }}, {{ s|hours_label }}{% if not s.enabled %} ({% translate "wyłączony" %}){% endif %}</a>{% empty %}<span class="muted">{% translate "nie ma jej w harmonogramie" %}</span>{% endfor %}</div>
 {% empty %}<p class="muted" style="margin:0">{% translate "Nie jest używany." %}</p>{% endfor %}

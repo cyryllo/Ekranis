@@ -30,7 +30,7 @@ Trwa: <b>{{ op }}</b>, zlecił(a) {{ user }}. Strona odświeża się sama.
 </section>
 
 <section class="card" aria-labelledby="nas-h">
-<div class="card-head"><div><h2 id="nas-h">{% translate "Kopia poza serwerem (NAS)" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Po każdej kopii serwer wysyła cały katalog kopii na NAS. Na NAS nic nie jest kasowane, więc utrata kopii lokalnych nie czyści kopii zdalnej." %}</p></div>
+<div class="card-head"><div><h2 id="nas-h">{% translate "Kopia poza serwerem (NAS)" %} {% help_link "kopie-zapasowe" "kopia-poza-serwerem-nas" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Po każdej kopii serwer wysyła cały katalog kopii na NAS. Na NAS nic nie jest kasowane, więc utrata kopii lokalnych nie czyści kopii zdalnej." %}</p></div>
 {% if bk.remote_cfg.mode == "off" or not bk.remote_cfg.mode %}<span class="pill off"><span class="dot"></span>{% translate "wyłączona" %}</span>{% elif bk.state.remote_last and not bk.state.remote_last.ok %}<span class="pill bad"><span class="dot"></span>{% translate "błąd wysyłki" %}</span>{% else %}<span class="pill ok"><span class="dot"></span>{{ bk.remote_cfg.mode|upper }}</span>{% endif %}</div>
 <dl class="kv">
 <dt>{% translate "Ostatnia wysyłka" %}</dt><dd>{% if bk.remote_at %}{{ bk.remote_at|date:"d.m.Y H:i" }}: {% if bk.state.remote_last.ok %}OK{% else %}<b>{% translate "błąd" %}</b> ({{ bk.state.remote_last.message }}){% endif %}{% else %}{% translate "jeszcze nie wysyłano" %}{% endif %}</dd>

@@ -130,3 +130,17 @@ def split(value, sep=" "):
 def get_field(form, name):
     """Pole formularza po nazwie: form|get_field:"smb_share"."""
     return form[name]
+
+
+@register.simple_tag
+def help_link(slug, section=""):
+    """Podpowiedź „?” prowadząca do rozdziału pomocy (w nowej karcie, żeby nie tracić wypełnionego formularza).
+    section: kotwica polskiego nagłówka, np. {% help_link "harmonogram" "priorytety" %}."""
+    from django.utils.html import format_html
+
+    from ..help_topics import section_link
+
+    url, title = section_link(slug, section)
+    label = _("Pomoc: %(title)s") % {"title": title}
+    return format_html('<a class="help-q" href="{}" target="_blank" rel="noopener" title="{}" aria-label="{}">?</a>',
+                       url, label, label)

@@ -2309,6 +2309,11 @@ msgstr "never"
 msgid "przed chwilą"
 msgstr "just now"
 
+#: panel/templatetags/panel_tags.py:144
+#, python-format
+msgid "Pomoc: %(title)s"
+msgstr "Help: %(title)s"
+
 #: panel/templatetags/panel_tags.py:55
 #, python-format
 msgid "%(n)s s temu"

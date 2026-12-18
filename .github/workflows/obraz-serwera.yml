@@ -7,6 +7,7 @@
 #   - gałąź main: edge (bieżący stan, przed wydaniem),
 #   - każdy przebieg: sha-<skrót commita>.
 # Pull request: tylko testy i próbna budowa, bez publikacji.
+# Przed publikacją testy także w zbudowanym obrazie (prawdziwe LibreOffice, ffmpeg, gpg).
 # Tag vX.Y.Z: dodatkowo wydanie w GitHub Releases z paczką agenta (.deb) i opisem z CHANGELOG.md
 # (tools/release_notes.py); numer w tagu musi się zgadzać z numerem w kodzie.
 name: Obraz serwera
@@ -129,6 +130,24 @@ jobs:
             org.opencontainers.image.title=Ekranis
             org.opencontainers.image.description=Ekranis: serwer i panel do zarządzania ekranami informacyjnymi
             org.opencontainers.image.licenses=AGPL-3.0-only
+      - name: Obraz do testów (amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: server
+          build-contexts: agent=agent
+          platforms: linux/amd64
+          load: true
+          tags: ekranis-server:ci
+          cache-from: type=gha
+      - name: Testy w obrazie (LibreOffice, ffmpeg, gpg)
+        # Testy z prawdziwymi programami (konwersja prezentacji, miniatury, podpis repozytorium APT) pomijają się,
+        # gdy programu brak; w obrazie muszą być, więc najpierw to sprawdzamy. Baza: SQLite, bez sieci.
+        run: |
+          docker run --rm --network none -v "$PWD/agent:/agent:ro" ekranis-server:ci sh -c '
+            for tool in soffice pdftoppm ffmpeg ffprobe gpg dpkg-deb; do
+              command -v "$tool" >/dev/null || { echo "::error::w obrazie brak $tool"; exit 1; }
+            done
+            python manage.py test --noinput'
       - name: Budowa i publikacja
         uses: docker/build-push-action@v6
         with:

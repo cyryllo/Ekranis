@@ -52,7 +52,7 @@
 </section>
 
 <section class="card" aria-labelledby="godz-h">
-<div class="card-head"><div><h2 id="godz-h">{% translate "Godziny pracy ekranu" %}</h2>
+<div class="card-head"><div><h2 id="godz-h">{% translate "Godziny pracy ekranu" %} {% help_link "grupy" "godziny-pracy-ekranow" %}</h2>
 <p class="muted" style="margin:4px 0 0">{% if display_hours.always_on %}{% translate "Ekran działa całą dobę (brak godzin pracy w jego grupach)." %}{% else %}{% translate "Obowiązują:" %} {% for w in display_hours.windows %}<b>{{ w.days|days_label }} {{ w.start_time|time:"H:i" }}–{{ w.end_time|time:"H:i" }}</b>{% if not forloop.last %}, {% endif %}{% endfor %} ({% if display_hours.source == "urządzenie" %}{% translate "ustawione dla tego ekranu" %}{% else %}{% blocktranslate with source=display_hours.source %}z grupy: {{ source }}{% endblocktranslate %}{% endif %}).{% endif %}</p></div>
 {% if display.state == "off" %}<span class="pill off"><span class="dot"></span>{% translate "teraz wygaszony" %}</span>{% else %}<span class="pill ok"><span class="dot"></span>{% translate "teraz włączony" %}</span>{% endif %}</div>
 {% if display.error %}<div class="msg warning" style="margin-bottom:12px">{% blocktranslate with error=display.error %}Ekran nie zmienił stanu: {{ error }}{% endblocktranslate %}</div>{% endif %}
@@ -87,7 +87,7 @@
 
 {% elif tab == "ustawienia" %}
 <section class="card" aria-labelledby="ust-h">
-<div class="card-head"><h2 id="ust-h">{% translate "Ustawienia urządzenia" %}</h2></div>
+<div class="card-head"><h2 id="ust-h">{% translate "Ustawienia urządzenia" %} {% help_link "urzadzenia" "ustawienia-urzadzenia" %}</h2></div>
 <form method="post">{% csrf_token %}
 <div class="form">
 <div class="field"><label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>{{ form.name }}{{ form.name.errors }}</div>
@@ -99,7 +99,7 @@
 </form>
 </section>
 <section class="card" aria-labelledby="wyc-h">
-<div class="card-head"><div><h2 id="wyc-h">{% translate "Wycofaj ekran" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Ekran sam odinstaluje agenta (klucz, pobrane pliki, wpis NFS w /etc/fstab), zgłosi to serwerowi i zniknie z panelu razem ze swoimi wpisami harmonogramu i godzinami pracy. Odtwarzacz mpv zostaje na Pi." %}</p></div>
+<div class="card-head"><div><h2 id="wyc-h">{% translate "Wycofaj ekran" %} {% help_link "urzadzenia" "wycofanie-ekranu" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Ekran sam odinstaluje agenta (klucz, pobrane pliki, wpis NFS w /etc/fstab), zgłosi to serwerowi i zniknie z panelu razem ze swoimi wpisami harmonogramu i godzinami pracy. Odtwarzacz mpv zostaje na Pi." %}</p></div>
 {% if device.status == "active" and not retire_command %}<form method="post" action="{% url 'panel:device-retire' device.pk %}" data-confirm="{% blocktranslate with name=device.name %}Wycofać „{{ name }}”? Ekran odinstaluje agenta i zniknie z panelu.{% endblocktranslate %}">{% csrf_token %}<button class="btn danger" type="submit">{% translate "Wycofaj ekran" %}</button></form>{% endif %}</div>
 {% if retire_command %}<div class="msg warning" style="margin-bottom:12px">{% blocktranslate with when=retire_command.created_at|ago %}Wycofanie czeka na ekran (zlecone {{ when }}). Jeśli ekran jest wyłączony albo już go nie ma, usuń go z panelu bez czekania.{% endblocktranslate %}</div>{% endif %}
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">

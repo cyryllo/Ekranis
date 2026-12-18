@@ -201,6 +201,27 @@ class Renderer:
         return title, "\n".join(out), toc
 
 
+def headings(markdown):
+    """Nagłówki pod tytułem jako [(kotwica, tekst)], w kolejności i z tymi samymi kotwicami, które nadaje render."""
+    found, used, title, fenced = [], set(), False, False
+    for line in markdown.replace("\r\n", "\n").split("\n"):
+        if line.strip().startswith("```"):
+            fenced = not fenced
+            continue
+        heading = None if fenced else HEADING.match(line)
+        if not heading:
+            continue
+        if len(heading.group(1)) == 1 and not title:
+            title = True
+            continue
+        anchor = slugify(heading.group(2))
+        while anchor in used:
+            anchor += "-2"
+        used.add(anchor)
+        found.append((anchor, plain(heading.group(2))))
+    return found
+
+
 def render(markdown, link_url=None, image_url=None):
     return Renderer(link_url, image_url).render(markdown)
 

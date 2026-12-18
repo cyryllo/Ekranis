@@ -18,7 +18,7 @@
 <p class="muted" style="margin:16px 0 0">{% translate "Treść przypisana do grupy trafia na wszystkie jej ekrany, także w podgrupach." %}</p>
 </section>
 <section class="card" aria-labelledby="nowa-h">
-<h2 id="nowa-h" style="margin-bottom:12px">{% translate "Nowa grupa" %}</h2>
+<h2 id="nowa-h" style="margin-bottom:12px">{% translate "Nowa grupa" %} {% help_link "grupy" "nowa-grupa" %}</h2>
 <form method="post" action="{% url 'panel:group-create' %}" style="display:flex;flex-direction:column;gap:12px">{% csrf_token %}
 <div class="field"><label for="new-name">{% translate "Nazwa" %}</label><input id="new-name" class="input" name="name" required maxlength="100"></div>
 <div class="field"><label for="new-parent">{% translate "W grupie" %}</label><select id="new-parent" class="input" name="parent"><option value="">{% translate "(najwyższy poziom)" %}</option>{% for row in tree %}<option value="{{ row.group.pk }}"{% if group and row.group.pk == group.pk %} selected{% endif %}>{{ row.group }}</option>{% endfor %}</select></div>
@@ -62,7 +62,7 @@
 </section>
 
 <section class="card" aria-labelledby="godziny-h">
-<div class="card-head"><div><h2 id="godziny-h">{% translate "Godziny pracy ekranów" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Poza tymi godzinami ekrany grupy i podgrup są wygaszone (telewizor w stan czuwania albo monitor bez sygnału)." %}</p></div></div>
+<div class="card-head"><div><h2 id="godziny-h">{% translate "Godziny pracy ekranów" %} {% help_link "grupy" "godziny-pracy-ekranow" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Poza tymi godzinami ekrany grupy i podgrup są wygaszone (telewizor w stan czuwania albo monitor bez sygnału)." %}</p></div></div>
 {% if own_hours %}
 <div class="scroll"><table>
 <thead><tr><th>{% translate "Dni" %}</th><th>{% translate "Włącz o" %}</th><th>{% translate "Wygaś o" %}</th><th></th></tr></thead>

@@ -7,13 +7,11 @@ priorytet.
 
 - [ ] Angielski zrzut `prezentacje-zmiana.png` do pomocy (`make_help_screenshots.py --lang en --assets <katalog ze
   slajdami i prezentacja.mp4>`; dziś pomoc po angielsku pokazuje polski).
-- [ ] Pomoc, ciąg dalszy: podpowiedzi „?” przy trudniejszych polach (harmonogram, priorytety, prezentacje) prowadzące do właściwego rozdziału.
 - [ ] Ewentualnie „administrator oddziału”: ograniczenie do grup także dla urządzeń, grup i godzin pracy (dziś te części ma tylko pełny administrator).
 
 ## Ekrany
 
 - [ ] HDMI-CEC na prawdziwym telewizorze: usypianie i budzenie według godzin pracy (ostatni test z `docs/test-na-pi.md`).
-- [ ] Plan przejścia 5 obecnych ekranów ze starego skryptu (import plików, instalacja agenta, powrót).
 - [ ] Transkodowanie, ciąg dalszy (jeśli będzie potrzeba): limit klatek (np. 60 kl./s), zamiana kodeków ciężkich do dekodowania (ProRes, 10-bit HDR z mapowaniem tonów), zmniejszanie dużych obrazów.
 
 ## Serwer i bezpieczeństwo
@@ -21,10 +19,6 @@ priorytet.
 - [ ] Tryb proxy z prawdziwym ekranem: rejestracja, eksport NFS na adres ekranu, pobieranie przez HTTPS (X-Accel); ewentualnie opcja `--behind-proxy` w `install-dev-host.sh`.
 - [ ] Podłączyć prawdziwy NAS autora i sprawdzić wysyłkę.
 - [ ] Testowy NAS jako VM z OpenMediaVault (KVM), gdy autor włączy wirtualizację (VT-x) w BIOS-ie serwera testowego.
-
-## Budowanie i dystrybucja
-
-- [ ] W CI także testy z prawdziwym LibreOffice/ffmpeg (`RealToolsTests`) w zbudowanym obrazie.
 
 ## Publikacja
 

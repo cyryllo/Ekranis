@@ -17,7 +17,7 @@
 </nav>
 </section>
 <section class="card" aria-labelledby="nowa-h">
-<h2 id="nowa-h" style="margin-bottom:12px">{% translate "Nowa playlista" %}</h2>
+<h2 id="nowa-h" style="margin-bottom:12px">{% translate "Nowa playlista" %} {% help_link "playlisty" "nowa-playlista" %}</h2>
 <form method="post" action="{% url 'panel:playlist-create' %}" style="display:flex;flex-direction:column;gap:12px">{% csrf_token %}
 <div class="field"><label for="np-name">{% translate "Nazwa" %}</label><input id="np-name" class="input" name="name" required maxlength="100"></div>
 <button class="btn primary" type="submit">{% include "panel/_icon.html" with name="plus" %}{% translate "Utwórz" %}</button>
@@ -38,7 +38,7 @@
 </section>
 {% endif %}
 <section class="card" aria-labelledby="gdzie-h">
-<div class="card-head"><h2 id="gdzie-h">{% translate "Gdzie gra ta playlista" %}</h2></div>
+<div class="card-head"><h2 id="gdzie-h">{% translate "Gdzie gra ta playlista" %} {% help_link "playlisty" "gdzie-gra-playlista" %}</h2></div>
 {% for s in schedules %}<div class="where"><a class="strong" href="{% url 'panel:schedule' %}?cel={% if s.group_id %}g{{ s.group_id }}{% else %}d{{ s.device_id }}{% endif %}&amp;wpis={{ s.pk }}">{% if s.group %}{{ s.group }}{% else %}{{ s.device.name }}{% endif %}</a><span class="muted">{{ s.days|days_label }} · {{ s|hours_label }} · {% blocktranslate with priority=s.priority %}priorytet {{ priority }}{% endblocktranslate %}{% if not s.enabled %} · {% translate "wyłączony" context "wpis harmonogramu" %}{% endif %}</span></div>
 {% empty %}<p class="muted" style="margin:0">{% translate "Nigdzie." %} <a href="{% url 'panel:schedule-new' %}?playlista={{ playlist.pk }}">{% translate "Dodaj do harmonogramu" %}</a></p>{% endfor %}
 </section>

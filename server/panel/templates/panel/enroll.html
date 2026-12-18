@@ -1,4 +1,4 @@
-{% extends "panel/base.html" %}{% load i18n %}
+{% extends "panel/base.html" %}{% load panel_tags i18n %}
 {% block title %}{% translate "Dodaj urządzenie" %}{% endblock %}
 {% block header %}{% include "panel/_enroll_header.html" %}{% endblock %}
 {% block content_class %} narrow-page{% endblock %}
@@ -9,7 +9,7 @@
 
 {% if step == 1 %}
 <section class="card">
-<h2>{% translate "Dane nowego ekranu" %}</h2>
+<h2>{% translate "Dane nowego ekranu" %} {% help_link "dodawanie-ekranu" "jeden-ekran" %}</h2>
 <p class="muted" style="margin:4px 0 0">{% translate "Na tej podstawie powstanie jednorazowy skrypt instalacyjny i plik rejestracyjny dla ekranu (Raspberry Pi albo inny komputer z Armbianem lub Debianem)." %}</p>
 <form method="post" style="margin-top:20px">{% csrf_token %}
 <div class="form">
@@ -61,7 +61,7 @@ sudo cp {{ filename }} /etc/ekranis/ekranis-enroll.json
 
 {% elif step == 4 %}
 <section class="card">
-<h2>{% translate "Czekamy na urządzenie" %}</h2>
+<h2>{% translate "Czekamy na urządzenie" %} {% help_link "dodawanie-ekranu" "gdy-urzadzenie-sie-nie-pojawia" %}</h2>
 <p class="muted" style="margin:4px 0 0">{% translate "Gdy agent wystartuje z plikiem rejestracyjnym, urządzenie pojawi się tutaj. Sprawdź dane i zaakceptuj." %}</p>
 {% include "panel/_enroll_status.html" %}
 <div class="form-actions" style="justify-content:space-between"><a class="btn" href="?krok=3">{% translate "Wstecz" %}</a><a class="btn" href="{% url 'panel:enroll-reset' %}">{% translate "Dodaj kolejne" %}</a></div>

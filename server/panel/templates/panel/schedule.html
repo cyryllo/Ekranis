@@ -3,7 +3,7 @@
 {% block title %}{% translate "Harmonogram" %}{% endblock %}
 {% block header %}
 <header class="top">
-<div><div class="crumb">{% translate "Treści" %}</div><h1>{% translate "Harmonogram" %}</h1></div>
+<div><div class="crumb">{% translate "Treści" %}</div><h1>{% translate "Harmonogram" %} {% help_link "harmonogram" "kalendarz" %}</h1></div>
 {% if can_add %}<div class="actions"><a class="btn primary" href="{% url 'panel:schedule-new' %}?cel={{ target_key }}">{% include "panel/_icon.html" with name="plus" %}{% translate "Nowy wpis" %}</a></div>{% endif %}
 </header>
 {% endblock %}
@@ -72,7 +72,7 @@
 <section class="card"><div class="empty" style="padding:12px"><b>{% translate "Brak wpisów" %}</b>{% blocktranslate %}Dodaj playlistę do harmonogramu dla {{ target }}.{% endblocktranslate %}</div></section>
 {% endif %}
 <section class="card">
-<h2 style="font-size:16px;margin-bottom:8px">{% translate "Jak działa priorytet" %}</h2>
+<h2 style="font-size:16px;margin-bottom:8px">{% translate "Jak działa priorytet" %} {% help_link "harmonogram" "priorytety" %}</h2>
 <p class="muted" style="margin:0;line-height:1.5">{% blocktranslate trimmed %}Gdy kilka wpisów obowiązuje naraz, gra ten z wyższym priorytetem. Wpis dla urządzenia i wpis dla grupy traktujemy tak samo, liczy się tylko priorytet. Przy równym priorytecie gra wpis dodany wcześniej, a panel ostrzega o takim nakładaniu się. Wpis bez godzin obowiązuje przez cały dzień.{% endblocktranslate %}</p>
 </section>
 </aside>

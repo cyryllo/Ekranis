@@ -177,3 +177,48 @@ class HelpTranslationTests(TestCase):
         self.assertContains(page, "Media library")
         self.assertContains(page, 'class="help-step"')
         self.assertNotContains(page, "Biblioteka mediów")
+
+
+class HelpLinkTests(TestCase):
+    """Podpowiedzi „?” w szablonach: każdy wskazany rozdział istnieje po polsku i ma odpowiednik w tłumaczeniu."""
+
+    TAG = re.compile(r'\{% help_link "([\w-]+)"(?: "([\w-]+)")? %\}')
+
+    def usages(self):
+        templates = HELP_DIR.parent / "templates" / "panel"
+        return {m.groups() for p in templates.glob("*.html") for m in self.TAG.finditer(p.read_text(encoding="utf-8"))}
+
+    def test_every_link_points_to_a_section(self):
+        from django.utils import translation
+
+        from panel.help_topics import section_link
+        from panel.markdown import headings
+
+        usages = self.usages()
+        self.assertGreater(len(usages), 10)
+        for slug, section in usages:
+            with self.subTest(slug=slug, section=section):
+                source = (HELP_DIR / f"{slug}.md").read_text(encoding="utf-8")
+                translated = (HELP_DIR / "en" / f"{slug}.md").read_text(encoding="utf-8")
+                pl_anchors = [a for a, _ in headings(source)]
+                if section:
+                    self.assertIn(section, pl_anchors)
+                self.assertEqual(len(pl_anchors), len(headings(translated)), "inna liczba nagłówków w tłumaczeniu")
+                with translation.override("pl"):
+                    url, _ = section_link(slug, section)
+                    self.assertTrue(url.endswith(f"#{section}") if section else "#" not in url)
+                with translation.override("en"):
+                    url_en, title_en = section_link(slug, section)
+                    self.assertEqual(url_en.split("#")[0], url.split("#")[0])
+                    if section:
+                        self.assertIn(url_en.split("#")[1], [a for a, _ in headings(translated)])
+
+    def test_rendered_in_panel(self):
+        from panel.access import ADMIN_GROUP
+
+        admin = get_user_model().objects.create_user("adm", password="x-very-long-password")
+        admin.groups.add(AuthGroup.objects.get(name=ADMIN_GROUP))
+        self.client.force_login(admin)
+        page = self.client.get(reverse("panel:schedule-new"))
+        self.assertContains(page, 'class="help-q" href="/panel/pomoc/harmonogram/#priorytety"')
+        self.assertContains(page, 'target="_blank"')

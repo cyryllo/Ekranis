@@ -6,6 +6,14 @@ Do wersji 1.0 projekt jest w fazie testów.
 
 ## [Nieopublikowane]
 
+### Panel
+- Podpowiedzi „?” przy trudniejszych polach i sekcjach (harmonogram i priorytety, prezentacje, daty ważności, godziny
+  pracy, ustawienia ekranu, dodawanie ekranów, użytkownicy, poczta, kopia na NAS): link do właściwego rozdziału pomocy
+  w nowej karcie, w języku panelu.
+
+### Budowanie i dystrybucja
+- CI uruchamia testy także w zbudowanym obrazie serwera (prawdziwe LibreOffice, ffmpeg, gpg), przed publikacją obrazu.
+
 ### Dokumentacja
 - Instalacja ekranu z paczki `.deb`: gotowa paczka z serwera (`/apt/`) albo z GitHub Releases zamiast budowania jej
   na Pi z kodu; skrypt z paczki (`/opt/ekranis-agent/install/install-screen.sh`) do wyłączenia Wi-Fi i starego skryptu.

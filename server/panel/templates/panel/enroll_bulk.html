@@ -1,10 +1,10 @@
-{% extends "panel/base.html" %}{% load i18n %}
+{% extends "panel/base.html" %}{% load panel_tags i18n %}
 {% block title %}{% translate "Dodaj wiele urządzeń" %}{% endblock %}
 {% block header %}{% include "panel/_enroll_header.html" %}{% endblock %}
 {% block content_class %} narrow-page{% endblock %}
 {% block content %}
 <section class="card">
-<h2>{% translate "Wiele urządzeń naraz" %}</h2>
+<h2>{% translate "Wiele urządzeń naraz" %} {% help_link "dodawanie-ekranu" "wiele-ekranow-naraz" %}</h2>
 <p class="muted" style="margin:4px 0 0">{% translate "Wgraj plik CSV z kolumnami: nazwa, grupa, obrót (separator przecinek albo średnik). Dostaniesz paczkę ZIP z osobnym skryptem instalacyjnym i plikiem rejestracyjnym dla każdego ekranu." %}</p>
 <form method="post" enctype="multipart/form-data" style="margin-top:20px">{% csrf_token %}
 <div class="drop" data-dropzone>{% include "panel/_icon.html" with name="upload" %}

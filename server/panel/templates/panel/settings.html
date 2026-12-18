@@ -12,7 +12,7 @@
 
 {% if current == "poczta" %}
 <section class="card">
-<div class="card-head"><div><h2>{% translate "Powiadomienia e-mail" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Puste pole „Host SMTP” wyłącza wysyłkę. Alerty i tak widać w panelu." %}</p></div>
+<div class="card-head"><div><h2>{% translate "Powiadomienia e-mail" %} {% help_link "alerty" "ustawienia-poczty" %}</h2><p class="muted" style="margin:4px 0 0">{% translate "Puste pole „Host SMTP” wyłącza wysyłkę. Alerty i tak widać w panelu." %}</p></div>
 {% if mail.enabled and mail.recipient_list %}<span class="pill ok"><span class="dot"></span>{% translate "wysyłka włączona" %}</span>{% elif mail.enabled %}<span class="pill warn"><span class="dot"></span>{% translate "brak odbiorców" %}</span>{% else %}<span class="pill off"><span class="dot"></span>{% translate "wyłączona" %}</span>{% endif %}</div>
 {% if mail.last_error %}<div class="msg error" style="margin-bottom:16px">{% blocktranslate with when=mail.last_error_at|ago error=mail.last_error %}<b>Ostatnia wysyłka nie powiodła się</b> ({{ when }}): {{ error }}{% endblocktranslate %}</div>{% endif %}
 <form method="post" action="{% url 'panel:settings-mail' %}">{% csrf_token %}
@@ -91,7 +91,7 @@
 
 {% elif current == "uzytkownicy" %}
 <section class="card">
-<div class="card-head"><h2>{% translate "Użytkownicy" %}</h2></div>
+<div class="card-head"><h2>{% translate "Użytkownicy" %} {% help_link "uzytkownicy" %}</h2></div>
 <div class="scroll"><table>
 <thead><tr><th>{% translate "Login" %}</th><th>{% translate "Rola" %}</th><th>{% translate "Ekrany" %}</th><th>{% translate "Stan" %}</th><th>{% translate "Ostatnie logowanie" %}</th><th></th></tr></thead>
 <tbody>
@@ -123,7 +123,7 @@
 </tbody></table></div>
 </section>
 <section class="card">
-<h2 style="margin-bottom:16px">{% translate "Nowy użytkownik" %}</h2>
+<h2 style="margin-bottom:16px">{% translate "Nowy użytkownik" %} {% help_link "uzytkownicy" "nowe-konto" %}</h2>
 <form method="post" action="{% url 'panel:settings-user-create' %}">{% csrf_token %}
 <div class="form">
 <div class="field"><label for="{{ user_form.username.id_for_label }}">{{ user_form.username.label }}</label>{{ user_form.username }}</div>
@@ -145,7 +145,7 @@
 
 {% elif current == "profile" %}
 <section class="card">
-<div class="card-head"><h2>{% translate "Profile wyświetlania" %}</h2></div>
+<div class="card-head"><h2>{% translate "Profile wyświetlania" %} {% help_link "urzadzenia" "profile-wyswietlania" %}</h2></div>
 <p class="muted" style="margin:0 0 8px">{% translate "Profil to największa rozdzielczość filmu dla ekranu. Filmy większe od profilu serwer zmniejsza w tle (po wgraniu albo po dodaniu profilu), mniejsze ekran dostaje w oryginale. Orientacja nie ma znaczenia: 1920×1080 obejmuje też film pionowy 1080×1920. Ekrany bez wybranego profilu używają domyślnego; profil konkretnego ekranu zmienisz na jego stronie, w zakładce Ustawienia." %}</p>
 {% if profiles %}
 <div class="scroll"><table>

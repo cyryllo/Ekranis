@@ -20,3 +20,7 @@ Zrzuty ekranu odświeża `tools/make_help_screenshots.py` (opis w pliku).
 
 Nowy temat: plik `<nazwa>.md` z nagłówkiem (`tytul`, `opis`, `ikona`, `dla: wszyscy|admin`, `kolejnosc`).
 Kroki: `### Krok 1. …`; ramki: `> **Wskazówka:** …` albo `> **Uwaga:** …`; zrzuty: `![Podpis](../static/panel/help/plik.png)`.
+
+Podpowiedzi „?” w panelu: `{% help_link "harmonogram" "priorytety" %}` w szablonie prowadzi do rozdziału (kotwica
+polskiego nagłówka). Wersja angielska (`en/`) musi mieć te same nagłówki w tej samej kolejności: link trafia w nagłówek
+o tym samym numerze. Pilnuje tego test `panel.test_help.HelpLinkTests`; po zmianie nagłówka popraw też szablony.

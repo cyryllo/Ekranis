@@ -419,3 +419,6 @@ label.check{display:inline-flex;align-items:center;gap:6px;font-weight:400;curso
 .reconvert-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
 .reconvert-form .field{margin:0}
 .reconvert-form .label{display:block;font-size:13px;font-weight:600;color:var(--muted2);margin-bottom:6px}
+/* Podpowiedź „?” przy polach i sekcjach: link do rozdziału pomocy */
+.help-q{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:6px;border:1px solid var(--field);border-radius:50%;color:var(--muted);font:700 11px/1 'Inter',sans-serif;text-decoration:none;vertical-align:middle;flex:none}
+.help-q:hover,.help-q:focus-visible{color:var(--accent);border-color:var(--accent)}

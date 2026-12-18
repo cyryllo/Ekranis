@@ -29,7 +29,7 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.translation import get_language, gettext
 
-from .markdown import plain, render
+from .markdown import headings, plain, render
 
 HELP_DIR = Path(__file__).resolve().parent / "help"
 IMAGE_RE = re.compile(r"^(?:(?:\.\./)+static/panel/help/)?((?:[a-z]{2}/)?[a-z0-9][a-z0-9-]*\.(?:png|jpg|webp))$")
@@ -141,3 +141,22 @@ def search(query, topics, limit=30):
                 anchor = "" if index == 0 else slugify(heading.strip())
                 results.append((topic, heading.strip(), anchor, snippet))
     return results[:limit]
+
+
+def section_link(slug, section="", language=None):
+    """Adres rozdziału pomocy i jego tytuł (do podpowiedzi „?” w panelu).
+
+    section to kotwica polskiego nagłówka (np. „priorytety”). Tłumaczenia mają tę samą budowę co tekst polski,
+    więc w innym języku bierzemy nagłówek o tym samym numerze (test_help pilnuje zgodności). Nieznany rozdział:
+    adres całego tematu.
+    """
+    url = reverse("panel:help-topic", args=[slug])
+    topic = _parse(topic_path(slug, language))
+    if not section:
+        return url, topic.title
+    source = [anchor for anchor, _ in headings(_parse(HELP_DIR / f"{slug}.md").body)]
+    target = headings(topic.body)
+    if section not in source or len(source) != len(target):
+        return url, topic.title
+    anchor, text = target[source.index(section)]
+    return f"{url}#{anchor}", text
