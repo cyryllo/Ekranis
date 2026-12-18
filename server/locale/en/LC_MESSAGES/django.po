@@ -223,11 +223,11 @@ msgstr "%(percent)s%% free"
 msgid "brak raportu od %(since)s"
 msgstr "no report since %(since)s"
 
-#: devices/install_script.py:62
+#: devices/install_script.py:61
 msgid "Dopisuje repozytorium agenta z serwera i instaluje agenta przez apt (z mpv, nfs-common, v4l-utils)."
 msgstr "Adds the agent repository from the server and installs the agent with apt (with mpv, nfs-common, v4l-utils)."
 
-#: devices/install_script.py:63
+#: devices/install_script.py:62
 msgid "Zawiera jednorazowy token rejestracyjny: nie udostępniaj pliku i usuń go po instalacji."
 msgstr "Contains a one-time enrollment token: do not share the file and delete it after installation."
 
@@ -255,11 +255,7 @@ msgstr "Generated %(date)s; works once, until %(expires)s."
 msgid "odłącza Wi-Fi i usuwa zapisane sieci (ekran działa po kablu)"
 msgstr "disconnects Wi-Fi and removes saved networks (the screen uses a cable)"
 
-#: devices/install_script.py:60
-msgid "wyłącza dotychczasowy skrypt prezentacji na tym urządzeniu"
-msgstr "disables the previous presentation script on this device"
-
-#: devices/install_script.py:64
+#: devices/install_script.py:63
 #, python-format
 msgid "Język komunikatów: EKRANIS_LANG (pl albo en, domyślnie %(language)s), np. sudo EKRANIS_LANG=%(example)s bash %(file)s"
 msgstr "Message language: EKRANIS_LANG (pl or en, default %(language)s), e.g. sudo EKRANIS_LANG=%(example)s bash %(file)s"
@@ -707,8 +703,8 @@ msgid "od %(since)s"
 msgstr "since %(since)s"
 
 #: library/management/commands/import_media.py:15
-msgid "Importuje pliki z katalogu do biblioteki (np. skopiowany /home/admin/mp4 ze starego ekranu). Opcjonalnie tworzy z nich playlistę w tej samej kolejności i wpis harmonogramu na cały dzień."
-msgstr "Imports files from a directory into the library (e.g. /home/admin/mp4 copied from an old screen). Optionally creates a playlist from them in the same order and an all-day schedule entry."
+msgid "Importuje pliki z katalogu do biblioteki. Opcjonalnie tworzy z nich playlistę w tej samej kolejności i wpis harmonogramu na cały dzień."
+msgstr "Imports files from a directory into the library. Optionally creates a playlist from them in the same order and an all-day schedule entry."
 
 #: library/management/commands/import_media.py:20
 msgid "katalog"
@@ -2412,7 +2408,7 @@ msgstr "“%(name)s” unmuted."
 msgid "Online"
 msgstr "Online"
 
-#: panel/views/devices.py:31 panel/templates/panel/enroll.html:58
+#: panel/views/devices.py:31
 msgid "Uwaga"
 msgstr "Warning"
 
@@ -4392,8 +4388,8 @@ msgid "Dalej: instalacja"
 msgstr "Next: installation"
 
 #: panel/templates/panel/enroll.html:46
-msgid "Na ekranie z Armbianem albo Debianem (konto <span class=\"mono\">admin</span>, sieć po kablu). Oba sposoby instalują agenta i odtwarzacz; stare rozwiązanie wyłączają tylko na życzenie."
-msgstr "On a screen running Armbian or Debian (<span class=\"mono\">admin</span> account, wired network). Both methods install the agent and the player; they disable the old solution only on request."
+msgid "Na ekranie z Armbianem albo Debianem (konto <span class=\"mono\">admin</span>, sieć po kablu). Oba sposoby instalują agenta i odtwarzacz."
+msgstr "On a screen with Armbian or Debian (the <span class=\"mono\">admin</span> account, wired network). Both methods install the agent and the player."
 
 #: panel/templates/panel/enroll.html:48
 msgid "Skrypt instalacyjny"
@@ -4420,27 +4416,23 @@ msgstr "(when the screen cannot reach the server during installation)"
 msgid "Paczkę pobierzesz z serwera: <a class=\"mono\" href=\"/apt/ekranis-agent_%(version)s_all.deb\">/apt/ekranis-agent_%(version)s_all.deb</a>."
 msgstr "Download the package from the server: <a class=\"mono\" href=\"/apt/ekranis-agent_%(version)s_all.deb\">/apt/ekranis-agent_%(version)s_all.deb</a>."
 
-#: panel/templates/panel/enroll.html:58
-msgid "Opcja <b>--replace-legacy</b> (albo <span class=\"mono\">EKRANIS_REPLACE_LEGACY=yes</span>) wyłącza dotychczasowy skrypt prezentacji na tym urządzeniu."
-msgstr "The <b>--replace-legacy</b> option (or <span class=\"mono\">EKRANIS_REPLACE_LEGACY=yes</span>) disables the existing presentation script on this device."
-
-#: panel/templates/panel/enroll.html:59 panel/templates/panel/enroll.html:67
+#: panel/templates/panel/enroll.html:58 panel/templates/panel/enroll.html:66
 msgid "Wstecz"
 msgstr "Back"
 
-#: panel/templates/panel/enroll.html:59
+#: panel/templates/panel/enroll.html:58
 msgid "Dalej: czekaj na połączenie"
 msgstr "Next: wait for connection"
 
-#: panel/templates/panel/enroll.html:64
+#: panel/templates/panel/enroll.html:63
 msgid "Czekamy na urządzenie"
 msgstr "Waiting for the device"
 
-#: panel/templates/panel/enroll.html:65
+#: panel/templates/panel/enroll.html:64
 msgid "Gdy agent wystartuje z plikiem rejestracyjnym, urządzenie pojawi się tutaj. Sprawdź dane i zaakceptuj."
 msgstr "When the agent starts with the enrollment file, the device will appear here. Check the details and approve it."
 
-#: panel/templates/panel/enroll.html:67
+#: panel/templates/panel/enroll.html:66
 msgid "Dodaj kolejne"
 msgstr "Add another"
 
@@ -4754,8 +4746,8 @@ msgid "Folder dla wgrywanych plików"
 msgstr "Folder for uploaded files"
 
 #: panel/templates/panel/media.html:32
-msgid "Pliki trafią do nowej playlisty w kolejności nazw (jak w starym skrypcie)"
-msgstr "Files go to a new playlist in name order (as in the old script)"
+msgid "Pliki trafią do nowej playlisty w kolejności nazw"
+msgstr "The files go to a new playlist in name order"
 
 #: panel/templates/panel/media.html:32
 msgid "Utwórz playlistę"

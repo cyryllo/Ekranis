@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Import plików do biblioteki (migracja ekranów ze starego skryptu, wgrywanie wielu plików).
+"""Import plików do biblioteki (import katalogu, wgrywanie wielu plików).
 
 Kolejność jak w mpv odtwarzającym katalog: naturalne sortowanie po nazwie
-(„2.jpg” przed „10.jpg”), więc playlista po imporcie gra w tej samej kolejności co dotąd.
+(„2.jpg” przed „10.jpg”), więc playlista po imporcie gra w kolejności nazw plików.
 """
 
 import re

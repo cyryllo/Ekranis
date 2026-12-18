@@ -6,8 +6,6 @@ Stan na: 2026-11-19 · Wersja online: https://claude.ai/artifact/5Q4JCjUvsE1bxAc
 
 Jeden serwer w Pythonie zarządza wszystkimi ekranami na Raspberry Pi: mediami, playlistami, grupami, harmonogramami, dodawaniem urządzeń i monitoringiem. Końcówki pobierają treści do lokalnego cache i odtwarzają je w mpv, więc awaria sieci lub serwera nie gasi ekranów.
 
-System zastępuje obecne rozwiązanie, w którym każde Pi ma własny panel do wgrywania plików (Flask), a skrypt `prezentacja.py` restartuje mpv po każdej zmianie w katalogu.
-
 **Założenia**
 
 - Na start 20–30 urządzeń. Serwer i wszystkie końcówki są w jednej zamkniętej podsieci; dostęp ma wyłącznie dział IT.
@@ -92,7 +90,7 @@ Playlista nie trafia na ekran bezpośrednio. Harmonogram przypisuje ją do urzą
 | Device | nazwa, numer seryjny CPU, MAC, ostatnie IP, model, profil wyświetlania, status, last_seen, wersja agenta | Status: oczekuje / aktywne / zablokowane |
 | Group | nazwa, rodzic | Hierarchia, np. Firma → Budynek A → Recepcja; urządzenie może być w kilku grupach |
 | Location | nazwa, opis | Opcjonalna, do filtrowania |
-| DisplayProfile | rozdzielczość, orientacja, kodek, fps, bitrate | Zastępuje stałe `--video-rotate=90` |
+| DisplayProfile | rozdzielczość, orientacja, kodek, fps, bitrate | Obrót i rozdzielczość ekranu, wersje filmów pod ekran |
 | Media | sha256, typ, nazwa, tagi, folder, ważność od–do | Plik źródłowy wgrany przez użytkownika |
 | Rendition | media, profil, sha256, czas trwania, status | Wersja wyjściowa pod profil; tylko ona trafia na Pi |
 | Playlist | nazwa, opis | |
@@ -220,7 +218,7 @@ Układ magazynu na serwerze: `/srv/ekranis/media/ab/12/ab12….mp4` (dwa pierwsz
 
 ## Agent na Raspberry Pi
 
-Agent zastępuje obecny `prezentacja.py`. Steruje mpv przez gniazdo IPC zamiast go zabijać, więc zmiana playlisty nie powoduje przerwy ani 5-sekundowego czarnego ekranu.
+Agent steruje mpv przez gniazdo IPC zamiast go restartować, więc zmiana playlisty nie powoduje przerwy ani czarnego ekranu.
 
 | Moduł | Zadanie |
 | --- | --- |
@@ -374,7 +372,7 @@ Szacunki serwera i dysku do weryfikacji, gdy będzie znana wielkość biblioteki
 
 ## Plan wdrożenia
 
-Prace dzielą się na trzy etapy. MVP ma zastąpić obecne rozwiązanie na wszystkich ekranach, a kolejne etapy dokładają funkcje bez zmian w tym, co już działa. Czas trwania etapów oszacujemy po ustaleniu, kto i w jakim wymiarze nad tym pracuje.
+Prace dzielą się na trzy etapy. MVP ma obsłużyć wszystkie ekrany, a kolejne etapy dokładają funkcje bez zmian w tym, co już działa. Czas trwania etapów oszacujemy po ustaleniu, kto i w jakim wymiarze nad tym pracuje.
 
 ```mermaid
 flowchart LR
@@ -388,9 +386,7 @@ flowchart LR
     e0 --> g1 --> e1 --> g2 --> e2 --> g3 --> e3
 ```
 
-Etap 2 kończy się wyłączeniem starych paneli Flask na Pi. Etap 3 może ruszyć dopiero wtedy, gdy wszystkie ekrany działają w nowym systemie.
-
-**Migracja z obecnego rozwiązania:** po pilotażu na 2–3 ekranach pozostałe urządzenia przechodzą w 2–3 partiach po ok. 10 sztuk. Na każdym Pi instalujemy agenta, wyłączamy `prezentacja.service` i panel Flask, a obecne pliki z `/home/admin/mp4/` wgrywamy do biblioteki jako pierwszą playlistę danego ekranu. W razie problemu dany Pi łatwo wraca do starego rozwiązania.
+Etap 3 może ruszyć dopiero wtedy, gdy wszystkie ekrany działają stabilnie.
 
 ## Opcje
 

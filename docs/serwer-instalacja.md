@@ -258,12 +258,13 @@ Powiadomienia e-mail: panel → Ustawienia → Powiadomienia e-mail (serwer SMTP
 
 Prezentacje (PPTX, PDF) zamienia na filmy lub slajdy kontener `worker` (LibreOffice, poppler, ffmpeg). Obraz ma czcionki zgodne metrycznie z Office (Carlito zamiast Calibri, Caladea zamiast Cambria, Liberation zamiast Arial/Times/Courier). Własne czcionki, np. firmowe, wgraj jako `*.ttf`/`*.otf` do `/opt/ekranis/deploy/extra-fonts/` i uruchom ponownie konwersje: `sudo docker compose up -d --force-recreate worker`. Pliki czcionek nie trafiają do repozytorium.
 
-Import plików z obecnych ekranów (katalog skopiowany z Pi, np. `/home/admin/mp4`):
+Import wielu plików naraz z katalogu (pliki trafiają do biblioteki, opcjonalnie do nowej playlisty w kolejności nazw
+i do harmonogramu grupy):
 
 ```
-srv$ sudo docker compose cp ./stare-mp4-recepcja app:/tmp/import
+srv$ sudo docker compose cp ./pliki-recepcja app:/tmp/import
 srv$ sudo docker compose exec app python manage.py import_media /tmp/import \
-       --folder Recepcja --playlista "Recepcja (stare)" --grupa "Budynek A / Recepcja"
+       --folder Recepcja --playlist "Recepcja" --group "Budynek A / Recepcja"
 ```
 
 ## 6. NFS

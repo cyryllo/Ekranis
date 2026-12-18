@@ -15,7 +15,6 @@
 #   --nfs SERWER:ŚCIEŻKA  udział z plikami (bez tej opcji pliki płyną tylko po HTTPS)
 #   --user NAZWA        konto, na którym działa agent (domyślnie admin)
 #   --no-wifi           odłącza Wi-Fi i usuwa zapisane sieci (ekran ma działać po kablu)
-#   --replace-legacy    wyłącza stary skrypt prezentacji (prezentacja.service, panel.service)
 #
 # Instalowane pakiety: ekranis-agent i jego zależności: mpv (z bibliotekami, ok. 400 MB na Armbianie minimal),
 # nfs-common, v4l-utils (cec-ctl: HDMI-CEC), python3, sudo. Usuwane pliki konfiguracji Wi-Fi trafiają do /root/ekranis-stare-<data>/.
@@ -40,7 +39,6 @@ Opcje:
   --nfs SERWER:ŚCIEŻKA  udział z plikami (bez tej opcji pliki płyną tylko po HTTPS)
   --user NAZWA          konto, na którym działa agent (domyślnie admin)
   --no-wifi             odłącza Wi-Fi i usuwa zapisane sieci (ekran ma działać po kablu)
-  --replace-legacy      wyłącza stary skrypt prezentacji (prezentacja.service, panel.service)
 
 Instalowane pakiety: ekranis-agent i jego zależności: mpv (z bibliotekami, ok. 400 MB na Armbianie minimal),
 nfs-common, v4l-utils (cec-ctl: HDMI-CEC), python3, sudo. Usuwane pliki konfiguracji Wi-Fi trafiają do
@@ -61,7 +59,6 @@ Options:
   --nfs SERVER:PATH     share with the files (without this option files come over HTTPS only)
   --user NAME           account the agent runs as (default: admin)
   --no-wifi             disconnects Wi-Fi and removes saved networks (the screen should use a cable)
-  --replace-legacy      disables the old presentation script (prezentacja.service, panel.service)
 
 Installed packages: ekranis-agent and its dependencies: mpv (with libraries, about 400 MB on Armbian minimal),
 nfs-common, v4l-utils (cec-ctl: HDMI-CEC), python3, sudo. Removed Wi-Fi configuration files go to
@@ -76,7 +73,6 @@ APT_REPO="$(dirname "$(readlink -f "$0")")/apt-repo.py"
 NFS=""
 EKRANIS_USER=admin
 NO_WIFI=no
-REPLACE_LEGACY=no
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -86,7 +82,6 @@ while [ $# -gt 0 ]; do
         --nfs) NFS="$2"; shift 2 ;;
         --user) EKRANIS_USER="$2"; shift 2 ;;
         --no-wifi) NO_WIFI=yes; shift ;;
-        --replace-legacy) REPLACE_LEGACY=yes; shift ;;
         -h|--help) usage; exit 0 ;;
         *) msg "Nieznana opcja: $1" "Unknown option: $1" >&2; exit 64 ;;
     esac
@@ -160,7 +155,6 @@ set_default() {
 }
 set_default EKRANIS_USER "$EKRANIS_USER"
 [ -n "$NFS" ] && set_default EKRANIS_NFS "$NFS"          # bez --nfs zostaje dotychczasowy udział
-[ "$REPLACE_LEGACY" = "yes" ] && set_default EKRANIS_REPLACE_LEGACY yes
 grep -E '^EKRANIS_' "$DEFAULTS" | sed 's/^/   /'
 if [ -n "$NFS" ] && grep -q " /mnt/ekranis/media " /etc/fstab && ! grep -q "^$NFS /mnt/ekranis/media " /etc/fstab; then
     sed -i "s#^[^ ]* /mnt/ekranis/media #$NFS /mnt/ekranis/media #" /etc/fstab

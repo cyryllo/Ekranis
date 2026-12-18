@@ -43,7 +43,7 @@ class ImportTests(TestCase):
         names = ["10-a.png", "2-b.png", "1-c.png"]
         self.assertEqual(sorted(names, key=natural_key), ["1-c.png", "2-b.png", "10-a.png"])
 
-    def test_import_creates_playlist_in_legacy_order_and_schedule(self):
+    def test_import_creates_playlist_in_name_order_and_schedule(self):
         out = self.run_cmd("--folder", "Recepcja-TV1", "--playlista", "Recepcja (stare)",
                            "--grupa", "Budynek A / Recepcja", "--priorytet", "5")
         self.assertIn("Nowe: 3", out)

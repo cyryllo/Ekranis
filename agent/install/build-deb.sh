@@ -8,7 +8,6 @@
 # Na Pi:
 #   sudo cp ekranis-enroll.json /etc/ekranis/ekranis-enroll.json   (albo /boot/...)
 #   echo 'EKRANIS_NFS=10.0.0.10:/srv/ekranis/media' | sudo tee /etc/default/ekranis-agent
-#   echo 'EKRANIS_REPLACE_LEGACY=yes' | sudo tee -a /etc/default/ekranis-agent
 #   sudo apt install ./ekranis-agent_<wersja>_all.deb
 set -euo pipefail
 # Komunikaty po polsku albo po angielsku: EKRANIS_LANG (pl/en), a gdy pusta: LC_ALL, LC_MESSAGES, LANG (pl* → polski).

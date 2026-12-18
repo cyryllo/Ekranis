@@ -258,12 +258,13 @@ Email notifications: panel -> Settings -> Email notifications (SMTP server, reci
 
 Presentations (PPTX, PDF) are converted to videos or slides by the `worker` container (LibreOffice, poppler, ffmpeg). The image contains fonts metrically compatible with Office (Carlito instead of Calibri, Caladea instead of Cambria, Liberation instead of Arial/Times/Courier). Upload your own fonts, e.g. corporate ones, as `*.ttf`/`*.otf` to `/opt/ekranis/deploy/extra-fonts/` and restart the conversions: `sudo docker compose up -d --force-recreate worker`. Font files are not added to the repository.
 
-Importing files from existing screens (a directory copied from a Pi, e.g. `/home/admin/mp4`):
+Importing many files at once from a directory (the files go to the library, optionally to a new playlist in name
+order and to a group's schedule):
 
 ```
-srv$ sudo docker compose cp ./old-mp4-reception app:/tmp/import
+srv$ sudo docker compose cp ./files-reception app:/tmp/import
 srv$ sudo docker compose exec app python manage.py import_media /tmp/import \
-       --folder Reception --playlist "Reception (old)" --group "Building A / Reception"
+       --folder Reception --playlist "Reception" --group "Building A / Reception"
 ```
 
 ## 6. NFS

@@ -13,8 +13,8 @@ SupplementaryGroups=video render audio tty
 RuntimeDirectory=ekranis
 RuntimeDirectoryMode=0750
 Environment=MPV_HOME=/home/admin
-# Opcje jak w dotychczasowym prezentacja.py, bez --video-rotate (obrót przychodzi z manifestu)
-# i z --idle + gniazdem IPC, przez które agent podmienia playlistę bez restartu mpv.
+# Bez --video-rotate (obrót przychodzi z manifestu, jako opcja loadfile dla każdego pliku);
+# --idle + gniazdo IPC, przez które agent podmienia playlistę bez restartu mpv.
 ExecStart=/usr/bin/mpv \
     --idle=yes \
     --input-ipc-server=/run/ekranis/mpv.sock \

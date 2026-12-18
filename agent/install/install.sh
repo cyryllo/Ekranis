@@ -4,9 +4,9 @@
 # Instalacja agenta ekranis z katalogu źródłowego (alternatywa dla paczki .deb).
 #
 #   sudo ./install/install.sh --enroll-file ~/ekranis-enroll.json \
-#        --nfs 10.0.0.10:/srv/ekranis/media --replace-legacy
+#        --nfs 10.0.0.10:/srv/ekranis/media
 #
-# Opcje przekazywane do setup.sh: --user, --nfs, --replace-legacy, --enroll-file
+# Opcje przekazywane do setup.sh: --user, --nfs, --enroll-file
 set -euo pipefail
 # Komunikaty po polsku albo po angielsku: EKRANIS_LANG (pl/en), a gdy pusta: LC_ALL, LC_MESSAGES, LANG (pl* → polski).
 case "${EKRANIS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pl*) EKRANIS_LANG=pl ;; *) EKRANIS_LANG=en ;; esac

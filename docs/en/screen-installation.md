@@ -20,12 +20,6 @@ Raspberry Pi. You type `pc$` commands on your own computer (PowerShell or Git Ba
 - Pi and server on the same network: the Pi must be able to reach `<SERVER_IP>` over HTTPS (the panel port) and NFS
   (TCP 2049).
 - 2-3 test files: a JPG/PNG image and a 1080p video, ideally the same video in H.264 and in HEVC (H.265).
-- If you test on one of the existing screens running the old script: first copy its files so you can upload them to
-  the library:
-
-```
-pc$ scp -r admin@<PI_IP>:/home/admin/mp4 ./stare-mp4-<screen-name>
-```
 
 ## 2. Armbian on Raspberry Pi
 
@@ -99,7 +93,7 @@ pi$ sudo apt install ./ekranis-agent_<VERSION>_all.deb
 The package adds the server repository from the enrollment file by itself, so later versions arrive through `apt`
 (section 6a).
 
-Wi-Fi and the old presentation script are switched off by the script included in the package (it can be run
+Wi-Fi is switched off by the script included in the package (it can be run
 repeatedly; without `--enroll-file` it keeps the current enrollment):
 
 ```
@@ -108,8 +102,6 @@ pi$ sudo /opt/ekranis-agent/install/install-screen.sh --deb ~/ekranis-agent_<VER
 
 - `--no-wifi` disconnects Wi-Fi and removes saved networks (the files go to `/root/ekranis-stare-<date>/`). The screen
   is meant to run over a cable; the script refuses if the wired link has no address.
-- `--replace-legacy` only on a screen with the old script: it disables `prezentacja.service` and `panel.service`.
-  Without this option, while the old script is running, the agent gets installed but the player does not start.
 - `--nfs <SERVER_IP>:/srv/ekranis/media` changes the share with the files (e.g. after moving the server).
 
 ### What gets installed
@@ -211,16 +203,6 @@ and `nfs-common`. To check in the test:
 | --- | --- | --- | --- | --- |
 | T23 | Decommissioning from the panel | **Decommission screen** | Within ~1-2 min the screen disappears from the panel, the Audit log has an unregistration entry; on the Pi `systemctl status ekranis-agent` → no such service, `grep ekranis /etc/fstab` empty, `/etc/ekranis` and `/var/lib/ekranis` do not exist, `findmnt /mnt/ekranis/media` empty | |
 | T24 | Adding again | New installation script from the panel (section 3) | The screen comes back as new | |
-
-Returning to the old solution on a screen that had it:
-
-```
-pi$ sudo ekranis-uninstall
-pi$ sudo systemctl enable --now prezentacja.service panel.service
-```
-
-The files of the old solution (`/home/admin/mp4`, `/home/admin/prezentacja.py`, `/home/admin/panel`) are not touched
-by the installation.
 
 ## 8. Moving to another server
 

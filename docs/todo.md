@@ -5,8 +5,6 @@ priorytet.
 
 ## Panel
 
-- [ ] Angielski zrzut `prezentacje-zmiana.png` do pomocy (`make_help_screenshots.py --lang en --assets <katalog ze
-  slajdami i prezentacja.mp4>`; dziś pomoc po angielsku pokazuje polski).
 - [ ] Ewentualnie „administrator oddziału”: ograniczenie do grup także dla urządzeń, grup i godzin pracy (dziś te części ma tylko pełny administrator).
 
 ## Ekrany
@@ -19,11 +17,6 @@ priorytet.
 - [ ] Tryb proxy z prawdziwym ekranem: rejestracja, eksport NFS na adres ekranu, pobieranie przez HTTPS (X-Accel); ewentualnie opcja `--behind-proxy` w `install-dev-host.sh`.
 - [ ] Podłączyć prawdziwy NAS autora i sprawdzić wysyłkę.
 - [ ] Testowy NAS jako VM z OpenMediaVault (KVM), gdy autor włączy wirtualizację (VT-x) w BIOS-ie serwera testowego.
-
-## Publikacja
-
-- [ ] Dokumentacja po migracji ekranów: usunąć odniesienia do poprzedniego rozwiązania (koncepcja, test na Pi,
-  opcja `--replace-legacy` instalatora).
 
 ## Na później
 

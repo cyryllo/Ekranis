@@ -43,7 +43,7 @@
 {% elif step == 3 %}
 <section class="card">
 <h2>{% translate "Instalacja na ekranie" %}</h2>
-<p class="muted" style="margin:4px 0 0">{% blocktranslate trimmed %}Na ekranie z Armbianem albo Debianem (konto <span class="mono">admin</span>, sieć po kablu). Oba sposoby instalują agenta i odtwarzacz; stare rozwiązanie wyłączają tylko na życzenie.{% endblocktranslate %}</p>
+<p class="muted" style="margin:4px 0 0">{% blocktranslate trimmed %}Na ekranie z Armbianem albo Debianem (konto <span class="mono">admin</span>, sieć po kablu). Oba sposoby instalują agenta i odtwarzacz.{% endblocktranslate %}</p>
 <div class="opts">
 <div class="opt-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>{% translate "Skrypt instalacyjny" %}</b><span class="pill ok"><span class="dot"></span>{% translate "Zalecane" %}</span></div>
 <pre class="code">sudo bash {{ script_name }} --no-wifi</pre>
@@ -55,7 +55,6 @@ sudo cp {{ filename }} /etc/ekranis/ekranis-enroll.json
 {% endif %}sudo apt install ./ekranis-agent_{{ ekranis_version }}_all.deb</pre>
 <span class="hint">{% blocktranslate trimmed with version=ekranis_version %}Paczkę pobierzesz z serwera: <a class="mono" href="/apt/ekranis-agent_{{ version }}_all.deb">/apt/ekranis-agent_{{ version }}_all.deb</a>.{% endblocktranslate %}</span></div>
 </div>
-<div class="note" style="margin-top:16px"><span class="pill warn"><span class="dot"></span>{% translate "Uwaga" %}</span><span>{% blocktranslate trimmed %}Opcja <b>--replace-legacy</b> (albo <span class="mono">EKRANIS_REPLACE_LEGACY=yes</span>) wyłącza dotychczasowy skrypt prezentacji na tym urządzeniu.{% endblocktranslate %}</span></div>
 <div class="form-actions" style="justify-content:space-between"><a class="btn" href="?krok=2">{% translate "Wstecz" %}</a><a class="btn primary" href="?krok=4">{% translate "Dalej: czekaj na połączenie" %}</a></div>
 </section>
 

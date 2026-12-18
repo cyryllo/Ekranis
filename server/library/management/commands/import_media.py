@@ -12,7 +12,7 @@ from library.importer import import_directory, playlist_from_media, schedule_all
 
 
 class Command(BaseCommand):
-    help = gettext_lazy("Importuje pliki z katalogu do biblioteki (np. skopiowany /home/admin/mp4 ze starego ekranu). "
+    help = gettext_lazy("Importuje pliki z katalogu do biblioteki. "
                         "Opcjonalnie tworzy z nich playlistę w tej samej kolejności i wpis harmonogramu na cały dzień.")
 
     def add_arguments(self, parser):

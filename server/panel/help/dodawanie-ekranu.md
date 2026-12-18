@@ -45,8 +45,6 @@ Skrypt instaluje agenta, odtwarzacz mpv i usługi systemowe z repozytorium tego 
 Instalacja dopisuje na ekranie repozytorium agenta z tego serwera. Nowsze wersje agenta (po aktualizacji serwera)
 ekran dostaje zwykłym poleceniem `sudo apt update && sudo apt upgrade`.
 
-> **Uwaga:** Opcja `--replace-legacy` (albo `EKRANIS_REPLACE_LEGACY=yes`) wyłącza dotychczasowy skrypt prezentacji na tym urządzeniu. Bez niej agent działa, ale odtwarzacz nie przejmie ekranu.
-
 Kliknij **Dalej: czekaj na połączenie**.
 
 ### Krok 4. Zaakceptuj urządzenie

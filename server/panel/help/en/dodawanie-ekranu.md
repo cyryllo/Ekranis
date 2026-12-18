@@ -45,8 +45,6 @@ The script installs the agent, the mpv player and the system services from this 
 The installation adds this server's agent repository on the screen. The screen gets newer agent versions (after a server update)
 with the usual `sudo apt update && sudo apt upgrade` command.
 
-> **Note:** The `--replace-legacy` option (or `EKRANIS_REPLACE_LEGACY=yes`) turns off the previous presentation script on this device. Without it the agent runs, but the player won't take over the screen.
-
 Click **Next: wait for connection**.
 
 ### Step 4. Approve the device

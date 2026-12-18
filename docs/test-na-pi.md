@@ -18,12 +18,6 @@ zajmuje Apache na hoście. `<IP_PI>` to adres Raspberry Pi. Polecenia `pc$` wpis
   bliżej zasilania), sieć przewodowa.
 - Pi i serwer w jednej sieci: Pi musi się łączyć z `<IP_SERWERA>` po HTTPS (port panelu) i NFS (TCP 2049).
 - 2–3 pliki testowe: obraz JPG/PNG oraz film 1080p, najlepiej ten sam film w H.264 i w HEVC (H.265).
-- Jeśli testujesz na jednym z obecnych ekranów ze starym skryptem: najpierw skopiuj jego pliki, żeby wgrać je do
-  biblioteki:
-
-```
-pc$ scp -r admin@<IP_PI>:/home/admin/mp4 ./stare-mp4-<nazwa-ekranu>
-```
 
 ## 2. Armbian na Raspberry Pi
 
@@ -97,7 +91,7 @@ pi$ sudo apt install ./ekranis-agent_<WERSJA>_all.deb
 Paczka sama dopisuje repozytorium serwera z pliku rejestracyjnego, więc kolejne wersje przychodzą już przez `apt`
 (punkt 6a).
 
-Wi-Fi i stary skrypt prezentacji wyłącza skrypt dołączony do paczki (można go uruchamiać wielokrotnie, bez
+Wi-Fi wyłącza skrypt dołączony do paczki (można go uruchamiać wielokrotnie, bez
 `--enroll-file` zostawia obecną rejestrację):
 
 ```
@@ -106,8 +100,6 @@ pi$ sudo /opt/ekranis-agent/install/install-screen.sh --deb ~/ekranis-agent_<WER
 
 - `--no-wifi` odłącza Wi-Fi i usuwa zapisane sieci (pliki trafiają do `/root/ekranis-stare-<data>/`). Ekran ma działać
   po kablu; skrypt odmówi, jeśli łącze kablowe nie ma adresu.
-- `--replace-legacy` tylko na ekranie ze starym skryptem: wyłącza `prezentacja.service` i `panel.service`. Bez tej
-  opcji, gdy stary skrypt działa, agent się zainstaluje, ale odtwarzacz nie wystartuje.
 - `--nfs <IP_SERWERA>:/srv/ekranis/media` zmienia udział z plikami (np. po przeniesieniu serwera).
 
 ### Co jest instalowane
@@ -209,16 +201,6 @@ i `nfs-common`. Do sprawdzenia w teście:
 | --- | --- | --- | --- | --- |
 | T23 | Wycofanie z panelu | **Wycofaj ekran** | W ciągu ~1–2 min ekran znika z panelu, w Dzienniku zmian „wyrejestrowanie”; na Pi `systemctl status ekranis-agent` → brak usługi, `grep ekranis /etc/fstab` pusty, `/etc/ekranis` i `/var/lib/ekranis` nie istnieją, `findmnt /mnt/ekranis/media` pusty | |
 | T24 | Ponowne dodanie | Nowy skrypt instalacyjny z panelu (punkt 3) | Ekran wraca jak nowy | |
-
-Powrót do starego rozwiązania na ekranie, który je miał:
-
-```
-pi$ sudo ekranis-uninstall
-pi$ sudo systemctl enable --now prezentacja.service panel.service
-```
-
-Pliki starego rozwiązania (`/home/admin/mp4`, `/home/admin/prezentacja.py`, `/home/admin/panel`) nie są ruszane przez
-instalację.
 
 ## 8. Przeniesienie na inny serwer
 

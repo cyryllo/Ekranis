@@ -3,7 +3,7 @@
 """Skrypt instalacyjny ekranu pobierany z panelu: jeden plik zamiast pliku rejestracyjnego i paczki .deb.
 
 W środku: plik rejestracyjny (base64), install-screen.sh i apt-repo.py z kodu agenta. Na ekranie:
-`sudo bash ekranis-install-<nazwa>.sh [--no-wifi] [--replace-legacy] [--user admin]` dopisuje repozytorium APT
+`sudo bash ekranis-install-<nazwa>.sh [--no-wifi] [--user admin]` dopisuje repozytorium APT
 serwera i instaluje agenta przez apt. Zawiera jednorazowy token, tak jak plik rejestracyjny.
 
 Komunikaty skryptu (i skryptów agenta, które uruchamia) są w języku serwera (EKRANIS_LANG ustawiane domyślnie na
@@ -54,10 +54,9 @@ def _header(name, payload):
                 "date": f"{timezone.localtime():%Y-%m-%d %H:%M}",
                 "expires": payload.get("expires", "")[:16].replace("T", " ")},
             "",
-            f"  sudo bash {filename} [--no-wifi] [--replace-legacy] [--user admin]",
+            f"  sudo bash {filename} [--no-wifi] [--user admin]",
             "",
             "  --no-wifi         " + _("odłącza Wi-Fi i usuwa zapisane sieci (ekran działa po kablu)"),
-            "  --replace-legacy  " + _("wyłącza dotychczasowy skrypt prezentacji na tym urządzeniu"),
             "",
             _("Dopisuje repozytorium agenta z serwera i instaluje agenta przez apt (z mpv, nfs-common, v4l-utils)."),
             _("Zawiera jednorazowy token rejestracyjny: nie udostępniaj pliku i usuń go po instalacji."),

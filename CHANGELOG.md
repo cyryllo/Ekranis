@@ -6,6 +6,14 @@ Do wersji 1.0 projekt jest w fazie testów.
 
 ## [Nieopublikowane]
 
+### Agent ekranu
+- Usunięta obsługa poprzedniego rozwiązania (opcja `--replace-legacy`, `EKRANIS_REPLACE_LEGACY`, wykrywanie
+  `prezentacja.service`): ekrany instaluje się na czystym systemie. Instalator, skrypt z panelu, kreator, pomoc
+  i dokumentacja bez odniesień do starego skryptu.
+
+### Pomoc
+- Angielski zrzut karty „Prezentacja źródłowa” (`prezentacje-zmiana.png`); pomoc po angielsku pokazywała dotąd polski.
+
 ## [0.9.7] – 2026-12-18
 
 Podpowiedzi „?” w panelu prowadzące do pomocy, testy w zbudowanym obrazie serwera, instalacja ekranu z gotowej

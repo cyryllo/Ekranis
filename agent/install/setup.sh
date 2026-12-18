@@ -8,7 +8,6 @@
 # Ustawienia: argumenty albo /etc/default/ekranis-agent:
 #   EKRANIS_USER=admin
 #   EKRANIS_NFS=10.0.0.10:/srv/ekranis/media    (puste = bez NFS, tylko HTTPS)
-#   EKRANIS_REPLACE_LEGACY=yes                  (wyłącza prezentacja.service i panel.service)
 set -euo pipefail
 # Komunikaty po polsku albo po angielsku: EKRANIS_LANG (pl/en), a gdy pusta: LC_ALL, LC_MESSAGES, LANG (pl* → polski).
 case "${EKRANIS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pl*) EKRANIS_LANG=pl ;; *) EKRANIS_LANG=en ;; esac
@@ -19,7 +18,6 @@ APP_DIR=/opt/ekranis-agent
 DEFAULTS=/etc/default/ekranis-agent
 EKRANIS_USER=admin
 EKRANIS_NFS=""
-EKRANIS_REPLACE_LEGACY=no
 ENROLL_FILE=""
 
 [ -f "$DEFAULTS" ] && . "$DEFAULTS"
@@ -28,7 +26,6 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --user) EKRANIS_USER="$2"; shift 2 ;;
         --nfs) EKRANIS_NFS="$2"; shift 2 ;;
-        --replace-legacy) EKRANIS_REPLACE_LEGACY=yes; shift ;;
         --enroll-file) ENROLL_FILE="$2"; shift 2 ;;
         *) msg "Nieznana opcja: $1" "Unknown option: $1" >&2; exit 64 ;;
     esac
@@ -91,28 +88,10 @@ msg "== Repozytorium APT agenta na serwerze (aktualizacje: apt update && apt upg
 python3 "$APP_DIR/install/apt-repo.py" | sed 's/^/   /' \
     || msg "   UWAGA: repozytorium nie zostało dopisane" "   WARNING: the repository was not added" >&2
 
-START_PLAYER=yes
-if systemctl is-active --quiet prezentacja.service 2>/dev/null; then
-    if [ "$EKRANIS_REPLACE_LEGACY" = "yes" ]; then
-        msg "== Wyłączam stare rozwiązanie (prezentacja.service, panel.service)" \
-            "== Disabling the legacy solution (prezentacja.service, panel.service)"
-        systemctl disable --now prezentacja.service || true
-        systemctl disable --now panel.service 2>/dev/null || true
-    else
-        START_PLAYER=no
-        msg "UWAGA: działa prezentacja.service (stare rozwiązanie) i zajmuje ekran." \
-            "WARNING: prezentacja.service (legacy solution) is running and occupies the screen."
-        msg "       Agent zostanie uruchomiony, odtwarzacz NIE. Aby przełączyć: setup.sh --replace-legacy" \
-            "         The agent will be started, the player will NOT. To switch: setup.sh --replace-legacy"
-    fi
-fi
-
 systemctl daemon-reload
 if [ -n "$EKRANIS_NFS" ]; then systemctl restart remote-fs.target || true; fi
-if [ "$START_PLAYER" = "yes" ]; then
-    systemctl enable ekranis-player.service
-    systemctl restart ekranis-player.service
-fi
+systemctl enable ekranis-player.service
+systemctl restart ekranis-player.service
 systemctl enable ekranis-agent.service
 systemctl restart ekranis-agent.service
 msg "== Gotowe. Logi: journalctl -u ekranis-agent -f" "== Done. Logs: journalctl -u ekranis-agent -f"
