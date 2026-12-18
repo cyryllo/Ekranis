@@ -288,7 +288,27 @@ After accepting the first screen, check: `sudo exportfs -v` shows `/srv/ekranis/
 | 22/tcp | IT computers | SSH |
 | 80, 443/tcp | as needed | Apache with other applications (development machine only) |
 
-Everything else blocked. Ports published by Docker bypass `ufw` rules and the `INPUT` chain. Set restrictions for the Ekranis ports in the `DOCKER-USER` chain or on the network firewall.
+Everything else blocked. Ports published by Docker bypass `ufw` rules and the `INPUT` chain. Set restrictions for the Ekranis ports in the `DOCKER-USER` chain or on the network firewall. Firewall rules are set by the server administrator; Ekranis does not change them.
+
+Example for `DOCKER-USER`: only IT computers and screens may reach the Ekranis ports, everything else is dropped. In this chain the destination port has already been rewritten to the container port, so the rules match the port the client connected to (`--ctorigdstport`). `-I` inserts a rule at the top, so the exceptions (`RETURN`) are added after the dropping rule to end up before it:
+
+```
+srv# cat > /usr/local/sbin/ekranis-firewall.sh <<'EOF'
+#!/bin/sh
+# Ekranis ports (8443 and 8080 on a machine with Apache) only from the given networks.
+IF=<INTERFACE>                 # e.g. eno1 (ip -br addr)
+for port in 443 80; do
+    iptables -I DOCKER-USER -i "$IF" -p tcp -m conntrack --ctorigdstport "$port" --ctdir ORIGINAL -j DROP
+    for net in <IT_SUBNET> <SCREEN_SUBNET>; do
+        iptables -I DOCKER-USER -i "$IF" -p tcp -m conntrack --ctorigdstport "$port" --ctdir ORIGINAL -s "$net" -j RETURN
+    done
+done
+EOF
+srv# chmod 755 /usr/local/sbin/ekranis-firewall.sh && /usr/local/sbin/ekranis-firewall.sh
+srv# iptables -L DOCKER-USER -n -v      # check
+```
+
+Docker does not touch the `DOCKER-USER` chain, but the rules are lost when the server restarts. Run the script at boot after Docker, e.g. with a systemd service with `After=docker.service` and `Wants=docker.service` (`Type=oneshot`, `ExecStart=/usr/local/sbin/ekranis-firewall.sh`). Before running the script again without a restart, remove the old rules (`iptables -F DOCKER-USER`, if the chain has no other rules). With IPv6 enabled, do the same with `ip6tables`.
 
 ## 8. Backups
 

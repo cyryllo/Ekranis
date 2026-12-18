@@ -288,7 +288,27 @@ Po zaakceptowaniu pierwszego ekranu sprawdź: `sudo exportfs -v` pokazuje `/srv/
 | 22/tcp | komputery IT | SSH |
 | 80, 443/tcp | według potrzeb | Apache z innymi aplikacjami (tylko maszyna deweloperska) |
 
-Wszystko inne zablokowane. Porty publikowane przez Dockera omijają reguły `ufw` i łańcuch `INPUT`. Ograniczenia dla portów Ekranis ustaw w łańcuchu `DOCKER-USER` albo na zaporze sieciowej.
+Wszystko inne zablokowane. Porty publikowane przez Dockera omijają reguły `ufw` i łańcuch `INPUT`. Ograniczenia dla portów Ekranis ustaw w łańcuchu `DOCKER-USER` albo na zaporze sieciowej. Reguły zapory ustawia administrator serwera; Ekranis ich nie zmienia.
+
+Przykład dla `DOCKER-USER`: do portów Ekranis tylko komputery IT i ekrany, reszta odrzucona. W tym łańcuchu port docelowy jest już zamieniony na port kontenera, dlatego reguły sprawdzają port, na który łączył się klient (`--ctorigdstport`). `-I` wstawia regułę na początek, więc wyjątki (`RETURN`) dodajemy po regule odrzucającej, żeby stały przed nią:
+
+```
+srv# cat > /usr/local/sbin/ekranis-zapora.sh <<'EOF'
+#!/bin/sh
+# Porty Ekranis (8443 i 8080 na maszynie z Apache) tylko z podanych sieci.
+IF=<INTERFEJS>                 # np. eno1 (ip -br addr)
+for port in 443 80; do
+    iptables -I DOCKER-USER -i "$IF" -p tcp -m conntrack --ctorigdstport "$port" --ctdir ORIGINAL -j DROP
+    for net in <PODSIEĆ_IT> <PODSIEĆ_EKRANÓW>; do
+        iptables -I DOCKER-USER -i "$IF" -p tcp -m conntrack --ctorigdstport "$port" --ctdir ORIGINAL -s "$net" -j RETURN
+    done
+done
+EOF
+srv# chmod 755 /usr/local/sbin/ekranis-zapora.sh && /usr/local/sbin/ekranis-zapora.sh
+srv# iptables -L DOCKER-USER -n -v      # kontrola
+```
+
+Docker nie rusza łańcucha `DOCKER-USER`, ale reguły znikają po restarcie serwera. Skrypt uruchamiaj przy starcie po Dockerze, np. usługą systemd z `After=docker.service` i `Wants=docker.service` (`Type=oneshot`, `ExecStart=/usr/local/sbin/ekranis-zapora.sh`). Przed ponownym uruchomieniem skryptu bez restartu usuń stare reguły (`iptables -F DOCKER-USER`, jeśli łańcuch nie ma innych reguł). Przy włączonym IPv6 to samo dla `ip6tables`.
 
 ## 8. Kopie zapasowe
 

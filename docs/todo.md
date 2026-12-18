@@ -20,7 +20,6 @@ priorytet.
 
 - [ ] Tryb proxy z prawdziwym ekranem: rejestracja, eksport NFS na adres ekranu, pobieranie przez HTTPS (X-Accel); ewentualnie opcja `--behind-proxy` w `install-dev-host.sh`.
 - [ ] Podłączyć prawdziwy NAS autora i sprawdzić wysyłkę.
-- [ ] Reguły zapory dla portów Ekranis w łańcuchu `DOCKER-USER`.
 - [ ] Testowy NAS jako VM z OpenMediaVault (KVM), gdy autor włączy wirtualizację (VT-x) w BIOS-ie serwera testowego.
 
 ## Budowanie i dystrybucja
