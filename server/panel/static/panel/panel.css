@@ -40,6 +40,8 @@ h1,h2,h3{font-family:'Space Grotesk','Inter',system-ui,sans-serif;color:var(--in
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px}
 .user{display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;background:#1B2A4C}
 .user form{margin-left:auto}
+.user .account-link{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none;border-radius:8px;margin:-4px;padding:4px}
+.user .account-link:hover,.user .account-link.on{background:#24365E}
 .user .logout{background:none;border:0;color:#9FB0CC;cursor:pointer;font:600 12px 'Inter',sans-serif;padding:6px}
 .user .logout:hover{color:#fff}
 /* Przełącznik języka (menu i logowanie) */

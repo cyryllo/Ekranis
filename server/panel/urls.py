@@ -3,14 +3,15 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from .views import (alerts, audit_log, dashboard, devices, display_hours, enroll, groups, help, language, media,
-                    playlists, schedule, settings_view)
+from .views import (account, alerts, audit_log, dashboard, devices, display_hours, enroll, groups, help, language,
+                    media, playlists, schedule, settings_view)
 
 urlpatterns = [
     path("logowanie/", auth_views.LoginView.as_view(template_name="panel/login.html", redirect_authenticated_user=True),
          name="login"),
     path("wyloguj/", auth_views.LogoutView.as_view(), name="logout"),
     path("jezyk/", language.set_language, name="language"),
+    path("konto/", account.account, name="account"),
 
     path("", dashboard.dashboard, name="dashboard"),
     path("pomoc/", help.help_page, name="help"),

@@ -354,7 +354,7 @@ srv$ ls /srv/ekranis-backup/db/
 srv$ sudo ekranis-restore-db /srv/ekranis-backup/db/ekranis-<DATA>.dump
 ```
 
-Skrypt prosi o wpisanie `TAK`, zatrzymuje aplikację, odtwarza bazę i ją uruchamia.
+Skrypt prosi o wpisanie `TAK` (w trybie angielskim `YES`), zatrzymuje aplikację, odtwarza bazę i ją uruchamia.
 
 ### Cały serwer (nowa maszyna)
 

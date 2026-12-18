@@ -1,6 +1,6 @@
 ---
 tytul: Użytkownicy, role i dziennik zmian
-opis: Zakładanie kont, role, ograniczenie operatora do wybranych grup ekranów, blokowanie dostępu i dziennik zmian.
+opis: Zakładanie kont, hasła, role, ograniczenie operatora do wybranych grup ekranów, blokowanie dostępu i dziennik zmian.
 ikona: sliders
 dla: admin
 kolejnosc: 160
@@ -29,6 +29,15 @@ Przekaż login i hasło osobie, najlepiej osobnym kanałem.
 ### Krok 3. Zmiana roli i blokowanie
 
 Na liście **Użytkownicy** (login, rola, stan, ostatnie logowanie) przyciski **Zmień na operatora** / **Zmień na administratora** zmieniają rolę, a **Zablokuj** odcina dostęp (np. gdy ktoś odchodzi). Zablokowane konto nie może się zalogować, a jego wpisy w dzienniku zostają; **Odblokuj** przywraca dostęp.
+
+## Hasła
+
+- **Własne hasło** zmienia każdy (administrator i operator): kliknij swój login w lewym dolnym rogu, na stronie **Moje konto** wpisz **Obecne hasło**, dwa razy **Nowe hasło** i kliknij **Zmień hasło**. Sesja trwa dalej, nie trzeba logować się od nowa.
+- **Cudze hasło** (np. gdy ktoś zapomniał swojego) ustawia administrator: na liście **Użytkownicy** kliknij **Ustaw hasło** przy koncie, wpisz dwa razy nowe hasło i kliknij **Zapisz hasło**. Przekaż je osobie; zmieni je sama na stronie **Moje konto**.
+
+Hasło ma co najmniej 10 znaków i nie może być zbyt proste ani podobne do loginu. Każda zmiana hasła trafia do dziennika zmian (bez samego hasła).
+
+> **Wskazówka:** Hasło konta założonego przy instalacji serwera (`createsuperuser`) zmienisz tylko na stronie **Moje konto**, po zalogowaniu na to konto.
 
 ## Ograniczenie do grup
 

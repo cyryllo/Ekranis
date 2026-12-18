@@ -281,7 +281,9 @@ REMOTE_ONLY_FAILED = 2
 
 
 def run(cmd, log):
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=3600, stdin=subprocess.DEVNULL)
+    # Dziennik po polsku (teksty źródłowe): panel tłumaczy go na język osoby, która czyta (panel/host_messages.py).
+    env = {**os.environ, "EKRANIS_LANG": "pl"}
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=3600, stdin=subprocess.DEVNULL, env=env)
     log.extend((proc.stdout + proc.stderr).strip().splitlines())
     return proc.returncode
 

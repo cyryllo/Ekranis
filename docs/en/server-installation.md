@@ -258,7 +258,7 @@ Importing files from existing screens (a directory copied from a Pi, e.g. `/home
 ```
 srv$ sudo docker compose cp ./old-mp4-reception app:/tmp/import
 srv$ sudo docker compose exec app python manage.py import_media /tmp/import \
-       --folder Reception --playlista "Reception (old)" --grupa "Building A / Reception"
+       --folder Reception --playlist "Reception (old)" --group "Building A / Reception"
 ```
 
 ## 6. NFS
@@ -354,7 +354,7 @@ srv$ ls /srv/ekranis-backup/db/
 srv$ sudo ekranis-restore-db /srv/ekranis-backup/db/ekranis-<DATE>.dump
 ```
 
-The script asks you to type `TAK` (Polish for "yes"), stops the application, restores the database and starts it again.
+The script asks you to type `YES` (`TAK` in Polish mode), stops the application, restores the database and starts it again.
 
 ### Whole server (new machine)
 

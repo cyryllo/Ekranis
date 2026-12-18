@@ -154,3 +154,22 @@ class RemoteBackupPanelTests(_BackupBase):
         self.client.post(reverse("panel:settings-backup-remote-test"))
         (req,) = backups.pending_requests()
         self.assertEqual(json.loads(req.read_text(encoding="utf-8"))["action"], "test_remote")
+
+
+class HostMessagesTests(TestCase):
+    """Komunikaty skryptów hosta (zawsze po polsku) tłumaczone przy wyświetlaniu."""
+
+    def test_translate(self):
+        from django.utils import translation
+
+        from panel.host_messages import translate
+
+        with translation.override("en"):
+            self.assertEqual(translate("połączenie OK, zapis działa"), "connection OK, writing works")
+            self.assertEqual(translate("   12 plików, 3,4M"), "   12 files, 3,4M")
+            self.assertEqual(translate("BŁĄD: brak prawa zapisu w udziale"), "ERROR: no write permission on the share")
+            self.assertEqual(translate("utworzono ekranis-20261218-0300"), "created ekranis-20261218-0300")
+            self.assertEqual(translate("coś zupełnie innego"), "coś zupełnie innego")
+            self.assertEqual(translate(""), "")
+        with translation.override("pl"):
+            self.assertEqual(translate("połączenie OK, zapis działa"), "połączenie OK, zapis działa")

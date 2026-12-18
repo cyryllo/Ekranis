@@ -24,6 +24,51 @@ set -euo pipefail
 case "${EKRANIS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pl*) EKRANIS_LANG=pl ;; *) EKRANIS_LANG=en ;; esac
 export EKRANIS_LANG
 msg() { if [ "$EKRANIS_LANG" = pl ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
+usage() {
+    if [ "$EKRANIS_LANG" = pl ]; then cat <<'EOF'
+Przygotowanie ekranu Ekranis na świeżym systemie (Armbian minimal, Debian, Raspberry Pi OS).
+
+  z repozytorium serwera (zwykle przez skrypt instalacyjny pobrany z panelu, ekranis-install-<nazwa>.sh):
+  sudo ./install-screen.sh --enroll-file ./ekranis-enroll.json --nfs 10.0.0.10:/srv/ekranis/media --no-wifi
+  z paczki .deb (np. bez dostępu do serwera w czasie instalacji):
+  sudo ./install-screen.sh --deb ./ekranis-agent_X.Y.Z_all.deb --enroll-file ./ekranis-enroll.json ...
+
+Opcje:
+  --deb PLIK            paczka agenta; bez niej agent instaluje się z repozytorium serwera z pliku rejestracyjnego
+  --apt-repo PLIK       skrypt apt-repo.py (domyślnie obok tego skryptu)
+  --enroll-file PLIK    plik rejestracyjny z panelu (wymagany przy pierwszej instalacji)
+  --nfs SERWER:ŚCIEŻKA  udział z plikami (bez tej opcji pliki płyną tylko po HTTPS)
+  --user NAZWA          konto, na którym działa agent (domyślnie admin)
+  --no-wifi             odłącza Wi-Fi i usuwa zapisane sieci (ekran ma działać po kablu)
+  --replace-legacy      wyłącza stary skrypt prezentacji (prezentacja.service, panel.service)
+
+Instalowane pakiety: ekranis-agent i jego zależności: mpv (z bibliotekami, ok. 400 MB na Armbianie minimal),
+nfs-common, v4l-utils (cec-ctl: HDMI-CEC), python3, sudo. Usuwane pliki konfiguracji Wi-Fi trafiają do
+/root/ekranis-stare-<data>/. Język komunikatów: EKRANIS_LANG=pl albo en.
+EOF
+    else cat <<'EOF'
+Prepares an Ekranis screen on a fresh system (Armbian minimal, Debian, Raspberry Pi OS).
+
+  from the server repository (usually through the install script downloaded from the panel, ekranis-install-<name>.sh):
+  sudo ./install-screen.sh --enroll-file ./ekranis-enroll.json --nfs 10.0.0.10:/srv/ekranis/media --no-wifi
+  from a .deb package (e.g. without access to the server during installation):
+  sudo ./install-screen.sh --deb ./ekranis-agent_X.Y.Z_all.deb --enroll-file ./ekranis-enroll.json ...
+
+Options:
+  --deb FILE            agent package; without it the agent is installed from the server repository in the enrollment file
+  --apt-repo FILE       the apt-repo.py script (default: next to this script)
+  --enroll-file FILE    enrollment file from the panel (required on the first installation)
+  --nfs SERVER:PATH     share with the files (without this option files come over HTTPS only)
+  --user NAME           account the agent runs as (default: admin)
+  --no-wifi             disconnects Wi-Fi and removes saved networks (the screen should use a cable)
+  --replace-legacy      disables the old presentation script (prezentacja.service, panel.service)
+
+Installed packages: ekranis-agent and its dependencies: mpv (with libraries, about 400 MB on Armbian minimal),
+nfs-common, v4l-utils (cec-ctl: HDMI-CEC), python3, sudo. Removed Wi-Fi configuration files go to
+/root/ekranis-stare-<date>/. Message language: EKRANIS_LANG=pl or en.
+EOF
+    fi
+}
 
 DEB=""
 ENROLL=""
@@ -42,7 +87,7 @@ while [ $# -gt 0 ]; do
         --user) EKRANIS_USER="$2"; shift 2 ;;
         --no-wifi) NO_WIFI=yes; shift ;;
         --replace-legacy) REPLACE_LEGACY=yes; shift ;;
-        -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+        -h|--help) usage; exit 0 ;;
         *) msg "Nieznana opcja: $1" "Unknown option: $1" >&2; exit 64 ;;
     esac
 done

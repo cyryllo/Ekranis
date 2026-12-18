@@ -21,7 +21,7 @@ Wpisz adres panelu w przeglądarce (Edge, Chrome, Firefox). Pojawi się strona l
 
 ### Krok 2. Wpisz login i hasło
 
-Wpisz login i hasło otrzymane od administratora i kliknij **Zaloguj**.
+Wpisz login i hasło otrzymane od administratora i kliknij **Zaloguj**. Hasło zmienisz po zalogowaniu: kliknij swój login w lewym dolnym rogu (strona **Moje konto**).
 
 > **Wskazówka:** Jeśli przeglądarka ostrzega o certyfikacie, poproś dział IT o dodanie certyfikatu firmowego urzędu certyfikacji (plik `ca.crt`) do zaufanych. Ostrzeżenie nie oznacza zagrożenia, tylko to, że przeglądarka nie zna jeszcze wewnętrznego certyfikatu.
 

@@ -1,6 +1,6 @@
 ---
 title: Users, roles and audit log
-summary: Creating accounts, roles, limiting an operator to selected screen groups, blocking access, and the audit log.
+summary: Creating accounts, passwords, roles, limiting an operator to selected screen groups, blocking access, and the audit log.
 icon: sliders
 audience: admin
 order: 160
@@ -29,6 +29,15 @@ Give the username and password to the person, preferably through a separate chan
 ### Step 3. Changing the role and blocking
 
 In the **Users** list (username, role, status, last login), the **Change to operator** / **Change to administrator** buttons change the role, and **Block** cuts off access (e.g. when someone leaves). A blocked account cannot log in, but its audit log entries remain; **Unblock** restores access.
+
+## Passwords
+
+- **Your own password** can be changed by everyone (administrator and operator): click your username in the bottom left corner, on the **My account** page enter the **Current password**, the **New password** twice, and click **Change password**. Your session continues; you do not have to sign in again.
+- **Someone else's password** (e.g. when they forgot theirs) is set by an administrator: in the **Users** list, click **Set password** next to the account, enter the new password twice and click **Save password**. Give it to the person; they can change it themselves on the **My account** page.
+
+A password has at least 10 characters and cannot be too simple or similar to the username. Every password change is recorded in the audit log (without the password itself).
+
+> **Tip:** The password of the account created when installing the server (`createsuperuser`) can be changed only on the **My account** page, after signing in to that account.
 
 ## Restricting to groups
 

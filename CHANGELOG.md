@@ -13,21 +13,32 @@ Do wersji 1.0 projekt jest w fazie testów.
   tylko od zaufanego proxy (`EKRANIS_TRUSTED_PROXY`).
 - `EKRANIS_NFS_HOST`: adres serwera NFS dla ekranów, gdy nazwa z `EKRANIS_PUBLIC_URL` wskazuje na proxy na innej maszynie.
 
+- Polecenia `manage.py` (`enroll_file`, `import_media`, `make_thumbnails`, `prepare_renditions`, `check_alerts`,
+  `publish_agent_repo`, `seed_demo`) piszą w języku serwera (`EKRANIS_LANGUAGE`); opcje mają też angielskie nazwy
+  (`--playlist`, `--group`, `--device`, `--priority`, `--all`, `--retry`), polskie działają dalej.
+- Skrypty kopii zapasowych na hoście (`backup.sh`, `restore-db.sh`) piszą w języku serwera; przy odtwarzaniu
+  potwierdzenie `TAK` albo `YES`.
+
 ### Panel
+- Strona **Moje konto** (kliknięcie loginu w lewym dolnym rogu): zmiana własnego hasła po podaniu obecnego. Administrator
+  ustawia nowe hasło innym użytkownikom w **Ustawienia → Użytkownicy i role** („Ustaw hasło”). Obie zmiany trafiają do
+  dziennika zmian.
+- Komunikaty kopii zapasowych z hosta (stan, dziennik ostatniej kopii, test kopii poza serwerem) wyświetlane w języku
+  użytkownika.
 - Dziennik zdarzeń: wpis o wyrejestrowaniu ekranu (ekran sam odinstalował agenta) ma tłumaczenie.
 
 ### Agent ekranu
 - Agent i repozytorium APT na ekranie ufają urzędom systemowym oraz dodatkowo CA z pliku rejestracyjnego (dotąd tylko
   temu CA). Działa więc certyfikat publiczny (Let's Encrypt) albo firmowy na proxy.
+- `install-screen.sh --help` i `uninstall.sh --help` po angielsku, gdy system ekranu nie jest polski.
 
 ### Dokumentacja
 - Strona projektu także po angielsku ([cyryllo.github.io/Ekranis/en/](https://cyryllo.github.io/Ekranis/en/)): instrukcja
   użytkownika, instalacja serwera i ekranu, dokument dla programistów (`docs/en/`); przełącznik języka na każdej stronie.
 - Zalecany system ekranu: Armbian (Minimal, na Debianie).
 - README (polskie i angielskie) skrócone do podstaw: co to jest, co potrafi, jak działa, jak zacząć; szczegóły na stronie
-  projektu. Nowy schemat działania (`docs/zrzuty/schemat.svg`, `tools/make_diagram.py`) w README i na stronie.
-- README krótsze (co to jest, co potrafi, jak działa, jak zacząć), szczegóły na stronie projektu; schemat działania
-  jako grafika SVG po polsku i po angielsku (`tools/make_diagram.py`), ta sama na stronie głównej projektu.
+  projektu. Schemat działania jako grafika SVG po polsku i po angielsku (`docs/zrzuty/schemat.svg`,
+  `tools/make_diagram.py`), ta sama na stronie głównej projektu.
 - Instalacja serwera: certyfikat HTTPS najlepiej przez reverse proxy; kroki dla Nginx Proxy Manager, przykładowe
   konfiguracje Apache, nginx i Caddy, Let's Encrypt w sieci wewnętrznej (wyzwanie DNS). Wbudowane CA zostaje jako
   najprostsza droga.

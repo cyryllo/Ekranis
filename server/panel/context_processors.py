@@ -26,6 +26,7 @@ SECTIONS = {
     "settings": "settings",
     "audit": "audit",
     "help": "help",
+    "account": "account",
 }
 
 

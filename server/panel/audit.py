@@ -59,6 +59,8 @@ ACTIONS = frozenset([
     gettext_noop("zlecenie usunięcia kopii"),
     gettext_noop("zmiana"),
     gettext_noop("zmiana godzin pracy"),
+    gettext_noop("zmiana hasła"),
+    gettext_noop("zmiana własnego hasła"),
     gettext_noop("zmiana kolejności"),
     gettext_noop("zmiana kopii poza serwerem"),
     gettext_noop("zmiana roli"),

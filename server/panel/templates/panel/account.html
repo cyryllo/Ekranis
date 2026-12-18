@@ -1,0 +1,24 @@
+{% extends "panel/base.html" %}{% load panel_tags i18n %}
+{% block title %}{% translate "Moje konto" %}{% endblock %}
+{% block header %}
+<header class="top"><div><div class="crumb">{% translate "Konto" %}</div><h1>{% translate "Moje konto" %}</h1></div></header>
+{% endblock %}
+{% block content %}
+<section class="card">
+<h2 style="margin-bottom:6px">{{ request.user.get_username }}</h2>
+<div class="opt"><div class="otext"><b>{% translate "Rola" %}</b><span class="muted">{{ role_name }}</span></div></div>
+{% if scope.restricted %}<div class="opt"><div class="otext"><b>{% translate "Ekrany" %}</b><span class="muted">{% blocktranslate with groups=scope.label %}tylko grupy: {{ groups }}{% endblocktranslate %}</span></div></div>{% endif %}
+<div class="opt"><div class="otext"><b>{% translate "Ostatnie logowanie" %}</b><span class="muted">{{ request.user.last_login|ago }}</span></div></div>
+</section>
+<section class="card">
+<h2 style="margin-bottom:16px">{% translate "Zmiana hasła" %}</h2>
+<form method="post" action="{% url 'panel:account' %}">{% csrf_token %}
+{% if form.non_field_errors %}<div class="msg error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<div class="form">
+{% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<span class="hint">{{ f.help_text }}</span>{% endif %}{{ f.errors }}</div>{% endfor %}
+</div>
+<div class="form-actions"><button class="btn primary" type="submit">{% translate "Zmień hasło" %}</button></div>
+</form>
+</section>
+{% if is_admin %}<p class="muted">{% translate "Hasła innych użytkowników ustawisz w Ustawieniach, w sekcji „Użytkownicy i role”." %}</p>{% endif %}
+{% endblock %}

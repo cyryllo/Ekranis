@@ -21,7 +21,8 @@ from notifications.models import MailSettings
 from .. import backups
 from ..access import ADMIN_GROUP, OPERATOR_GROUP, can_use_panel, is_admin, panel_view, role_name
 from ..audit import audit, changes
-from ..forms import DisplayProfileForm, MailSettingsForm, RemoteBackupForm, ScopeForm, TestMailForm, UserCreateForm
+from ..forms import (DisplayProfileForm, MailSettingsForm, RemoteBackupForm, ScopeForm, TestMailForm, UserCreateForm,
+                     UserPasswordForm)
 from ..models import UserScope
 from ..scope import scope_description, set_scope
 
@@ -63,6 +64,7 @@ def settings_page(request):
                 "scope": scope, "scope_groups": groups,
                 "scope_form": ScopeForm(prefix=f"u{u.pk}", groups=all_groups,
                                         initial={"limit": bool(scope), "scope_groups": groups}),
+                "password_form": UserPasswordForm(u, prefix=f"p{u.pk}"),
             })
         context["users"] = rows
         context["user_form"] = UserCreateForm(groups=all_groups)
@@ -252,6 +254,17 @@ def user_update(request, pk):
             messages.success(request, _("„%(name)s”: %(scope)s.") % {"name": user.username, "scope": after})
         else:
             messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
+    elif action == "password":
+        if user == request.user:
+            messages.error(request, _("Własne hasło zmienisz na stronie „Moje konto”."))
+        else:
+            form = UserPasswordForm(user, request.POST, prefix=f"p{user.pk}")
+            if form.is_valid():
+                form.save()
+                audit(request, "zmiana hasła", "user", user)
+                messages.success(request, _("Ustawiono nowe hasło dla „%(name)s”.") % {"name": user.username})
+            else:
+                messages.error(request, "; ".join(e for errs in form.errors.values() for e in errs))
     elif action == "deactivate":
         user.is_active = False
         user.save(update_fields=["is_active"])

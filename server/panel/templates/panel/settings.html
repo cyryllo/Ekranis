@@ -112,7 +112,13 @@
 <form method="post" action="{% url 'panel:settings-user-update' row.u.pk %}" class="inline">{% csrf_token %}
 {% if row.admin %}<button class="btn xs" type="submit" name="action" value="operator">{% translate "Zmień na operatora" %}</button>{% else %}<button class="btn xs" type="submit" name="action" value="admin">{% translate "Zmień na administratora" %}</button>{% endif %}
 {% if row.u.is_active %}<button class="btn xs danger" type="submit" name="action" value="deactivate">{% translate "Zablokuj" %}</button>{% else %}<button class="btn xs" type="submit" name="action" value="activate">{% translate "Odblokuj" %}</button>{% endif %}
-</form>{% endif %}</td>
+</form>
+<details class="scope-edit"><summary>{% translate "Ustaw hasło" %}</summary>
+<form method="post" action="{% url 'panel:settings-user-update' row.u.pk %}" autocomplete="off">{% csrf_token %}<input type="hidden" name="action" value="password">
+{% for f in row.password_form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+<span class="hint">{% translate "Co najmniej 10 znaków. Przekaż hasło użytkownikowi; zmieni je sam na stronie „Moje konto”." %}</span>
+<button class="btn xs primary" type="submit">{% translate "Zapisz hasło" %}</button>
+</form></details>{% elif row.u == request.user %}<a class="btn xs" href="{% url 'panel:account' %}">{% translate "Zmień hasło" %}</a>{% endif %}</td>
 </tr>{% endfor %}
 </tbody></table></div>
 </section>

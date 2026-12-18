@@ -6,6 +6,7 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group as AuthGroup
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.password_validation import validate_password
 from django.utils.translation import gettext_lazy as _
 
@@ -271,6 +272,27 @@ class UserCreateForm(StyledMixin, ScopeFieldsForm):
         if self.cleaned_data["limit"]:
             set_scope(user, self.cleaned_data["scope_groups"])
         return user
+
+
+class AccountPasswordForm(StyledMixin, PasswordChangeForm):
+    """Zmiana własnego hasła (strona „Moje konto”): stare hasło i dwa razy nowe."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = _("Obecne hasło")
+        self.fields["new_password1"].label = _("Nowe hasło")
+        self.fields["new_password1"].help_text = _("Co najmniej 10 znaków.")
+        self.fields["new_password2"].label = _("Powtórz nowe hasło")
+
+
+class UserPasswordForm(StyledMixin, SetPasswordForm):
+    """Nowe hasło nadane przez administratora (np. gdy użytkownik zapomniał swojego)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = _("Nowe hasło")
+        self.fields["new_password1"].help_text = ""
+        self.fields["new_password2"].label = _("Powtórz nowe hasło")
 
 
 class DisplayProfileForm(StyledMixin, forms.ModelForm):

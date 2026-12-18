@@ -21,7 +21,7 @@ Enter the panel address in your browser (Edge, Chrome, Firefox). The sign-in pag
 
 ### Step 2. Enter your username and password
 
-Enter the username and password you received from your administrator and click **Sign in**.
+Enter the username and password you received from your administrator and click **Sign in**. To change your password after signing in, click your username in the bottom left corner (the **My account** page).
 
 > **Tip:** If your browser shows a certificate warning, ask your IT department to add your organization's certificate authority (the `ca.crt` file) to the trusted certificates. The warning does not mean a threat, only that the browser does not know the internal certificate yet.
 

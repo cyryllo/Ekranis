@@ -16,6 +16,29 @@ set -uo pipefail
 case "${EKRANIS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pl*) EKRANIS_LANG=pl ;; *) EKRANIS_LANG=en ;; esac
 export EKRANIS_LANG
 msg() { if [ "$EKRANIS_LANG" = pl ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
+usage() {
+    if [ "$EKRANIS_LANG" = pl ]; then cat <<'EOF'
+Wycofanie ekranu: wyrejestrowanie z serwera i odinstalowanie agenta Ekranis.
+
+  sudo ekranis-uninstall              # zgłasza serwerowi (ekran znika z panelu) i odinstalowuje
+  sudo ekranis-uninstall --offline    # bez zgłaszania (ekran już usunięty w panelu albo serwera nie ma)
+
+Usuwa: usługi ekranis-agent i ekranis-player, kod (/opt/ekranis-agent), klucz i ustawienia (/etc/ekranis,
+/etc/default/ekranis-agent), pobrane pliki (/var/lib/ekranis), wpis NFS z /etc/fstab, sudoers, ustawienia watchdoga.
+Zostają: mpv, nfs-common i reszta systemu. Język komunikatów: EKRANIS_LANG=pl albo en.
+EOF
+    else cat <<'EOF'
+Retires a screen: unregisters it from the server and uninstalls the Ekranis agent.
+
+  sudo ekranis-uninstall              # tells the server (the screen disappears from the panel) and uninstalls
+  sudo ekranis-uninstall --offline    # without telling the server (screen already removed in the panel, or no server)
+
+Removes: the ekranis-agent and ekranis-player services, the code (/opt/ekranis-agent), the key and settings (/etc/ekranis,
+/etc/default/ekranis-agent), downloaded files (/var/lib/ekranis), the NFS entry in /etc/fstab, sudoers, watchdog settings.
+Kept: mpv, nfs-common and the rest of the system. Message language: EKRANIS_LANG=pl or en.
+EOF
+    fi
+}
 
 OFFLINE=no
 FROM_AGENT=no
@@ -23,7 +46,7 @@ for arg in "$@"; do
     case "$arg" in
         --offline) OFFLINE=yes ;;
         --from-agent) FROM_AGENT=yes ;;
-        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+        -h|--help) usage; exit 0 ;;
         *) msg "Nieznana opcja: $arg" "Unknown option: $arg" >&2; exit 64 ;;
     esac
 done

@@ -5,8 +5,8 @@ priorytet.
 
 ## Panel
 
-- [ ] Angielski, resztki: polecenia `manage.py`, komunikaty kopii zapasowych z hosta (`deploy/host/backup.sh`),
-  `--help` w `install-screen.sh`/`uninstall.sh`, angielski zrzut `prezentacje-zmiana.png` (wymaga `--assets`).
+- [ ] Angielski zrzut `prezentacje-zmiana.png` do pomocy (`make_help_screenshots.py --lang en --assets <katalog ze
+  slajdami i prezentacja.mp4>`; dziś pomoc po angielsku pokazuje polski).
 - [ ] Pomoc, ciąg dalszy: podpowiedzi „?” przy trudniejszych polach (harmonogram, priorytety, prezentacje) prowadzące do właściwego rozdziału.
 - [ ] Ewentualnie „administrator oddziału”: ograniczenie do grup także dla urządzeń, grup i godzin pracy (dziś te części ma tylko pełny administrator).
 

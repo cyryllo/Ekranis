@@ -358,3 +358,46 @@ class PanelTests(TestCase):
         self.client.post(self.url("settings-user-update", self.admin.pk), {"action": "deactivate"})
         self.admin.refresh_from_db()
         self.assertTrue(self.admin.is_active)
+
+    def test_account_password_change(self):
+        self.client.force_login(self.operator)
+        page = self.client.get(self.url("account"))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "marketing")
+        self.assertContains(self.client.get(self.url("dashboard")), self.url("account"))  # link w ramce użytkownika
+        wrong = self.client.post(self.url("account"), {"old_password": "zle-haslo", "new_password1": "Nowe-Haslo-2026!",
+                                                       "new_password2": "Nowe-Haslo-2026!"})
+        self.assertEqual(wrong.status_code, 200)
+        self.operator.refresh_from_db()
+        self.assertTrue(self.operator.check_password("x-very-long-password"))
+        ok = self.client.post(self.url("account"), {"old_password": "x-very-long-password",
+                                                    "new_password1": "Nowe-Haslo-2026!",
+                                                    "new_password2": "Nowe-Haslo-2026!"})
+        self.assertRedirects(ok, self.url("account"))
+        self.operator.refresh_from_db()
+        self.assertTrue(self.operator.check_password("Nowe-Haslo-2026!"))
+        self.assertEqual(self.client.get(self.url("account")).status_code, 200)  # sesja przetrwała zmianę hasła
+        self.assertTrue(AuditLog.objects.filter(action="zmiana własnego hasła", username="marketing").exists())
+
+    def test_admin_sets_user_password(self):
+        url = self.url("settings-user-update", self.operator.pk)
+        self.client.post(url, {"action": "password", f"p{self.operator.pk}-new_password1": "Inne-Haslo-2026!",
+                               f"p{self.operator.pk}-new_password2": "Niezgodne-2026!"})
+        self.operator.refresh_from_db()
+        self.assertTrue(self.operator.check_password("x-very-long-password"))
+        self.client.post(url, {"action": "password", f"p{self.operator.pk}-new_password1": "Inne-Haslo-2026!",
+                               f"p{self.operator.pk}-new_password2": "Inne-Haslo-2026!"})
+        self.operator.refresh_from_db()
+        self.assertTrue(self.operator.check_password("Inne-Haslo-2026!"))
+        self.assertTrue(AuditLog.objects.filter(action="zmiana hasła", object_id=str(self.operator.pk)).exists())
+        # własne hasło tylko przez „Moje konto” (ze starym hasłem), operator nie ustawia cudzych haseł
+        self.client.post(self.url("settings-user-update", self.admin.pk),
+                         {"action": "password", f"p{self.admin.pk}-new_password1": "Inne-Haslo-2026!",
+                          f"p{self.admin.pk}-new_password2": "Inne-Haslo-2026!"})
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.check_password("x-very-long-password"))
+        self.client.force_login(self.operator)
+        denied = self.client.post(self.url("settings-user-update", self.admin.pk),
+                                  {"action": "password", f"p{self.admin.pk}-new_password1": "Inne-Haslo-2026!",
+                                   f"p{self.admin.pk}-new_password2": "Inne-Haslo-2026!"})
+        self.assertEqual(denied.status_code, 403)

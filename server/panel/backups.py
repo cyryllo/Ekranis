@@ -20,6 +20,8 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
+from panel.host_messages import translate as host_text
+
 DUMP_RE = re.compile(r"^ekranis-\d{8}-\d{4}(?:\d{2})?\.dump$")
 ACTIONS = {"backup", "restore", "delete", "configure_remote", "test_remote"}
 FILE_ACTIONS = {"restore", "delete"}
@@ -70,7 +72,9 @@ def overview():
     history = _read("history.json", [])
     for entry in history:
         entry["started_at"], entry["finished_at"] = _when(entry.get("started")), _when(entry.get("finished"))
-        entry["log_text"] = "\n".join(str(line) for line in entry.get("log") or [])
+        entry["message"] = host_text(entry.get("message"))
+        entry["log"] = [host_text(str(line)) for line in entry.get("log") or []]
+        entry["log_text"] = "\n".join(entry["log"])
     data = {"installed": state is not None, "state": state or {}, "running": status.get("running"),
             "pending": len(pending_requests()), "history": history[:15], "backups": [], "warnings": []}
     if not state:
@@ -89,8 +93,12 @@ def overview():
                                 % {"hours": int(STALE_AFTER.total_seconds() // 3600)})
     data["remote_cfg"] = state.get("remote") or {}
     data["remote_test"] = state.get("remote_test") or {}
+    if data["remote_test"].get("message"):
+        data["remote_test"]["message"] = host_text(data["remote_test"]["message"])
     data["remote_test_at"] = _when(data["remote_test"].get("time"))
     remote = state.get("remote_last") or {}
+    if remote.get("message"):
+        remote["message"] = host_text(remote["message"])
     data["remote_at"] = _when(remote.get("time"))
     if not state.get("remote_target"):
         data["warnings"].append(_("Kopie leżą tylko na tym serwerze. Na wypadek awarii dysku ustaw kopię poza "

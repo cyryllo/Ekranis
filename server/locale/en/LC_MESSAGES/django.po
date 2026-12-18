@@ -79,31 +79,31 @@ msgstr[1] "Command “%(command)s” queued for %(n)s devices."
 msgid "Urządzenia"
 msgstr "Devices"
 
-#: devices/display.py:18 panel/forms.py:20 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
+#: devices/display.py:18 panel/forms.py:21 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
 msgid "pn"
 msgstr "Mon"
 
-#: devices/display.py:18 panel/forms.py:20 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
+#: devices/display.py:18 panel/forms.py:21 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
 msgid "wt"
 msgstr "Tue"
 
-#: devices/display.py:18 panel/forms.py:20 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
+#: devices/display.py:18 panel/forms.py:21 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
 msgid "śr"
 msgstr "Wed"
 
-#: devices/display.py:18 panel/forms.py:20 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
+#: devices/display.py:18 panel/forms.py:21 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
 msgid "czw"
 msgstr "Thu"
 
-#: devices/display.py:18 panel/forms.py:20 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
+#: devices/display.py:18 panel/forms.py:21 panel/templatetags/panel_tags.py:12 panel/views/schedule.py:27
 msgid "pt"
 msgstr "Fri"
 
-#: devices/display.py:19 panel/forms.py:20 panel/templatetags/panel_tags.py:13 panel/views/schedule.py:28
+#: devices/display.py:19 panel/forms.py:21 panel/templatetags/panel_tags.py:13 panel/views/schedule.py:28
 msgid "sb"
 msgstr "Sat"
 
-#: devices/display.py:19 panel/forms.py:21 panel/templatetags/panel_tags.py:13 panel/views/schedule.py:28
+#: devices/display.py:19 panel/forms.py:22 panel/templatetags/panel_tags.py:13 panel/views/schedule.py:28
 msgid "nd"
 msgstr "Sun"
 
@@ -272,6 +272,57 @@ msgstr "Ambiguous group name; give the path, e.g. Building A / Reception"
 msgid "Nie ma takiej grupy"
 msgstr "No such group"
 
+#: devices/management/commands/enroll_file.py:14
+msgid "Tworzy jednorazowy token i zapisuje plik ekranis-enroll.json dla nowego urządzenia."
+msgstr "Creates a one-time token and writes the ekranis-enroll.json file for a new device."
+
+#: devices/management/commands/enroll_file.py:17
+msgid "Nazwa urządzenia, np. Recepcja-TV1"
+msgstr "Device name, e.g. Reception-TV1"
+
+#: devices/management/commands/enroll_file.py:18
+msgid "Nazwa grupy (musi istnieć)"
+msgstr "Group name (must exist)"
+
+#: devices/management/commands/enroll_file.py:19
+msgid "Ważność tokenu w dniach"
+msgstr "Token validity in days"
+
+#: devices/management/commands/enroll_file.py:20
+msgid "Plik wynikowy"
+msgstr "Output file"
+
+#: devices/management/commands/enroll_file.py:32
+#, python-format
+msgid "Zapisano %(file)s (ważny do %(until)s)"
+msgstr "Saved %(file)s (valid until %(until)s)"
+
+#: devices/management/commands/enroll_file.py:27
+msgid "Nie ma grupy %(name)r."
+msgstr "There is no group %(name)r."
+
+#: devices/management/commands/publish_agent_repo.py:10
+msgid "Odświeża repozytorium APT agenta (/apt/): dokłada paczki z obrazu serwera, indeks i podpis. Uruchamiane przy starcie kontenera app."
+msgstr "Refreshes the agent APT repository (/apt/): adds the packages from the server image, the index and the signature. Runs when the app container starts."
+
+#: devices/management/commands/publish_agent_repo.py:21
+msgid "brak paczek"
+msgstr "no packages"
+
+#: devices/management/commands/publish_agent_repo.py:14
+msgid "bez podpisu GPG (tylko do testów)"
+msgstr "without a GPG signature (for testing only)"
+
+#: devices/management/commands/publish_agent_repo.py:22
+#, python-format
+msgid "Repozytorium APT gotowe: %(packages)s"
+msgstr "APT repository ready: %(packages)s"
+
+#: devices/management/commands/publish_agent_repo.py:20
+#, python-format
+msgid "Repozytorium APT: %(error)s"
+msgstr "APT repository: %(error)s"
+
 #: devices/models.py:25 devices/models.py:67 library/models.py:17 library/models.py:67 library/models.py:136 playlists/models.py:13
 msgid "nazwa"
 msgstr "name"
@@ -380,7 +431,7 @@ msgstr "command"
 msgid "stan"
 msgstr "status"
 
-#: devices/models.py:208
+#: devices/models.py:208 panel/host_messages.py:37
 msgid "wysłano"
 msgstr "sent"
 
@@ -615,6 +666,102 @@ msgstr "%(step)s: exit code %(code)s. %(output)s"
 msgid "nieobsługiwany typ pliku"
 msgstr "unsupported file type"
 
+#: library/management/commands/import_media.py:15
+msgid "Importuje pliki z katalogu do biblioteki (np. skopiowany /home/admin/mp4 ze starego ekranu). Opcjonalnie tworzy z nich playlistę w tej samej kolejności i wpis harmonogramu na cały dzień."
+msgstr "Imports files from a directory into the library (e.g. /home/admin/mp4 copied from an old screen). Optionally creates a playlist from them in the same order and an all-day schedule entry."
+
+#: library/management/commands/import_media.py:20
+msgid "katalog"
+msgstr "directory"
+
+#: library/management/commands/import_media.py:20
+msgid "Katalog z plikami do importu"
+msgstr "Directory with the files to import"
+
+#: library/management/commands/import_media.py:21
+msgid "Folder w bibliotece"
+msgstr "Library folder"
+
+#: library/management/commands/import_media.py:23
+msgid "Utwórz playlistę o tej nazwie z zaimportowanych plików"
+msgstr "Create a playlist with this name from the imported files"
+
+#: library/management/commands/import_media.py:25
+msgid "Zaplanuj playlistę dla grupy (nazwa albo ścieżka „Budynek A / Recepcja”)"
+msgstr "Schedule the playlist for a group (a name or a path such as \"Building A / Reception\")"
+
+#: library/management/commands/import_media.py:27
+msgid "Zaplanuj playlistę dla urządzenia (nazwa)"
+msgstr "Schedule the playlist for a device (name)"
+
+#: library/management/commands/import_media.py:29
+msgid "Priorytet wpisu w harmonogramie"
+msgstr "Priority of the schedule entry"
+
+#: library/management/commands/import_media.py:36
+msgid "--group/--device wymagają --playlist"
+msgstr "--group/--device require --playlist"
+
+#: library/management/commands/import_media.py:34
+#, python-format
+msgid "Nie ma katalogu %(dir)s"
+msgstr "Directory %(dir)s does not exist"
+
+#: library/management/commands/import_media.py:49
+#, python-format
+msgid "Nowe: %(created)s, już w bibliotece: %(existing)s, pominięte: %(skipped)s"
+msgstr "New: %(created)s, already in the library: %(existing)s, skipped: %(skipped)s"
+
+#: library/management/commands/import_media.py:45
+msgid "Nie ma urządzenia %(name)r"
+msgstr "There is no device %(name)r"
+
+#: library/management/commands/import_media.py:52
+#, python-format
+msgid "pominięto %(name)s: %(reason)s"
+msgstr "skipped %(name)s: %(reason)s"
+
+#: library/management/commands/import_media.py:55
+#, python-format
+msgid "Playlista „%(name)s”, pozycji: %(count)s"
+msgstr "Playlist \"%(name)s\", items: %(count)s"
+
+#: library/management/commands/import_media.py:59
+#, python-format
+msgid "Zaplanowano na cały dzień dla: %(target)s"
+msgstr "Scheduled all day for: %(target)s"
+
+#: library/management/commands/make_thumbnails.py:11
+msgid "Tworzy brakujące miniatury materiałów (np. po aktualizacji albo odtworzeniu kopii)."
+msgstr "Creates missing media thumbnails (e.g. after an update or a backup restore)."
+
+#: library/management/commands/make_thumbnails.py:15
+msgid "Odtwórz także istniejące miniatury"
+msgstr "Also regenerate existing thumbnails"
+
+#: library/management/commands/make_thumbnails.py:27
+#, python-format
+msgid "Miniatury: utworzone %(made)s, nieudane %(failed)s, już były %(skipped)s."
+msgstr "Thumbnails: created %(made)s, failed %(failed)s, already present %(skipped)s."
+
+#: library/management/commands/prepare_renditions.py:12
+msgid "Zleca workerowi brakujące wersje filmów pod profile wyświetlania (np. po aktualizacji albo dodaniu profilu). Uruchamiane przy starcie kontenera app; samo zlecenie trwa chwilę."
+msgstr "Queues missing video versions for display profiles on the worker (e.g. after an update or adding a profile). Runs when the app container starts; queuing itself takes a moment."
+
+#: library/management/commands/prepare_renditions.py:17
+msgid "Spróbuj ponownie wersji z błędem i przerwanych (np. po restarcie workera)"
+msgstr "Retry failed and interrupted versions (e.g. after a worker restart)"
+
+#: library/management/commands/prepare_renditions.py:23
+#, python-format
+msgid "Usunięte wersje z błędem albo przerwane: %(count)s."
+msgstr "Removed failed or interrupted versions: %(count)s."
+
+#: library/management/commands/prepare_renditions.py:28
+#, python-format
+msgid "Profil %(name)s: filmów do zmniejszenia %(count)s."
+msgstr "Profile %(name)s: videos to downscale: %(count)s."
+
 #: library/models.py:18 library/models.py:76
 msgid "szerokość"
 msgstr "width"
@@ -627,7 +774,7 @@ msgstr "height"
 msgid "kodek wideo"
 msgstr "video codec"
 
-#: library/models.py:23 panel/templates/panel/settings.html:147
+#: library/models.py:23 panel/templates/panel/settings.html:153
 msgid "domyślny"
 msgstr "default"
 
@@ -982,6 +1129,15 @@ msgstr "If you can see it, the configuration works."
 msgid "To jest testowa wiadomość wysłana z ustawień poczty panelu %(product)s."
 msgstr "This is a test message sent from the mail settings of the %(product)s panel."
 
+#: notifications/management/commands/check_alerts.py:10
+msgid "Jednorazowo ocenia ekrany, aktualizuje alerty i wysyła zaległe maile (w produkcji robi to Celery beat co minutę)."
+msgstr "Checks the screens once, updates alerts and sends pending e-mails (in production Celery beat does this every minute)."
+
+#: notifications/management/commands/check_alerts.py:15
+#, python-format
+msgid "Otwarte: %(opened)s, zamknięte: %(closed)s, wysłane maile: %(mails)s"
+msgstr "Opened: %(opened)s, closed: %(closed)s, e-mails sent: %(mails)s"
+
 #: notifications/models.py:33
 msgid "host SMTP"
 msgstr "SMTP host"
@@ -1094,11 +1250,11 @@ msgstr "(sending disabled)"
 msgid "Brak dostępu"
 msgstr "No access"
 
-#: panel/access.py:31 panel/forms.py:246 panel/templates/panel/settings.html:135
+#: panel/access.py:31 panel/forms.py:247 panel/templates/panel/settings.html:141
 msgid "Administrator"
 msgstr "Administrator"
 
-#: panel/access.py:33 panel/forms.py:246 panel/templates/panel/settings.html:136
+#: panel/access.py:33 panel/forms.py:247 panel/templates/panel/settings.html:142
 msgid "Operator treści"
 msgstr "Content operator"
 
@@ -1110,11 +1266,11 @@ msgstr "You do not have access to the panel."
 msgid "Ta część panelu jest tylko dla administratorów."
 msgstr "This part of the panel is for administrators only."
 
-#: panel/audit.py:14 panel/forms.py:165 panel/templates/panel/alerts.html:24 panel/templates/panel/alerts.html:28 panel/templates/panel/alerts.html:37 panel/templates/panel/alerts.html:70 panel/templates/panel/devices.html:46 panel/templates/panel/groups.html:85
+#: panel/audit.py:14 panel/forms.py:166 panel/templates/panel/alerts.html:24 panel/templates/panel/alerts.html:28 panel/templates/panel/alerts.html:37 panel/templates/panel/alerts.html:70 panel/templates/panel/devices.html:46 panel/templates/panel/groups.html:85
 msgid "Urządzenie"
 msgstr "Device"
 
-#: panel/audit.py:15 panel/forms.py:78 panel/forms.py:158 panel/templates/panel/devices.html:29 panel/templates/panel/devices.html:46 panel/templates/panel/enroll_bulk.html:23
+#: panel/audit.py:15 panel/forms.py:79 panel/forms.py:159 panel/templates/panel/devices.html:29 panel/templates/panel/devices.html:46 panel/templates/panel/enroll_bulk.html:23
 msgid "Grupa"
 msgstr "Group"
 
@@ -1130,7 +1286,7 @@ msgstr "Media item"
 msgid "Prezentacja"
 msgstr "Presentation"
 
-#: panel/audit.py:19 panel/forms.py:165 panel/templates/panel/device_detail.html:40 panel/templates/panel/device_detail.html:128 panel/templates/panel/groups.html:52 panel/templates/panel/schedule.html:57
+#: panel/audit.py:19 panel/forms.py:166 panel/templates/panel/device_detail.html:40 panel/templates/panel/device_detail.html:128 panel/templates/panel/groups.html:52 panel/templates/panel/schedule.html:57
 msgid "Playlista"
 msgstr "Playlist"
 
@@ -1138,11 +1294,11 @@ msgstr "Playlist"
 msgid "Harmonogram"
 msgstr "Schedule"
 
-#: panel/audit.py:21 panel/forms.py:358 panel/forms.py:369
+#: panel/audit.py:21 panel/forms.py:380 panel/forms.py:391
 msgid "Użytkownik"
 msgstr "User"
 
-#: panel/audit.py:22 panel/forms.py:99
+#: panel/audit.py:22 panel/forms.py:100
 msgid "Profil wyświetlania"
 msgstr "Display profile"
 
@@ -1279,464 +1435,765 @@ msgid "zmiana godzin pracy"
 msgstr "display hours changed"
 
 #: panel/audit.py:62
+msgid "zmiana hasła"
+msgstr "password change"
+
+#: panel/audit.py:63
+msgid "zmiana własnego hasła"
+msgstr "own password change"
+
+#: panel/audit.py:64
 msgid "zmiana kolejności"
 msgstr "order changed"
 
-#: panel/audit.py:63
+#: panel/audit.py:65
 msgid "zmiana kopii poza serwerem"
 msgstr "off-server backup changed"
 
-#: panel/audit.py:64
+#: panel/audit.py:66
 msgid "zmiana roli"
 msgstr "role changed"
 
-#: panel/audit.py:65
+#: panel/audit.py:67
 msgid "zmiana ustawień"
 msgstr "settings changed"
 
-#: panel/audit.py:66
+#: panel/audit.py:68
 msgid "zmiana ustawień poczty"
 msgstr "email settings changed"
 
-#: panel/audit.py:67
+#: panel/audit.py:69
 msgid "zmiana wpisu"
 msgstr "entry changed"
 
-#: panel/audit.py:68
+#: panel/audit.py:70
 msgid "zmiana zakresu ekranów"
 msgstr "screen scope changed"
 
-#: panel/audit.py:74
+#: panel/audit.py:76
 #, python-format
 msgid "wyciszenie alertów: %(hours)s h"
 msgstr "alerts muted: %(hours)s h"
 
-#: panel/audit.py:75
+#: panel/audit.py:77
 #, python-format
 msgid "polecenie: %(command)s"
 msgstr "command: %(command)s"
 
-#: panel/audit.py:99
+#: panel/audit.py:101
 #, python-format
 msgid "zmienione: %(fields)s"
 msgstr "changed: %(fields)s"
 
-#: panel/backups.py:53
+#: panel/backups.py:55
 msgid "automatyczna"
 msgstr "automatic"
 
-#: panel/backups.py:55
+#: panel/backups.py:57
 msgid "ręczna"
 msgstr "manual"
 
-#: panel/backups.py:57
+#: panel/backups.py:59
 #, python-format
 msgid "przed odtworzeniem %(file)s"
 msgstr "before restoring %(file)s"
 
-#: panel/backups.py:85
+#: panel/backups.py:89
 msgid "Nie ma jeszcze żadnej kopii zapasowej."
 msgstr "There are no backups yet."
 
-#: panel/backups.py:96
+#: panel/backups.py:104
 msgid "Kopie leżą tylko na tym serwerze. Na wypadek awarii dysku ustaw kopię poza serwerem (NAS) poniżej."
 msgstr "Backups are stored only on this server. In case of a disk failure, set up an off-server backup (NAS) below."
 
-#: panel/backups.py:116
+#: panel/backups.py:124
 msgid "Nieznana operacja."
 msgstr "Unknown operation."
 
-#: panel/backups.py:118
+#: panel/backups.py:126
 msgid "Nieprawidłowa nazwa kopii."
 msgstr "Invalid backup name."
 
-#: panel/backups.py:120
+#: panel/backups.py:128
 msgid "Nie ma takiej kopii."
 msgstr "No such backup."
 
-#: panel/backups.py:122
+#: panel/backups.py:130
 msgid "Trwa inna operacja na kopiach. Poczekaj, aż się skończy."
 msgstr "Another backup operation is in progress. Wait until it finishes."
 
-#: panel/backups.py:87
+#: panel/backups.py:91
 #, python-format
 msgid "Ostatnia kopia ma ponad %(hours)s godziny. Sprawdź usługę ekranis-backup na serwerze."
 msgstr "The last backup is more than %(hours)s hours old. Check the ekranis-backup service on the server."
 
-#: panel/backups.py:99
+#: panel/backups.py:107
 #, python-format
 msgid "Ostatnia wysyłka kopii poza serwer nie udała się: %(error)s."
 msgstr "The last off-server backup upload failed: %(error)s."
 
-#: panel/backups.py:102
+#: panel/backups.py:110
 msgid "Kopia poza serwerem nie była wysyłana od ponad 36 godzin."
 msgstr "The off-server backup has not been uploaded for more than 36 hours."
 
-#: panel/context_processors.py:55
+#: panel/context_processors.py:56
 msgid "Zaznaczone: {n}"
 msgstr "Selected: {n}"
 
-#: panel/context_processors.py:56 panel/templates/panel/enroll_bulk.html:21 panel/templates/panel/media.html:83 panel/templates/panel/media_edit.html:12
+#: panel/context_processors.py:57 panel/templates/panel/enroll_bulk.html:21 panel/templates/panel/media.html:83 panel/templates/panel/media_edit.html:12
 msgid "Podgląd"
 msgstr "Preview"
 
-#: panel/context_processors.py:57
+#: panel/context_processors.py:58
 msgid "Odświeżanie co {min} min · {time}"
 msgstr "Refreshing every {min} min · {time}"
 
-#: panel/context_processors.py:58
+#: panel/context_processors.py:59
 msgid "Odświeżanie wyłączone"
 msgstr "Auto-refresh off"
 
-#: panel/context_processors.py:59
+#: panel/context_processors.py:60
 msgid "wyłącz"
 msgstr "turn off"
 
-#: panel/context_processors.py:60
+#: panel/context_processors.py:61
 msgid "włącz"
 msgstr "turn on"
 
-#: panel/context_processors.py:61
+#: panel/context_processors.py:62
 msgid "Sesja wygasła: odśwież stronę"
 msgstr "Session expired: reload the page"
 
-#: panel/forms.py:57
+#: panel/forms.py:282
+msgid "Obecne hasło"
+msgstr "Current password"
+
+#: panel/forms.py:283 panel/forms.py:293
+msgid "Nowe hasło"
+msgstr "New password"
+
+#: panel/forms.py:284 panel/templates/panel/settings.html:130
+msgid "Co najmniej 10 znaków."
+msgstr "At least 10 characters."
+
+#: panel/forms.py:285 panel/forms.py:295
+msgid "Powtórz nowe hasło"
+msgstr "Repeat the new password"
+
+#: panel/forms.py:58
 msgid "gg:mm"
 msgstr "hh:mm"
 
-#: panel/forms.py:76
+#: panel/forms.py:77
 msgid "Nazwa urządzenia"
 msgstr "Device name"
 
-#: panel/forms.py:77
+#: panel/forms.py:78
 msgid "Tak ekran będzie widoczny w panelu."
 msgstr "This is how the screen will appear in the panel."
 
-#: panel/forms.py:79 panel/templates/panel/enroll_bulk.html:25
+#: panel/forms.py:80 panel/templates/panel/enroll_bulk.html:25
 msgid "(bez grupy)"
 msgstr "(no group)"
 
-#: panel/forms.py:79
+#: panel/forms.py:80
 msgid "Ekran od razu dostanie treści tej grupy."
 msgstr "The screen will immediately get this group's content."
 
-#: panel/forms.py:80
+#: panel/forms.py:81
 msgid "Ważność pliku"
 msgstr "File validity"
 
-#: panel/forms.py:82 panel/forms.py:93 panel/templates/panel/device_detail.html:95 panel/templates/panel/enroll.html:19
+#: panel/forms.py:83 panel/forms.py:94 panel/templates/panel/device_detail.html:95 panel/templates/panel/enroll.html:19
 msgid "Obrót obrazu"
 msgstr "Rotation"
 
-#: panel/forms.py:87
+#: panel/forms.py:88
 msgid "Plik CSV"
 msgstr "CSV file"
 
-#: panel/forms.py:91 panel/forms.py:223 panel/forms.py:156 panel/templates/panel/base.html:26 panel/templates/panel/device_detail.html:136 panel/templates/panel/groups.html:2 panel/templates/panel/groups.html:5 panel/templates/panel/groups.html:14 panel/templates/panel/schedule.html:16
+#: panel/forms.py:92 panel/forms.py:224 panel/forms.py:157 panel/templates/panel/base.html:26 panel/templates/panel/device_detail.html:136 panel/templates/panel/groups.html:2 panel/templates/panel/groups.html:5 panel/templates/panel/groups.html:14 panel/templates/panel/schedule.html:16
 msgid "Grupy"
 msgstr "Groups"
 
-#: panel/forms.py:99 panel/forms.py:115 panel/forms.py:140 panel/forms.py:150 panel/forms.py:280 panel/templates/panel/_enroll_status.html:4 panel/templates/panel/enroll_bulk.html:23 panel/templates/panel/groups.html:23 panel/templates/panel/playlists.html:22 panel/templates/panel/settings.html:146
+#: panel/forms.py:100 panel/forms.py:116 panel/forms.py:141 panel/forms.py:151 panel/forms.py:302 panel/templates/panel/_enroll_status.html:4 panel/templates/panel/enroll_bulk.html:23 panel/templates/panel/groups.html:23 panel/templates/panel/playlists.html:22 panel/templates/panel/settings.html:152
 msgid "Nazwa"
 msgstr "Name"
 
-#: panel/forms.py:105
+#: panel/forms.py:106
 msgid "Oryginalne pliki"
 msgstr "Original files"
 
-#: panel/forms.py:109
+#: panel/forms.py:110
 msgid "Grupa nadrzędna"
 msgstr "Parent group"
 
-#: panel/forms.py:110 panel/templates/panel/groups.html:24
+#: panel/forms.py:111 panel/templates/panel/groups.html:24
 msgid "(najwyższy poziom)"
 msgstr "(top level)"
 
-#: panel/forms.py:125 panel/templates/panel/_enroll_header.html:2 panel/templates/panel/dashboard.html:27 panel/templates/panel/devices.html:6 panel/templates/panel/groups.html:5 panel/templates/panel/settings.html:96
+#: panel/forms.py:126 panel/templates/panel/_enroll_header.html:2 panel/templates/panel/account.html:10 panel/templates/panel/dashboard.html:27 panel/templates/panel/devices.html:6 panel/templates/panel/groups.html:5 panel/templates/panel/settings.html:96
 msgid "Ekrany"
 msgstr "Screens"
 
-#: panel/forms.py:140 panel/templates/panel/media.html:31
+#: panel/forms.py:141 panel/templates/panel/media.html:31
 msgid "Folder"
 msgstr "Folder"
 
-#: panel/forms.py:140
+#: panel/forms.py:141
 msgid "Tagi"
 msgstr "Tags"
 
-#: panel/forms.py:140
+#: panel/forms.py:141
 msgid "Ważne od"
 msgstr "Valid from"
 
-#: panel/forms.py:141
+#: panel/forms.py:142
 msgid "Ważne do"
 msgstr "Valid until"
 
-#: panel/forms.py:150 panel/templates/panel/alerts.html:37
+#: panel/forms.py:151 panel/templates/panel/alerts.html:37
 msgid "Opis"
 msgstr "Description"
 
-#: panel/forms.py:155 panel/templates/panel/schedule.html:58
+#: panel/forms.py:156 panel/templates/panel/schedule.html:58
 msgid "Dla"
 msgstr "For"
 
-#: panel/forms.py:159 panel/forms.py:407 panel/templates/panel/_hours_form.html:6 panel/templates/panel/device_detail.html:40 panel/templates/panel/groups.html:52 panel/templates/panel/groups.html:68 panel/templates/panel/schedule.html:59
+#: panel/forms.py:160 panel/forms.py:429 panel/templates/panel/_hours_form.html:6 panel/templates/panel/device_detail.html:40 panel/templates/panel/groups.html:52 panel/templates/panel/groups.html:68 panel/templates/panel/schedule.html:59
 msgid "Dni"
 msgstr "Days"
 
-#: panel/forms.py:165
+#: panel/forms.py:166
 msgid "Od godziny"
 msgstr "From (time)"
 
-#: panel/forms.py:166
+#: panel/forms.py:167
 msgid "Do godziny"
 msgstr "To (time)"
 
-#: panel/forms.py:166
+#: panel/forms.py:167
 msgid "Od dnia"
 msgstr "From (date)"
 
-#: panel/forms.py:166
+#: panel/forms.py:167
 msgid "Do dnia"
 msgstr "To (date)"
 
-#: panel/forms.py:167 panel/templates/panel/device_detail.html:40 panel/templates/panel/groups.html:52 panel/templates/panel/schedule.html:62
+#: panel/forms.py:168 panel/templates/panel/device_detail.html:40 panel/templates/panel/groups.html:52 panel/templates/panel/schedule.html:62
 msgid "Priorytet"
 msgstr "Priority"
 
-#: panel/forms.py:167 panel/templates/panel/settings.html:54
+#: panel/forms.py:168 panel/templates/panel/settings.html:54
 msgid "Aktywny"
 msgstr "Active"
 
-#: panel/forms.py:221
+#: panel/forms.py:222
 msgid "Ogranicz do grup"
 msgstr "Limit to groups"
 
-#: panel/forms.py:222
+#: panel/forms.py:223
 msgid "Widzi i zmienia tylko ekrany wybranych grup (razem z podgrupami)."
 msgstr "Sees and changes only screens of the selected groups (including subgroups)."
 
-#: panel/forms.py:243 panel/templates/panel/login.html:19 panel/templates/panel/settings.html:96
+#: panel/forms.py:244 panel/templates/panel/login.html:19 panel/templates/panel/settings.html:96
 msgid "Login"
 msgstr "Username"
 
-#: panel/forms.py:244 panel/forms.py:359 panel/templates/panel/login.html:20
+#: panel/forms.py:245 panel/forms.py:381 panel/templates/panel/login.html:20
 msgid "Hasło"
 msgstr "Password"
 
-#: panel/forms.py:245 panel/templates/panel/settings.html:96
+#: panel/forms.py:246 panel/templates/panel/account.html:9 panel/templates/panel/settings.html:96
 msgid "Rola"
 msgstr "Role"
 
-#: panel/forms.py:280
+#: panel/forms.py:302
 msgid "Szerokość"
 msgstr "Width"
 
-#: panel/forms.py:280
+#: panel/forms.py:302
 msgid "Wysokość"
 msgstr "Height"
 
-#: panel/forms.py:280 panel/templates/panel/settings.html:146
+#: panel/forms.py:302 panel/templates/panel/settings.html:152
 msgid "Kodek"
 msgstr "Codec"
 
-#: panel/forms.py:294
+#: panel/forms.py:316
 msgid "Hasło SMTP"
 msgstr "SMTP password"
 
-#: panel/forms.py:296
+#: panel/forms.py:318
 msgid "Pozostaw puste, aby nie zmieniać."
 msgstr "Leave blank to keep the current one."
 
-#: panel/forms.py:335
+#: panel/forms.py:357
 msgid "Adres testowy"
 msgstr "Test address"
 
-#: panel/forms.py:344
+#: panel/forms.py:366
 msgid "Wyłączona"
 msgstr "Off"
 
-#: panel/forms.py:344
+#: panel/forms.py:366
 msgid "Udział SMB (Windows, NAS)"
 msgstr "SMB share (Windows, NAS)"
 
-#: panel/forms.py:344 panel/templates/panel/_backup_status.html:46
+#: panel/forms.py:366 panel/templates/panel/_backup_status.html:46
 msgid "rsync przez SSH"
 msgstr "rsync over SSH"
 
-#: panel/forms.py:348 panel/templates/panel/_backup_status.html:65 panel/templates/panel/alerts.html:37 panel/templates/panel/media.html:40 panel/templates/panel/media_edit.html:34
+#: panel/forms.py:370 panel/templates/panel/_backup_status.html:65 panel/templates/panel/alerts.html:37 panel/templates/panel/media.html:40 panel/templates/panel/media_edit.html:34
 msgid "Rodzaj"
 msgstr "Type"
 
-#: panel/forms.py:350
+#: panel/forms.py:372
 msgid "Udział"
 msgstr "Share"
 
-#: panel/forms.py:352
+#: panel/forms.py:374
 msgid "np. //nas.firma.local/kopie albo //192.168.50.20/kopie"
 msgstr "e.g. //nas.company.local/backups or //192.168.50.20/backups"
 
-#: panel/forms.py:354
+#: panel/forms.py:376
 msgid "Folder w udziale"
 msgstr "Folder in the share"
 
-#: panel/forms.py:356
+#: panel/forms.py:378
 msgid "opcjonalnie, np. ekranis"
 msgstr "optional, e.g. ekranis"
 
-#: panel/forms.py:361
+#: panel/forms.py:383
 msgid "Pozostaw puste, aby nie zmieniać zapisanego."
 msgstr "Leave blank to keep the saved one."
 
-#: panel/forms.py:362
+#: panel/forms.py:384
 msgid "Domena"
 msgstr "Domain"
 
-#: panel/forms.py:363
+#: panel/forms.py:385
 msgid "opcjonalnie, dla kont domenowych"
 msgstr "optional, for domain accounts"
 
-#: panel/forms.py:364
+#: panel/forms.py:386
 msgid "Port"
 msgstr "Port"
 
-#: panel/forms.py:365
+#: panel/forms.py:387
 msgid "Wersja SMB"
 msgstr "SMB version"
 
-#: panel/forms.py:366
+#: panel/forms.py:388
 msgid "Serwer (NAS)"
 msgstr "Server (NAS)"
 
-#: panel/forms.py:367
+#: panel/forms.py:389
 msgid "nazwa albo adres IP"
 msgstr "host name or IP address"
 
-#: panel/forms.py:368
+#: panel/forms.py:390
 msgid "Port SSH"
 msgstr "SSH port"
 
-#: panel/forms.py:370
+#: panel/forms.py:392
 msgid "Katalog na NAS"
 msgstr "Directory on the NAS"
 
-#: panel/forms.py:372
+#: panel/forms.py:394
 msgid "np. /volume1/ekranis"
 msgstr "e.g. /volume1/ekranis"
 
-#: panel/forms.py:409 panel/templates/panel/device_detail.html:61 panel/templates/panel/groups.html:68
+#: panel/forms.py:431 panel/templates/panel/device_detail.html:61 panel/templates/panel/groups.html:68
 msgid "Włącz o"
 msgstr "On at"
 
-#: panel/forms.py:411 panel/templates/panel/device_detail.html:61 panel/templates/panel/groups.html:68
+#: panel/forms.py:433 panel/templates/panel/device_detail.html:61 panel/templates/panel/groups.html:68
 msgid "Wygaś o"
 msgstr "Off at"
 
-#: panel/forms.py:412 panel/templates/panel/schedule_form.html:20
+#: panel/forms.py:434 panel/templates/panel/schedule_form.html:20
 msgid "Może być po północy, np. 22:00–06:00."
 msgstr "Can go past midnight, e.g. 22:00–06:00."
 
-#: panel/forms.py:104
+#: panel/forms.py:105
 #, python-format
 msgid "Domyślny (%(name)s)"
 msgstr "Default (%(name)s)"
 
-#: panel/forms.py:120
+#: panel/forms.py:121
 msgid "Grupa nie może być swoim własnym przodkiem."
 msgstr "A group cannot be its own ancestor."
 
-#: panel/forms.py:201
+#: panel/forms.py:202
 msgid "Wybierz co najmniej jeden dzień."
 msgstr "Select at least one day."
 
-#: panel/forms.py:203
+#: panel/forms.py:204
 msgid "Podaj obie godziny albo żadnej (cały dzień)."
 msgstr "Enter both times or neither (all day)."
 
-#: panel/forms.py:205
+#: panel/forms.py:206
 msgid "Data końcowa jest wcześniejsza niż początkowa."
 msgstr "The end date is earlier than the start date."
 
-#: panel/forms.py:234
+#: panel/forms.py:235
 msgid "Wybierz co najmniej jedną grupę albo wyłącz ograniczenie."
 msgstr "Select at least one group or turn off the limit."
 
-#: panel/forms.py:252 panel/views/settings_view.py:245
+#: panel/forms.py:253 panel/views/settings_view.py:247
 msgid "Administrator zawsze widzi wszystkie ekrany; ograniczenie dotyczy operatorów."
 msgstr "An administrator always sees all screens; the limit applies to operators."
 
-#: panel/forms.py:258
+#: panel/forms.py:259
 msgid "Taki login już istnieje."
 msgstr "This username already exists."
 
-#: panel/forms.py:353
+#: panel/forms.py:375
 msgid "Format: //serwer/udział (bez spacji)."
 msgstr "Format: //server/share (no spaces)."
 
-#: panel/forms.py:357
+#: panel/forms.py:379
 msgid "Litery, cyfry, . _ - oraz / między folderami."
 msgstr "Letters, digits, . _ - and / between folders."
 
-#: panel/forms.py:373
+#: panel/forms.py:395
 msgid "Ścieżka od /, bez spacji i bez .."
 msgstr "A path starting with /, without spaces and without .."
 
-#: panel/forms.py:384
+#: panel/forms.py:406
 msgid "Hasło nie może zawierać znaków nowej linii."
 msgstr "The password cannot contain line breaks."
 
-#: panel/forms.py:394
+#: panel/forms.py:416
 msgid "Podaj hasło do udziału."
 msgstr "Enter the share password."
 
-#: panel/forms.py:417
+#: panel/forms.py:439
 msgid "Godzina włączenia i wygaszenia nie mogą być takie same."
 msgstr "The turn-on and turn-off times cannot be the same."
 
-#: panel/forms.py:81
+#: panel/forms.py:82
 msgid "7 dni"
 msgstr "7 days"
 
-#: panel/forms.py:81
+#: panel/forms.py:82
 msgid "1 dzień"
 msgstr "1 day"
 
-#: panel/forms.py:81
+#: panel/forms.py:82
 msgid "30 dni"
 msgstr "30 days"
 
-#: panel/forms.py:156
+#: panel/forms.py:157
 msgid "Jednego urządzenia"
 msgstr "A single device"
 
-#: panel/forms.py:194
+#: panel/forms.py:195
 msgid "Wybierz grupę."
 msgstr "Select a group."
 
-#: panel/forms.py:198
+#: panel/forms.py:199
 msgid "Wybierz urządzenie."
 msgstr "Select a device."
 
-#: panel/forms.py:289
+#: panel/forms.py:311
 msgid "Podaj wartość od 240 do 7680 pikseli."
 msgstr "Enter a value from 240 to 7680 pixels."
 
-#: panel/forms.py:322
+#: panel/forms.py:344
 #, python-format
 msgid "Niepoprawne adresy: %(addresses)s"
 msgstr "Invalid addresses: %(addresses)s"
 
-#: panel/forms.py:392
+#: panel/forms.py:414
 msgid "To pole jest wymagane dla wybranego rodzaju."
 msgstr "This field is required for the selected type."
 
-#: panel/forms.py:303
+#: panel/forms.py:325
 msgid "it@firma.pl"
 msgstr "it@example.com"
 
 #: panel/help_topics.py:96 panel/templates/panel/help_index.html:29
 msgid "dział IT"
 msgstr "the IT department"
+
+#: panel/host_messages.py:18
+msgid "nieznana akcja"
+msgstr "unknown action"
+
+#: panel/host_messages.py:19
+msgid "połączenie OK"
+msgstr "connection OK"
+
+#: panel/host_messages.py:20
+msgid "test nieudany"
+msgstr "test failed"
+
+#: panel/host_messages.py:21
+msgid "kopia nieudana"
+msgstr "backup failed"
+
+#: panel/host_messages.py:22
+msgid "nieprawidłowa nazwa kopii"
+msgstr "invalid backup name"
+
+#: panel/host_messages.py:23
+msgid "to jedyna kopia; nie usuwam"
+msgstr "this is the only backup; not deleting"
+
+#: panel/host_messages.py:24
+msgid "nie udała się kopia bezpieczeństwa; nie odtwarzam"
+msgstr "the safety backup failed; not restoring"
+
+#: panel/host_messages.py:25
+msgid "kopia poza serwerem wyłączona"
+msgstr "off-server backup disabled"
+
+#: panel/host_messages.py:26
+msgid "port musi być liczbą"
+msgstr "the port must be a number"
+
+#: panel/host_messages.py:27
+msgid "port poza zakresem 1–65535"
+msgstr "port outside the range 1–65535"
+
+#: panel/host_messages.py:28
+msgid "nie udało się wygenerować klucza SSH"
+msgstr "could not generate the SSH key"
+
+#: panel/host_messages.py:29
+msgid "brak konfiguracji"
+msgstr "no configuration"
+
+#: panel/host_messages.py:30
+msgid "nieznany rodzaj kopii poza serwerem"
+msgstr "unknown off-server backup type"
+
+#: panel/host_messages.py:31
+msgid "nieprawidłowe hasło"
+msgstr "invalid password"
+
+#: panel/host_messages.py:32
+msgid "podaj hasło do udziału"
+msgstr "enter the share password"
+
+#: panel/host_messages.py:33
+msgid "UWAGA: kopia lokalna jest, wysyłka poza serwer nieudana"
+msgstr "WARNING: the local backup exists, sending it off the server failed"
+
+#: panel/host_messages.py:35
+msgid "kopia poza serwerem jest wyłączona"
+msgstr "off-server backup is disabled"
+
+#: panel/host_messages.py:36
+msgid "połączenie OK, zapis działa"
+msgstr "connection OK, writing works"
+
+#: panel/host_messages.py:38 panel/templates/panel/_backup_status.html:15 panel/templates/panel/_backup_status.html:34 panel/templates/panel/settings.html:16
+msgid "wyłączona"
+msgstr "disabled"
+
+#: panel/host_messages.py:39
+msgid "brak pliku z danymi logowania do udziału"
+msgstr "missing share credentials file"
+
+#: panel/host_messages.py:40
+msgid "brak pakietu cifs-utils na serwerze"
+msgstr "the cifs-utils package is missing on the server"
+
+#: panel/host_messages.py:41
+msgid "brak prawa zapisu w udziale"
+msgstr "no write permission on the share"
+
+#: panel/host_messages.py:42
+msgid "zapis pliku próbnego nieudany (prawa do katalogu?)"
+msgstr "writing the test file failed (directory permissions?)"
+
+#: panel/host_messages.py:43
+msgid "zapis pliku próbnego nieudany (prawa do udziału?)"
+msgstr "writing the test file failed (share permissions?)"
+
+#: panel/host_messages.py:44
+msgid "== Konfiguracja (.env, certyfikaty, CA, klucz repozytorium APT)"
+msgstr "== Configuration (.env, certificates, CA, APT repository key)"
+
+#: panel/host_messages.py:45
+msgid "== Media"
+msgstr "== Media"
+
+#: panel/host_messages.py:46
+msgid "== Oryginały prezentacji"
+msgstr "== Original presentations"
+
+#: panel/host_messages.py:47
+msgid "UWAGA: kopia lokalna jest, ale wysyłka poza serwer się nie udała."
+msgstr "WARNING: the local backup exists, but sending it off the server failed."
+
+#: panel/host_messages.py:49
+msgid "Obecna zawartość bazy zostanie zastąpiona."
+msgstr "The current content of the database will be replaced."
+
+#: panel/host_messages.py:50
+msgid "== Zatrzymuję aplikację"
+msgstr "== Stopping the application"
+
+#: panel/host_messages.py:51
+msgid "== Odtwarzam"
+msgstr "== Restoring"
+
+#: panel/host_messages.py:52
+msgid "== Uruchamiam aplikację (migracje wykonają się przy starcie)"
+msgstr "== Starting the application (migrations run at start)"
+
+#: panel/host_messages.py:53
+msgid "== Gotowe. Sprawdź panel i: docker compose logs --tail 50 app"
+msgstr "== Done. Check the panel and: docker compose logs --tail 50 app"
+
+#: panel/host_messages.py:58
+#, python-format
+msgid "utworzono %(name)s"
+msgstr "created %(name)s"
+
+#: panel/host_messages.py:59
+#, python-format
+msgid "brak kopii %(name)s"
+msgstr "no backup %(name)s"
+
+#: panel/host_messages.py:60
+#, python-format
+msgid "usunięto %(name)s"
+msgstr "deleted %(name)s"
+
+#: panel/host_messages.py:62
+#, python-format
+msgid "odtworzenie %(name)s nieudane (kopia bezpieczeństwa: %(safety)s)"
+msgstr "restoring %(name)s failed (safety backup: %(safety)s)"
+
+#: panel/host_messages.py:64
+#, python-format
+msgid "odtworzono %(name)s (kopia bezpieczeństwa: %(safety)s)"
+msgstr "restored %(name)s (safety backup: %(safety)s)"
+
+#: panel/host_messages.py:65
+#, python-format
+msgid "błąd: %(error)s"
+msgstr "error: %(error)s"
+
+#: panel/host_messages.py:66
+#, python-format
+msgid "BŁĄD: %(error)s"
+msgstr "ERROR: %(error)s"
+
+#: panel/host_messages.py:67
+#, python-format
+msgid "zapisano udział %(share)s"
+msgstr "saved share %(share)s"
+
+#: panel/host_messages.py:68
+#, python-format
+msgid "zapisano %(target)s"
+msgstr "saved %(target)s"
+
+#: panel/host_messages.py:69
+#, python-format
+msgid "nieprawidłowa wartość pola %(field)s"
+msgstr "invalid value of field %(field)s"
+
+#: panel/host_messages.py:70
+#, python-format
+msgid "wygenerowano klucz %(key)s"
+msgstr "generated key %(key)s"
+
+#: panel/host_messages.py:72
+#, python-format
+msgid "nie udało się zamontować %(share)s: %(error)s"
+msgstr "could not mount %(share)s: %(error)s"
+
+#: panel/host_messages.py:73
+#, python-format
+msgid "brak klucza SSH %(key)s"
+msgstr "missing SSH key %(key)s"
+
+#: panel/host_messages.py:75
+#, python-format
+msgid "połączenie SSH z %(target)s nieudane: %(error)s"
+msgstr "SSH connection to %(target)s failed: %(error)s"
+
+#: panel/host_messages.py:77
+#, python-format
+msgid "zasób %(path)s nie jest zamontowany (NAS odłączony?)"
+msgstr "%(path)s is not mounted (NAS disconnected?)"
+
+#: panel/host_messages.py:78
+#, python-format
+msgid "nieznany tryb %(mode)s"
+msgstr "unknown mode %(mode)s"
+
+#: panel/host_messages.py:79
+#, python-format
+msgid "rsync zakończył się błędem (kod %(code)s)"
+msgstr "rsync failed (code %(code)s)"
+
+#: panel/host_messages.py:80
+#, python-format
+msgid "== Baza danych (%(db)s)"
+msgstr "== Database (%(db)s)"
+
+#: panel/host_messages.py:81
+#, python-format
+msgid "%(count)s plików, %(size)s"
+msgstr "%(count)s files, %(size)s"
+
+#: panel/host_messages.py:83
+#, python-format
+msgid "brak katalogu %(dir)s (nie wgrywano prezentacji)"
+msgstr "no directory %(dir)s (no presentations uploaded)"
+
+#: panel/host_messages.py:84
+#, python-format
+msgid "== Sprzątanie starszych niż %(days)s dni"
+msgstr "== Removing backups older than %(days)s days"
+
+#: panel/host_messages.py:85
+#, python-format
+msgid "== Kopia poza serwerem (%(mode)s)"
+msgstr "== Off-server backup (%(mode)s)"
+
+#: panel/host_messages.py:86
+#, python-format
+msgid "== Kopia zakończona: %(stamp)s"
+msgstr "== Backup finished: %(stamp)s"
+
+#: panel/host_messages.py:87
+#, python-format
+msgid "Odtworzę bazę '%(db)s' z pliku: %(file)s"
+msgstr "Restoring database '%(db)s' from file: %(file)s"
+
+#: panel/management/commands/seed_demo.py:109
+msgid "Wypełnia bazę przykładowymi danymi do obejrzenia panelu (tylko osobna baza demo)."
+msgstr "Fills the database with sample data for a look at the panel (separate demo database only)."
+
+#: panel/management/commands/seed_demo.py:113
+msgid "język danych demo (en: także konto admin z angielskim panelem)"
+msgstr "language of the demo data (en: also an admin account with the English panel)"
+
+#: panel/management/commands/seed_demo.py:117
+msgid "Tylko w trybie deweloperskim (EKRANIS_DEBUG=1)."
+msgstr "Development mode only (EKRANIS_DEBUG=1)."
+
+#: panel/management/commands/seed_demo.py:119
+msgid "Baza nie jest pusta. Użyj osobnej bazy demo."
+msgstr "The database is not empty. Use a separate demo database."
+
+#: panel/management/commands/seed_demo.py:127
+msgid "Dane demo gotowe. Logowanie: admin / admin-dev-12345 (administrator), marketing / marketing-dev-12345 (operator treści)."
+msgstr "Demo data ready. Log in: admin / admin-dev-12345 (administrator), marketing / marketing-dev-12345 (content operator)."
+
+#: panel/management/commands/seed_demo.py:122
+#, python-format
+msgid "Uwaga: język serwera to %(server)s, a dane demo w %(demo)s (ustaw EKRANIS_LANGUAGE=%(demo)s)."
+msgstr "Note: the server language is %(server)s and the demo data is in %(demo)s (set EKRANIS_LANGUAGE=%(demo)s)."
 
 #: panel/models.py:17 panel/models.py:40 panel/models.py:55
 msgid "użytkownik"
@@ -1838,6 +2295,10 @@ msgstr "yesterday %(time)s"
 #, python-format
 msgid "%(hours)s h %(minutes)s min temu"
 msgstr "%(hours)s h %(minutes)s min ago"
+
+#: panel/views/account.py:22
+msgid "Hasło zostało zmienione."
+msgstr "Your password has been changed."
 
 #: panel/views/alerts.py:25
 msgid "Urządzenie offline"
@@ -2295,128 +2756,137 @@ msgstr "This entry may not play: during part of these hours, %(others)s applies 
 msgid "Ten wpis przykrywa %(others)s: ten sam priorytet %(priority)s, a przy remisie wygrywa wpis dodany wcześniej. Zmień priorytet któregoś z nich, jeśli ma grać tamten."
 msgstr "This entry overrides %(others)s: same priority %(priority)s, and on a tie the entry added earlier wins. Change the priority of one of them if the other one should play."
 
-#: panel/views/settings_view.py:28 panel/templates/panel/settings.html:15
+#: panel/views/settings_view.py:29 panel/templates/panel/settings.html:15
 msgid "Powiadomienia e-mail"
 msgstr "Email notifications"
 
-#: panel/views/settings_view.py:28
+#: panel/views/settings_view.py:29
 msgid "Bezpieczeństwo"
 msgstr "Security"
 
-#: panel/views/settings_view.py:29
+#: panel/views/settings_view.py:30
 msgid "Dystrybucja plików"
 msgstr "File distribution"
 
-#: panel/views/settings_view.py:29
+#: panel/views/settings_view.py:30
 msgid "Użytkownicy i role"
 msgstr "Users and roles"
 
-#: panel/views/settings_view.py:30 panel/templates/panel/settings.html:142
+#: panel/views/settings_view.py:31 panel/templates/panel/settings.html:148
 msgid "Profile wyświetlania"
 msgstr "Display profiles"
 
-#: panel/views/settings_view.py:30 panel/templates/panel/_backup_status.html:4 panel/templates/panel/_backup_status.html:9
+#: panel/views/settings_view.py:31 panel/templates/panel/_backup_status.html:4 panel/templates/panel/_backup_status.html:9
 msgid "Kopie zapasowe"
 msgstr "Backups"
 
-#: panel/views/settings_view.py:36
+#: panel/views/settings_view.py:37
 msgid "PRZYWRÓĆ"
 msgstr "RESTORE"
 
-#: panel/views/settings_view.py:105
+#: panel/views/settings_view.py:107
 msgid "Zapisano ustawienia NAS. Sprawdź połączenie przyciskiem obok."
 msgstr "NAS settings saved. Test the connection with the button next to it."
 
-#: panel/views/settings_view.py:117
+#: panel/views/settings_view.py:119
 msgid "Sprawdzam połączenie z NAS. Wynik pojawi się poniżej."
 msgstr "Testing the NAS connection. The result will appear below."
 
-#: panel/views/settings_view.py:142
+#: panel/views/settings_view.py:144
 msgid "Zlecono kopię zapasową. Postęp widać poniżej."
 msgstr "Backup requested. Progress is shown below."
 
-#: panel/views/settings_view.py:187
+#: panel/views/settings_view.py:189
 msgid "Zapisano ustawienia poczty."
 msgstr "Email settings saved."
 
-#: panel/views/settings_view.py:198
+#: panel/views/settings_view.py:200
 msgid "Podaj poprawny adres testowy."
 msgstr "Enter a valid test address."
 
-#: panel/views/settings_view.py:232
+#: panel/views/settings_view.py:234
 msgid "Nie możesz odebrać uprawnień ani zablokować własnego konta."
 msgstr "You cannot remove permissions from or block your own account."
 
-#: panel/views/settings_view.py:313
+#: panel/views/settings_view.py:326
 #, python-format
 msgid "Profil „%(name)s” jest teraz domyślny dla ekranów bez wybranego profilu."
 msgstr "Profile “%(name)s” is now the default for screens without a selected profile."
 
-#: panel/views/settings_view.py:325
+#: panel/views/settings_view.py:338
 #, python-format
 msgid "Ponawiam przygotowanie filmów dla profilu „%(name)s”."
 msgstr "Retrying video preparation for profile “%(name)s”."
 
-#: panel/views/settings_view.py:334
+#: panel/views/settings_view.py:347
 msgid "Nie można usunąć profilu domyślnego. Najpierw ustaw jako domyślny inny profil."
 msgstr "The default profile cannot be deleted. Set another profile as default first."
 
-#: panel/views/settings_view.py:339
+#: panel/views/settings_view.py:352
 #, python-format
 msgid "Usunięto profil „%(name)s”. Ekrany z tym profilem przechodzą na profil domyślny."
 msgstr "Profile “%(name)s” deleted. Screens with this profile switch to the default profile."
 
-#: panel/views/settings_view.py:151
+#: panel/views/settings_view.py:153
 #, python-format
 msgid "Aby przywrócić kopię, wpisz słowo %(word)s."
 msgstr "To restore a backup, type the word %(word)s."
 
-#: panel/views/settings_view.py:160
+#: panel/views/settings_view.py:162
 #, python-format
 msgid "Zlecono przywrócenie %(name)s. Najpierw powstanie kopia bieżącej bazy. Panel będzie niedostępny przez ok. pół minuty, potem zaloguj się ponownie."
 msgstr "Restore of %(name)s requested. The current database will be backed up first. The panel will be unavailable for about half a minute; then sign in again."
 
-#: panel/views/settings_view.py:176
+#: panel/views/settings_view.py:178
 #, python-format
 msgid "Zlecono usunięcie %(name)s."
 msgstr "Deletion of %(name)s requested."
 
-#: panel/views/settings_view.py:220
+#: panel/views/settings_view.py:222
 #, python-format
 msgid "Dodano użytkownika „%(name)s”."
 msgstr "User “%(name)s” added."
 
-#: panel/views/settings_view.py:299
+#: panel/views/settings_view.py:312
 #, python-format
 msgid "Dodano profil „%(name)s”. Filmy większe niż %(width)s×%(height)s serwer zmniejszy w tle; do tego czasu ekrany z tym profilem grają oryginały."
 msgstr "Profile “%(name)s” added. The server will downscale videos larger than %(width)s×%(height)s in the background; until then, screens with this profile play the originals."
 
-#: panel/views/settings_view.py:207
+#: panel/views/settings_view.py:209
 #, python-format
 msgid "Wysłano testową wiadomość na %(address)s."
 msgstr "Test message sent to %(address)s."
 
-#: panel/views/settings_view.py:241
+#: panel/views/settings_view.py:243
 #, python-format
 msgid "Zmieniono rolę „%(name)s”."
 msgstr "Role of “%(name)s” changed."
 
-#: panel/views/settings_view.py:205
+#: panel/views/settings_view.py:207
 #, python-format
 msgid "Wysyłka nie powiodła się: %(error)s"
 msgstr "Sending failed: %(error)s"
 
 #: panel/views/settings_view.py:259
-#, python-format
-msgid "Zablokowano konto „%(name)s”."
-msgstr "Account “%(name)s” blocked."
+msgid "Własne hasło zmienisz na stronie „Moje konto”."
+msgstr "Change your own password on the \"My account\" page."
 
-#: panel/views/settings_view.py:252
+#: panel/views/settings_view.py:254
 #, python-format
 msgid "„%(name)s”: %(scope)s."
 msgstr "“%(name)s”: %(scope)s."
 
-#: panel/views/settings_view.py:264
+#: panel/views/settings_view.py:272
+#, python-format
+msgid "Zablokowano konto „%(name)s”."
+msgstr "Account “%(name)s” blocked."
+
+#: panel/views/settings_view.py:265
+#, python-format
+msgid "Ustawiono nowe hasło dla „%(name)s”."
+msgstr "New password set for \"%(name)s\"."
+
+#: panel/views/settings_view.py:277
 #, python-format
 msgid "Odblokowano konto „%(name)s”."
 msgstr "Account “%(name)s” unblocked."
@@ -2481,10 +2951,6 @@ msgstr "last upload %(when)s:"
 #: panel/templates/panel/_backup_status.html:15 panel/templates/panel/_backup_status.html:36
 msgid "jeszcze nie wysyłano"
 msgstr "not uploaded yet"
-
-#: panel/templates/panel/_backup_status.html:15 panel/templates/panel/_backup_status.html:34 panel/templates/panel/settings.html:16
-msgid "wyłączona"
-msgstr "disabled"
 
 #: panel/templates/panel/_backup_status.html:16
 msgid "Miejsce"
@@ -2622,7 +3088,7 @@ msgstr "Restore"
 msgid "Usunąć kopię %(file)s?"
 msgstr "Delete backup %(file)s?"
 
-#: panel/templates/panel/_backup_status.html:72 panel/templates/panel/device_detail.html:64 panel/templates/panel/groups.html:39 panel/templates/panel/groups.html:71 panel/templates/panel/media.html:56 panel/templates/panel/schedule.html:68 panel/templates/panel/settings.html:151
+#: panel/templates/panel/_backup_status.html:72 panel/templates/panel/device_detail.html:64 panel/templates/panel/groups.html:39 panel/templates/panel/groups.html:71 panel/templates/panel/media.html:56 panel/templates/panel/schedule.html:68 panel/templates/panel/settings.html:157
 msgid "Usuń"
 msgstr "Delete"
 
@@ -2881,6 +3347,35 @@ msgstr "Add to playlist: %(name)s"
 #, python-format
 msgid "Brak gotowych materiałów. <a href=\"%(url)s\">Wgraj pliki</a>"
 msgstr "No ready items. <a href=\"%(url)s\">Upload files</a>"
+
+#: panel/templates/panel/account.html:2 panel/templates/panel/account.html:4
+msgid "Moje konto"
+msgstr "My account"
+
+#: panel/templates/panel/account.html:4
+msgid "Konto"
+msgstr "Account"
+
+#: panel/templates/panel/account.html:10
+#, python-format
+msgid "tylko grupy: %(groups)s"
+msgstr "only groups: %(groups)s"
+
+#: panel/templates/panel/account.html:11 panel/templates/panel/settings.html:96
+msgid "Ostatnie logowanie"
+msgstr "Last login"
+
+#: panel/templates/panel/account.html:14
+msgid "Zmiana hasła"
+msgstr "Change password"
+
+#: panel/templates/panel/account.html:20 panel/templates/panel/settings.html:121
+msgid "Zmień hasło"
+msgstr "Change password"
+
+#: panel/templates/panel/account.html:23
+msgid "Hasła innych użytkowników ustawisz w Ustawieniach, w sekcji „Użytkownicy i role”."
+msgstr "Set other users' passwords in Settings, in the \"Users and roles\" section."
 
 #: panel/templates/panel/alerts.html:3 panel/templates/panel/alerts.html:5
 msgid "Alerty i zdarzenia"
@@ -3177,6 +3672,10 @@ msgstr "SYSTEM"
 #: panel/templates/panel/base.html:42 panel/templates/panel/help_index.html:2 panel/templates/panel/help_index.html:5 panel/templates/panel/help_topic.html:2 panel/templates/panel/help_topic.html:5
 msgid "Pomoc"
 msgstr "Help"
+
+#: panel/templates/panel/base.html:44
+msgid "Moje konto: zmiana hasła"
+msgstr "My account: change password"
 
 #: panel/templates/panel/base.html:44
 msgid "Widzisz tylko ekrany tych grup"
@@ -4326,7 +4825,7 @@ msgstr "Back"
 msgid "Rozmiar"
 msgstr "Size"
 
-#: panel/templates/panel/media_edit.html:37 panel/templates/panel/settings.html:146
+#: panel/templates/panel/media_edit.html:37 panel/templates/panel/settings.html:152
 msgid "Rozdzielczość"
 msgstr "Resolution"
 
@@ -4921,10 +5420,6 @@ msgstr "These values are set in the <span class=\"mono\">deploy/.env</span> file
 msgid "Użytkownicy"
 msgstr "Users"
 
-#: panel/templates/panel/settings.html:96
-msgid "Ostatnie logowanie"
-msgstr "Last login"
-
 #: panel/templates/panel/settings.html:99
 msgid "(Ty)"
 msgstr "(you)"
@@ -4965,97 +5460,105 @@ msgstr "Change to administrator"
 msgid "Odblokuj"
 msgstr "Unblock"
 
+#: panel/templates/panel/settings.html:116
+msgid "Ustaw hasło"
+msgstr "Set password"
+
+#: panel/templates/panel/settings.html:119
+msgid "Co najmniej 10 znaków. Przekaż hasło użytkownikowi; zmieni je sam na stronie „Moje konto”."
+msgstr "At least 10 characters. Give the password to the user; they can change it on the \"My account\" page."
+
 #: panel/templates/panel/settings.html:120
+msgid "Zapisz hasło"
+msgstr "Save password"
+
+#: panel/templates/panel/settings.html:126
 msgid "Nowy użytkownik"
 msgstr "New user"
 
-#: panel/templates/panel/settings.html:124
-msgid "Co najmniej 10 znaków."
-msgstr "At least 10 characters."
-
-#: panel/templates/panel/settings.html:127
+#: panel/templates/panel/settings.html:133
 msgid "(tylko operator treści)"
 msgstr "(content operator only)"
 
-#: panel/templates/panel/settings.html:128
+#: panel/templates/panel/settings.html:134
 msgid "Bez tej opcji użytkownik ma dostęp do wszystkich ekranów."
 msgstr "Without this option the user has access to all screens."
 
-#: panel/templates/panel/settings.html:129
+#: panel/templates/panel/settings.html:135
 msgid "Nie ma jeszcze grup ekranów."
 msgstr "There are no screen groups yet."
 
-#: panel/templates/panel/settings.html:130
+#: panel/templates/panel/settings.html:136
 msgid "Dodaj użytkownika"
 msgstr "Add user"
 
-#: panel/templates/panel/settings.html:134
+#: panel/templates/panel/settings.html:140
 msgid "Role"
 msgstr "Roles"
 
-#: panel/templates/panel/settings.html:135
+#: panel/templates/panel/settings.html:141
 msgid "urządzenia, grupy, alerty, ustawienia, użytkownicy oraz wszystko, co operator"
 msgstr "devices, groups, alerts, settings, users, and everything an operator can do"
 
-#: panel/templates/panel/settings.html:136
+#: panel/templates/panel/settings.html:142
 msgid "pulpit, biblioteka mediów, playlisty i harmonogram; bez dostępu do urządzeń i ustawień"
 msgstr "dashboard, media library, playlists, and schedule; no access to devices or settings"
 
-#: panel/templates/panel/settings.html:137
+#: panel/templates/panel/settings.html:143
 msgid "Operator ograniczony do grup"
 msgstr "Operator limited to groups"
 
-#: panel/templates/panel/settings.html:137
+#: panel/templates/panel/settings.html:143
 msgid "widzi tylko ekrany swoich grup (z podgrupami) i tylko dla nich planuje; zmienia playlisty i materiały grające wyłącznie na jego ekranach, pozostałe może oglądać i używać"
 msgstr "sees only the screens of their groups (including subgroups) and schedules only for them; can change playlists and media items that play only on their screens, and can view and use the others"
 
-#: panel/templates/panel/settings.html:143
+#: panel/templates/panel/settings.html:149
 msgid "Profil to największa rozdzielczość filmu dla ekranu. Filmy większe od profilu serwer zmniejsza w tle (po wgraniu albo po dodaniu profilu), mniejsze ekran dostaje w oryginale. Orientacja nie ma znaczenia: 1920×1080 obejmuje też film pionowy 1080×1920. Ekrany bez wybranego profilu używają domyślnego; profil konkretnego ekranu zmienisz na jego stronie, w zakładce Ustawienia."
 msgstr "A profile is the largest video resolution for a screen. The server downscales videos larger than the profile in the background (after upload or after a profile is added); smaller ones are sent to the screen as originals. Orientation does not matter: 1920×1080 also covers a 1080×1920 portrait video. Screens without a selected profile use the default one; you can change a specific screen's profile on its page, in the Settings tab."
 
-#: panel/templates/panel/settings.html:146
+#: panel/templates/panel/settings.html:152
 msgid "Ekranów"
 msgstr "Screens"
 
-#: panel/templates/panel/settings.html:146
+#: panel/templates/panel/settings.html:152
 msgid "Zmniejszone filmy"
 msgstr "Downscaled videos"
 
-#: panel/templates/panel/settings.html:148
+#: panel/templates/panel/settings.html:154
 #, python-format
 msgid "w przygotowaniu: %(n)s"
 msgstr "in progress: %(n)s"
 
-#: panel/templates/panel/settings.html:148
+#: panel/templates/panel/settings.html:154
 #, python-format
 msgid "błędy: %(n)s"
 msgstr "errors: %(n)s"
 
-#: panel/templates/panel/settings.html:149
+#: panel/templates/panel/settings.html:155
 msgid "Ponów"
 msgstr "Retry"
 
-#: panel/templates/panel/settings.html:150
+#: panel/templates/panel/settings.html:156
 msgid "Ustaw jako domyślny"
 msgstr "Set as default"
 
-#: panel/templates/panel/settings.html:151
+#: panel/templates/panel/settings.html:157
 #, python-format
 msgid "Usunąć profil %(name)s? Ekrany z tym profilem przejdą na domyślny."
 msgstr "Delete profile %(name)s? Screens with this profile will switch to the default one."
 
-#: panel/templates/panel/settings.html:153
+#: panel/templates/panel/settings.html:159
 msgid "Brak profili: ekrany dostają oryginalne pliki."
 msgstr "No profiles: screens get the original files."
 
-#: panel/templates/panel/settings.html:156
+#: panel/templates/panel/settings.html:162
 msgid "Nowy profil"
 msgstr "New profile"
 
-#: panel/templates/panel/settings.html:157
+#: panel/templates/panel/settings.html:163
 msgid "Np. „4K” 3840×2160 dla ekranu, który płynnie odtwarza większe filmy. Raspberry Pi 5 dekoduje filmy programowo, więc dla Pi zostaw 1080p. H.264 jest lżejszy do odtworzenia, HEVC daje mniejsze pliki, ale koduje się dłużej."
 msgstr "E.g. “4K” 3840×2160 for a screen that plays larger videos smoothly. Raspberry Pi 5 decodes video in software, so keep 1080p for the Pi. H.264 is lighter to play back; HEVC gives smaller files but takes longer to encode."
 
-#: panel/templates/panel/settings.html:160
+#: panel/templates/panel/settings.html:166
 msgid "Dodaj profil"
 msgstr "Add profile"

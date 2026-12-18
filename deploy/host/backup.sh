@@ -40,6 +40,15 @@ REMOTE_SMB_SUBDIR=""
 REMOTE_SMB_CRED=/root/.ekranis-nas.cred
 [ -f /etc/default/ekranis-backup ] && . /etc/default/ekranis-backup
 [ -f /etc/default/ekranis-backup-remote ] && . /etc/default/ekranis-backup-remote
+# Komunikaty w terminalu po polsku albo po angielsku: EKRANIS_LANG (pl/en), a gdy pusta: EKRANIS_LANGUAGE z deploy/.env,
+# potem LC_ALL, LC_MESSAGES, LANG (pl* → polski). Pliki dla panelu (.remote-*.json) zawsze po polsku: panel tłumaczy
+# je na język osoby, która czyta (server/panel/host_messages.py).
+if [ -z "${EKRANIS_LANG:-}" ] && [ -f "$DEPLOY_DIR/.env" ]; then
+    EKRANIS_LANG="$(sed -n 's/^EKRANIS_LANGUAGE=//p' "$DEPLOY_DIR/.env" | tail -n 1 | tr -d "\"' \r")"
+fi
+case "${EKRANIS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pl*) EKRANIS_LANG=pl ;; *) EKRANIS_LANG=en ;; esac
+msg() { if [ "$EKRANIS_LANG" = pl ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
+fail() { REASON="$1"; REASON_EN="$2"; }  # przyczyna błędu: po polsku dla panelu, po angielsku do terminala
 # Zgodność wstecz: samo REMOTE_TARGET (bez REMOTE_MODE) = ścieżka albo user@host:/ścieżka
 if [ -z "$REMOTE_MODE" ]; then
     if [ -z "$REMOTE_TARGET" ]; then REMOTE_MODE=off
@@ -55,28 +64,29 @@ ssh_cmd() {
     echo "ssh -i $REMOTE_SSH_KEY -p $REMOTE_SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
 }
 
-# Przygotowuje cel wysyłki: ustawia DEST (dla rsync) i RSYNC_SHELL; zwraca błąd z opisem w REASON.
+# Przygotowuje cel wysyłki: ustawia DEST (dla rsync) i RSYNC_SHELL; zwraca błąd z opisem w REASON (i REASON_EN).
 prepare_remote() {
-    REASON=""; DEST=""; RSYNC_SHELL=""
+    REASON=""; REASON_EN=""; DEST=""; RSYNC_SHELL=""
     case "$REMOTE_MODE" in
         smb)
-            [ -f "$REMOTE_SMB_CRED" ] || { REASON="brak pliku z danymi logowania do udziału"; return 1; }
-            command -v mount.cifs >/dev/null || { REASON="brak pakietu cifs-utils na serwerze"; return 1; }
+            [ -f "$REMOTE_SMB_CRED" ] || { fail "brak pliku z danymi logowania do udziału" "missing share credentials file"; return 1; }
+            command -v mount.cifs >/dev/null || { fail "brak pakietu cifs-utils na serwerze" "the cifs-utils package is missing on the server"; return 1; }
             SMB_MOUNT="$(mktemp -d /run/ekranis-nas.XXXXXX)"
             local err
             if ! err="$(mount -t cifs "$REMOTE_SMB_SHARE" "$SMB_MOUNT" \
                     -o "credentials=$REMOTE_SMB_CRED,vers=$REMOTE_SMB_VERS,port=$REMOTE_SMB_PORT,uid=0,gid=0,file_mode=0600,dir_mode=0700,noperm" 2>&1)"; then
-                REASON="nie udało się zamontować $REMOTE_SMB_SHARE: ${err:0:200}"; rmdir "$SMB_MOUNT"; SMB_MOUNT=""; return 1
+                fail "nie udało się zamontować $REMOTE_SMB_SHARE: ${err:0:200}" "could not mount $REMOTE_SMB_SHARE: ${err:0:200}"; rmdir "$SMB_MOUNT"; SMB_MOUNT=""; return 1
             fi
             DEST="$SMB_MOUNT${REMOTE_SMB_SUBDIR:+/$REMOTE_SMB_SUBDIR}"
-            mkdir -p "$DEST" || { REASON="brak prawa zapisu w udziale"; return 1; }
+            mkdir -p "$DEST" || { fail "brak prawa zapisu w udziale" "no write permission on the share"; return 1; }
             ;;
         ssh)
-            [ -f "$REMOTE_SSH_KEY" ] || { REASON="brak klucza SSH $REMOTE_SSH_KEY"; return 1; }
+            [ -f "$REMOTE_SSH_KEY" ] || { fail "brak klucza SSH $REMOTE_SSH_KEY" "missing SSH key $REMOTE_SSH_KEY"; return 1; }
             RSYNC_SHELL="$(ssh_cmd)"
             local err
             if ! err="$($RSYNC_SHELL "$REMOTE_SSH_USER@$REMOTE_SSH_HOST" "mkdir -p '$REMOTE_SSH_PATH'" 2>&1)"; then
-                REASON="połączenie SSH z $REMOTE_SSH_USER@$REMOTE_SSH_HOST:$REMOTE_SSH_PORT nieudane: ${err:0:200}"; return 1
+                fail "połączenie SSH z $REMOTE_SSH_USER@$REMOTE_SSH_HOST:$REMOTE_SSH_PORT nieudane: ${err:0:200}" \
+                     "SSH connection to $REMOTE_SSH_USER@$REMOTE_SSH_HOST:$REMOTE_SSH_PORT failed: ${err:0:200}"; return 1
             fi
             DEST="$REMOTE_SSH_USER@$REMOTE_SSH_HOST:$REMOTE_SSH_PATH"
             ;;
@@ -87,14 +97,14 @@ prepare_remote() {
             mount_point="$(findmnt -n -o TARGET -T "$REMOTE_TARGET" 2>/dev/null || true)"
             if [ -z "$mount_point" ] || [ "$mount_point" = "/" ] \
                || [ "$mount_point" = "$(findmnt -n -o TARGET -T "$BACKUP_DIR")" ]; then
-                REASON="zasób $REMOTE_TARGET nie jest zamontowany (NAS odłączony?)"; return 1
+                fail "zasób $REMOTE_TARGET nie jest zamontowany (NAS odłączony?)" "$REMOTE_TARGET is not mounted (NAS disconnected?)"; return 1
             fi
             DEST="$REMOTE_TARGET"
             ;;
         legacy-ssh)
             RSYNC_SHELL="$(ssh_cmd)"; DEST="$REMOTE_TARGET"
             ;;
-        *) REASON="nieznany tryb $REMOTE_MODE"; return 1 ;;
+        *) fail "nieznany tryb $REMOTE_MODE" "unknown mode $REMOTE_MODE"; return 1 ;;
     esac
 }
 
@@ -109,7 +119,7 @@ write_remote_status() {  # wynik dla panelu (ekranis-backup-control --refresh); 
 }
 
 if [ "${1:-}" = "--test-remote" ]; then
-    [ "$REMOTE_MODE" = "off" ] && { write_remote_status false "kopia poza serwerem jest wyłączona" test; echo "wyłączona"; exit 1; }
+    [ "$REMOTE_MODE" = "off" ] && { write_remote_status false "kopia poza serwerem jest wyłączona" test; msg "wyłączona" "disabled"; exit 1; }
     if prepare_remote; then
         probe=".ekranis-test-$$"
         if [ "$REMOTE_MODE" = ssh ] || [ "$REMOTE_MODE" = legacy-ssh ]; then
@@ -117,16 +127,16 @@ if [ "${1:-}" = "--test-remote" ]; then
             if rsync -e "$RSYNC_SHELL" "$tmp" "$DEST/$probe" && $RSYNC_SHELL "${DEST%%:*}" "rm -f '${DEST#*:}/$probe'"; then
                 rm -f "$tmp"; write_remote_status true "połączenie OK, zapis działa" test; echo "OK"; exit 0
             fi
-            rm -f "$tmp"; REASON="zapis pliku próbnego nieudany (prawa do katalogu?)"
+            rm -f "$tmp"; fail "zapis pliku próbnego nieudany (prawa do katalogu?)" "writing the test file failed (directory permissions?)"
         else
             if echo "ekranis $(date)" > "$DEST/$probe" && rm -f "$DEST/$probe"; then
                 write_remote_status true "połączenie OK, zapis działa" test; echo "OK"; exit 0
             fi
-            REASON="zapis pliku próbnego nieudany (prawa do udziału?)"
+            fail "zapis pliku próbnego nieudany (prawa do udziału?)" "writing the test file failed (share permissions?)"
         fi
     fi
     write_remote_status false "$REASON" test
-    echo "BŁĄD: $REASON" >&2
+    echo "$(msg "BŁĄD" "ERROR"): $(msg "$REASON" "$REASON_EN")" >&2
     exit 1
 fi
 
@@ -141,32 +151,34 @@ cd "$DEPLOY_DIR"
 PG_USER="$(env_value POSTGRES_USER)"; PG_USER="${PG_USER:-ekranis}"
 PG_DB="$(env_value POSTGRES_DB)"; PG_DB="${PG_DB:-ekranis}"
 
-echo "== Baza danych ($PG_DB)"
+msg "== Baza danych ($PG_DB)" "== Database ($PG_DB)"
 DUMP="$BACKUP_DIR/db/ekranis-$STAMP.dump"
 docker compose exec -T db pg_dump -U "$PG_USER" -d "$PG_DB" -Fc > "$DUMP.part"
 docker compose exec -T db pg_restore --list < "$DUMP.part" > /dev/null   # kopia musi dać się odczytać
 mv "$DUMP.part" "$DUMP"
 echo "   $DUMP ($(du -h "$DUMP" | cut -f1))"
 
-echo "== Konfiguracja (.env, certyfikaty, CA, klucz repozytorium APT)"
+msg "== Konfiguracja (.env, certyfikaty, CA, klucz repozytorium APT)" "== Configuration (.env, certificates, CA, APT repository key)"
 items=()
 for item in .env certs ca apt-key extra-ca extra-fonts; do [ -e "$DEPLOY_DIR/$item" ] && items+=("$item"); done
 tar czf "$BACKUP_DIR/config/config-$STAMP.tar.gz" -C "$DEPLOY_DIR" "${items[@]}"
 echo "   $BACKUP_DIR/config/config-$STAMP.tar.gz"
 
-echo "== Media"
+msg "== Media" "== Media"
 rsync -a "$MEDIA_DIR/" "$BACKUP_DIR/media/"
-echo "   $(find "$BACKUP_DIR/media" -type f | wc -l) plików, $(du -sh "$BACKUP_DIR/media" | cut -f1)"
+count="$(find "$BACKUP_DIR/media" -type f | wc -l)"; size="$(du -sh "$BACKUP_DIR/media" | cut -f1)"
+msg "   $count plików, $size" "   $count files, $size"
 
-echo "== Oryginały prezentacji"
+msg "== Oryginały prezentacji" "== Original presentations"
 if [ -d "$DOCS_DIR" ]; then
     rsync -a "$DOCS_DIR/" "$BACKUP_DIR/documents/"
-    echo "   $(find "$BACKUP_DIR/documents" -type f | wc -l) plików, $(du -sh "$BACKUP_DIR/documents" | cut -f1)"
+    count="$(find "$BACKUP_DIR/documents" -type f | wc -l)"; size="$(du -sh "$BACKUP_DIR/documents" | cut -f1)"
+    msg "   $count plików, $size" "   $count files, $size"
 else
-    echo "   brak katalogu $DOCS_DIR (nie wgrywano prezentacji)"
+    msg "   brak katalogu $DOCS_DIR (nie wgrywano prezentacji)" "   no directory $DOCS_DIR (no presentations uploaded)"
 fi
 
-echo "== Sprzątanie starszych niż $KEEP_DAYS dni"
+msg "== Sprzątanie starszych niż $KEEP_DAYS dni" "== Removing backups older than $KEEP_DAYS days"
 find "$BACKUP_DIR/db" -name 'ekranis-*.dump' -mtime +"$KEEP_DAYS" -print -delete
 find "$BACKUP_DIR/db" -name 'ekranis-*.dump.meta.json' -mtime +"$KEEP_DAYS" -delete
 find "$BACKUP_DIR/config" -name 'config-*.tar.gz' -mtime +"$KEEP_DAYS" -print -delete
@@ -174,19 +186,19 @@ find "$BACKUP_DIR/db" -name '*.part' -mtime +1 -delete
 
 REMOTE_FAILED=0
 if [ "$REMOTE_MODE" != "off" ]; then
-    echo "== Kopia poza serwerem ($REMOTE_MODE)"
+    msg "== Kopia poza serwerem ($REMOTE_MODE)" "== Off-server backup ($REMOTE_MODE)"
     if prepare_remote; then
         rsync_args=(-a --exclude '*.part' --exclude '.remote-*.json')
         [ -n "$RSYNC_SHELL" ] && rsync_args+=(-e "$RSYNC_SHELL")
         [ "$REMOTE_MODE" = smb ] && rsync_args+=(--no-perms --no-owner --no-group)   # SMB nie przechowuje uprawnień Linuksa
         if rsync "${rsync_args[@]}" "$BACKUP_DIR/" "$DEST/"; then
-            echo "   wysłano"
+            msg "   wysłano" "   sent"
         else
-            REASON="rsync zakończył się błędem (kod $?)"
+            code=$?; fail "rsync zakończył się błędem (kod $code)" "rsync failed (code $code)"
         fi
     fi
     if [ -n "$REASON" ]; then
-        echo "   BŁĄD: $REASON" >&2
+        echo "   $(msg "BŁĄD" "ERROR"): $(msg "$REASON" "$REASON_EN")" >&2
         REMOTE_FAILED=1
         write_remote_status false "$REASON"
     else
@@ -194,8 +206,9 @@ if [ "$REMOTE_MODE" != "off" ]; then
     fi
 fi
 
-echo "== Kopia zakończona: $STAMP"
+msg "== Kopia zakończona: $STAMP" "== Backup finished: $STAMP"
 if [ "$REMOTE_FAILED" = 1 ]; then
-    echo "UWAGA: kopia lokalna jest, ale wysyłka poza serwer się nie udała." >&2
+    msg "UWAGA: kopia lokalna jest, ale wysyłka poza serwer się nie udała." \
+        "WARNING: the local backup exists, but sending it off the server failed." >&2
     exit 2
 fi

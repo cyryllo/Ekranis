@@ -106,27 +106,27 @@ def png_bytes(img):
 
 
 class Command(BaseCommand):
-    help = "Wypełnia bazę przykładowymi danymi do obejrzenia panelu (tylko osobna baza demo)."
+    help = translation.gettext_lazy("Wypełnia bazę przykładowymi danymi do obejrzenia panelu (tylko osobna baza demo).")
 
     def add_arguments(self, parser):
         parser.add_argument("--lang", choices=["pl", "en"], default="pl",
-                            help="język danych demo (en: także konto admin z angielskim panelem)")
+                            help=translation.gettext("język danych demo (en: także konto admin z angielskim panelem)"))
 
     def handle(self, *args, **opts):
         if not settings.DEBUG:
-            raise CommandError("Tylko w trybie deweloperskim (EKRANIS_DEBUG=1).")
+            raise CommandError(translation.gettext("Tylko w trybie deweloperskim (EKRANIS_DEBUG=1)."))
         if Device.objects.exists():
-            raise CommandError("Baza nie jest pusta. Użyj osobnej bazy demo.")
+            raise CommandError(translation.gettext("Baza nie jest pusta. Użyj osobnej bazy demo."))
         lang = opts["lang"]
         if lang != settings.LANGUAGE_CODE:
-            self.stderr.write(f"Uwaga: język serwera to {settings.LANGUAGE_CODE}, a dane demo w {lang} "
-                              f"(ustaw EKRANIS_LANGUAGE={lang}).")
+            self.stderr.write(translation.gettext("Uwaga: język serwera to %(server)s, a dane demo w %(demo)s (ustaw EKRANIS_LANGUAGE=%(demo)s).")
+                              % {"server": settings.LANGUAGE_CODE, "demo": lang})
         # Teksty z kodu serwera (np. alerty) w języku danych demo
         with translation.override(lang):
             self.seed(lang)
-        self.stdout.write(self.style.SUCCESS(
+        self.stdout.write(self.style.SUCCESS(translation.gettext(
             "Dane demo gotowe. Logowanie: admin / admin-dev-12345 (administrator), "
-            "marketing / marketing-dev-12345 (operator treści)."))
+            "marketing / marketing-dev-12345 (operator treści).")))
 
     def seed(self, lang):
         def t(text):
