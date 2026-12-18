@@ -65,49 +65,50 @@ pc$ scp ekranis-install-Test-Pi.sh admin@<IP_PI>:~
 pi$ sudo bash ekranis-install-Test-Pi.sh --no-wifi && rm ekranis-install-Test-Pi.sh
 ```
 
-Dalej punkt 5 (lista kontrolna). Punkty 3a i 4 opisują instalację z paczki `.deb`, np. gdy ekran nie widzi serwera.
+Dalej punkt 5 (lista kontrolna). Punkty 3a i 4 opisują instalację z gotowej paczki `.deb`, gdy ekran w trakcie
+instalacji nie może pobrać agenta z repozytorium serwera.
 
 ## 3a. Paczka agenta i plik rejestracyjny
 
-Paczka powstaje z ostatniego commita w repozytorium i buduje się na samym Pi (`dpkg-deb` jest w każdym Debianie):
+Paczkę bierzesz gotową, w tej samej wersji co serwer:
 
-```
-pc$ git archive --format=tar.gz -o ekranis-agent-src.tar.gz HEAD agent
-pc$ scp ekranis-agent-src.tar.gz admin@<IP_PI>:~
-pi$ mkdir -p ~/ekranis-src && tar xzf ~/ekranis-agent-src.tar.gz -C ~/ekranis-src
-pi$ cd ~/ekranis-src/agent && bash install/build-deb.sh
-```
+- z serwera: `https://<IP_SERWERA>/apt/ekranis-agent_<WERSJA>_all.deb` (link jest też w kreatorze **Dodaj urządzenie**,
+  krok „Instalacja”),
+- albo z [GitHub Releases](https://github.com/cyryllo/Ekranis/releases) (wydanie o numerze serwera; obok paczki
+  `SHA256SUMS` do sprawdzenia sumy).
 
 Plik rejestracyjny: w panelu wybierz **Dodaj urządzenie**. Nazwa np. `Test-Pi`, grupa dowolna, obrót taki, jak
-fizycznie stoi ekran (obecne ekrany: 90°). Pobierz plik i skopiuj go na Pi:
+fizycznie stoi ekran (obecne ekrany: 90°). Pobierz plik. Oba pliki skopiuj na Pi:
 
 ```
 pc$ scp ekranis-enroll-Test-Pi.json admin@<IP_PI>:~/ekranis-enroll.json
+pc$ scp ekranis-agent_<WERSJA>_all.deb admin@<IP_PI>:~
 ```
 
-## 4. Instalacja
-
-Jednym skryptem (z katalogu `~/ekranis-src/agent`):
+## 4. Instalacja z paczki
 
 ```
-pi$ sudo ./install/install-screen.sh --deb ./dist/ekranis-agent_*_all.deb --enroll-file ~/ekranis-enroll.json \
-        --nfs <IP_SERWERA>:/srv/ekranis/media --no-wifi
+pi$ sudo install -d -m 700 -o admin -g admin /etc/ekranis
+pi$ sudo install -m 600 -o admin -g admin ~/ekranis-enroll.json /etc/ekranis/ekranis-enroll.json
+pi$ echo 'EKRANIS_NFS=<IP_SERWERA>:/srv/ekranis/media' | sudo tee /etc/default/ekranis-agent
+pi$ sudo apt install ./ekranis-agent_<WERSJA>_all.deb
+```
+
+Paczka sama dopisuje repozytorium serwera z pliku rejestracyjnego, więc kolejne wersje przychodzą już przez `apt`
+(punkt 6a).
+
+Wi-Fi i stary skrypt prezentacji wyłącza skrypt dołączony do paczki (można go uruchamiać wielokrotnie, bez
+`--enroll-file` zostawia obecną rejestrację):
+
+```
+pi$ sudo /opt/ekranis-agent/install/install-screen.sh --deb ~/ekranis-agent_<WERSJA>_all.deb --no-wifi
 ```
 
 - `--no-wifi` odłącza Wi-Fi i usuwa zapisane sieci (pliki trafiają do `/root/ekranis-stare-<data>/`). Ekran ma działać
   po kablu; skrypt odmówi, jeśli łącze kablowe nie ma adresu.
 - `--replace-legacy` tylko na ekranie ze starym skryptem: wyłącza `prezentacja.service` i `panel.service`. Bez tej
   opcji, gdy stary skrypt działa, agent się zainstaluje, ale odtwarzacz nie wystartuje.
-- Skrypt można uruchomić ponownie (np. ze zmienionym `--nfs`); bez `--enroll-file` zostawia obecną rejestrację.
-
-Ręcznie (to samo bez Wi-Fi):
-
-```
-pi$ printf 'EKRANIS_NFS=<IP_SERWERA>:/srv/ekranis/media\n' | sudo tee /etc/default/ekranis-agent
-pi$ sudo install -d -m 700 -o admin -g admin /etc/ekranis
-pi$ sudo install -m 600 -o admin -g admin ~/ekranis-enroll.json /etc/ekranis/ekranis-enroll.json
-pi$ sudo apt install ./dist/ekranis-agent_*_all.deb nfs-common
-```
+- `--nfs <IP_SERWERA>:/srv/ekranis/media` zmienia udział z plikami (np. po przeniesieniu serwera).
 
 ### Co jest instalowane
 
@@ -207,7 +208,7 @@ i `nfs-common`. Do sprawdzenia w teście:
 | Nr | Test | Jak | Oczekiwane | Wynik |
 | --- | --- | --- | --- | --- |
 | T23 | Wycofanie z panelu | **Wycofaj ekran** | W ciągu ~1–2 min ekran znika z panelu, w Dzienniku zmian „wyrejestrowanie”; na Pi `systemctl status ekranis-agent` → brak usługi, `grep ekranis /etc/fstab` pusty, `/etc/ekranis` i `/var/lib/ekranis` nie istnieją, `findmnt /mnt/ekranis/media` pusty | |
-| T24 | Ponowne dodanie | Nowy plik rejestracyjny + `install-screen.sh` | Ekran wraca jak nowy | |
+| T24 | Ponowne dodanie | Nowy skrypt instalacyjny z panelu (punkt 3) | Ekran wraca jak nowy | |
 
 Powrót do starego rozwiązania na ekranie, który je miał:
 

@@ -7,6 +7,8 @@ Do wersji 1.0 projekt jest w fazie testów.
 ## [Nieopublikowane]
 
 ### Dokumentacja
+- Instalacja ekranu z paczki `.deb`: gotowa paczka z serwera (`/apt/`) albo z GitHub Releases zamiast budowania jej
+  na Pi z kodu; skrypt z paczki (`/opt/ekranis-agent/install/install-screen.sh`) do wyłączenia Wi-Fi i starego skryptu.
 - Instalacja serwera: przykład reguł zapory w łańcuchu `DOCKER-USER` (porty Ekranis tylko z wybranych sieci,
   dopasowanie po porcie oryginalnym, uruchamianie przy starcie). Zaporę ustawia administrator, Ekranis jej nie zmienia.
 

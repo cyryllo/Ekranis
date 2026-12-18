@@ -67,51 +67,50 @@ pc$ scp ekranis-install-Test-Pi.sh admin@<PI_IP>:~
 pi$ sudo bash ekranis-install-Test-Pi.sh --no-wifi && rm ekranis-install-Test-Pi.sh
 ```
 
-Continue with section 5 (checklist). Sections 3a and 4 describe installation from the `.deb` package, e.g. when the
-screen cannot reach the server.
+Continue with section 5 (checklist). Sections 3a and 4 describe installation from the ready-made `.deb` package,
+when the screen cannot get the agent from the server repository during installation.
 
 ## 3a. Agent package and enrollment file
 
-The package is made from the latest commit in the repository and is built on the Pi itself (`dpkg-deb` is part of
-every Debian):
+Take the ready-made package, in the same version as the server:
 
-```
-pc$ git archive --format=tar.gz -o ekranis-agent-src.tar.gz HEAD agent
-pc$ scp ekranis-agent-src.tar.gz admin@<PI_IP>:~
-pi$ mkdir -p ~/ekranis-src && tar xzf ~/ekranis-agent-src.tar.gz -C ~/ekranis-src
-pi$ cd ~/ekranis-src/agent && bash install/build-deb.sh
-```
+- from the server: `https://<SERVER_IP>/apt/ekranis-agent_<VERSION>_all.deb` (the link is also in the **Add device**
+  wizard, "Installation" step),
+- or from [GitHub Releases](https://github.com/cyryllo/Ekranis/releases) (the release with the server's version
+  number; `SHA256SUMS` next to the package lets you check the checksum).
 
 Enrollment file: in the panel choose **Add device**. Name e.g. `Test-Pi`, any group, rotation matching how the screen
-physically stands (existing screens: 90°). Download the file and copy it to the Pi:
+physically stands (existing screens: 90°). Download the file. Copy both files to the Pi:
 
 ```
 pc$ scp ekranis-enroll-Test-Pi.json admin@<PI_IP>:~/ekranis-enroll.json
+pc$ scp ekranis-agent_<VERSION>_all.deb admin@<PI_IP>:~
 ```
 
-## 4. Installation
-
-With a single script (from the `~/ekranis-src/agent` directory):
+## 4. Installation from the package
 
 ```
-pi$ sudo ./install/install-screen.sh --deb ./dist/ekranis-agent_*_all.deb --enroll-file ~/ekranis-enroll.json \
-        --nfs <SERVER_IP>:/srv/ekranis/media --no-wifi
+pi$ sudo install -d -m 700 -o admin -g admin /etc/ekranis
+pi$ sudo install -m 600 -o admin -g admin ~/ekranis-enroll.json /etc/ekranis/ekranis-enroll.json
+pi$ echo 'EKRANIS_NFS=<SERVER_IP>:/srv/ekranis/media' | sudo tee /etc/default/ekranis-agent
+pi$ sudo apt install ./ekranis-agent_<VERSION>_all.deb
+```
+
+The package adds the server repository from the enrollment file by itself, so later versions arrive through `apt`
+(section 6a).
+
+Wi-Fi and the old presentation script are switched off by the script included in the package (it can be run
+repeatedly; without `--enroll-file` it keeps the current enrollment):
+
+```
+pi$ sudo /opt/ekranis-agent/install/install-screen.sh --deb ~/ekranis-agent_<VERSION>_all.deb --no-wifi
 ```
 
 - `--no-wifi` disconnects Wi-Fi and removes saved networks (the files go to `/root/ekranis-stare-<date>/`). The screen
   is meant to run over a cable; the script refuses if the wired link has no address.
 - `--replace-legacy` only on a screen with the old script: it disables `prezentacja.service` and `panel.service`.
   Without this option, while the old script is running, the agent gets installed but the player does not start.
-- The script can be run again (e.g. with a changed `--nfs`); without `--enroll-file` it keeps the current enrollment.
-
-Manually (the same, without the Wi-Fi part):
-
-```
-pi$ printf 'EKRANIS_NFS=<SERVER_IP>:/srv/ekranis/media\n' | sudo tee /etc/default/ekranis-agent
-pi$ sudo install -d -m 700 -o admin -g admin /etc/ekranis
-pi$ sudo install -m 600 -o admin -g admin ~/ekranis-enroll.json /etc/ekranis/ekranis-enroll.json
-pi$ sudo apt install ./dist/ekranis-agent_*_all.deb nfs-common
-```
+- `--nfs <SERVER_IP>:/srv/ekranis/media` changes the share with the files (e.g. after moving the server).
 
 ### What gets installed
 
@@ -211,7 +210,7 @@ and `nfs-common`. To check in the test:
 | No. | Test | How | Expected | Result |
 | --- | --- | --- | --- | --- |
 | T23 | Decommissioning from the panel | **Decommission screen** | Within ~1-2 min the screen disappears from the panel, the Audit log has an unregistration entry; on the Pi `systemctl status ekranis-agent` → no such service, `grep ekranis /etc/fstab` empty, `/etc/ekranis` and `/var/lib/ekranis` do not exist, `findmnt /mnt/ekranis/media` empty | |
-| T24 | Adding again | New enrollment file + `install-screen.sh` | The screen comes back as new | |
+| T24 | Adding again | New installation script from the panel (section 3) | The screen comes back as new | |
 
 Returning to the old solution on a screen that had it:
 
