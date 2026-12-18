@@ -3,6 +3,6 @@
 from .celery import app as celery_app
 
 # Wersja Ekranis (serwer i agent mają ten sam numer: agent/ekranis_agent/__init__.py, CHANGELOG.md).
-__version__ = "0.9.6"
+__version__ = "0.9.7"
 
 __all__ = ("celery_app", "__version__")

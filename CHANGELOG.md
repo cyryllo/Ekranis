@@ -6,6 +6,11 @@ Do wersji 1.0 projekt jest w fazie testów.
 
 ## [Nieopublikowane]
 
+## [0.9.7] – 2026-12-18
+
+Podpowiedzi „?” w panelu prowadzące do pomocy, testy w zbudowanym obrazie serwera, instalacja ekranu z gotowej
+paczki `.deb` i przykład reguł zapory w dokumentacji.
+
 ### Panel
 - Podpowiedzi „?” przy trudniejszych polach i sekcjach (harmonogram i priorytety, prezentacje, daty ważności, godziny
   pracy, ustawienia ekranu, dodawanie ekranów, użytkownicy, poczta, kopia na NAS): link do właściwego rozdziału pomocy
